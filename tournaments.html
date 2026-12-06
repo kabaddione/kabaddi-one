@@ -115,24 +115,110 @@
         .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
 
         /* ============ MAIN WRAPPER ============ */
-        main.page-main { position: relative; z-index: 2; flex: 1; padding: calc(var(--nav-height) + 40px) 24px 80px; }
+        main.page-main { position: relative; z-index: 2; flex: 1; padding: var(--nav-height) 0 80px; }
         .container { max-width: var(--max-width); margin: 0 auto; }
+        .page-pad { padding: 0 24px; }
+        .detail-wrap { padding-top: 32px; }
 
-        /* ============ HERO HEADER (HUB VIEW) ============ */
-        .hub-hero { text-align: center; margin-bottom: 36px; }
+        /* ============ APP-STYLE TOURNAMENT HERO (HUB VIEW) ============ */
+        .trn-app-hero {
+            position: relative;
+            width: 100%;
+            min-height: clamp(460px, 76vh, 660px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            margin-bottom: 36px;
+            background: #0d0738;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.22);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+        .trn-hero-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            pointer-events: none;
+        }
+        /* Smooth bottom blend into the page background */
+        .trn-app-hero::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 76px;
+            background: linear-gradient(to bottom, rgba(10, 10, 26, 0) 0%, rgba(10, 10, 26, 0.92) 85%, #0a0a1a 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+        .trn-hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 780px;
+            padding: 36px 24px 12px;
+            animation: fadeUp 0.55s ease-out;
+        }
         .hub-badge {
             display: inline-flex; align-items: center; gap: 8px;
-            background: rgba(0, 255, 255, 0.08); border: 1px solid rgba(0, 255, 255, 0.25);
-            border-radius: 50px; padding: 7px 16px; font-size: 0.8rem; font-weight: 700;
-            color: var(--neon-cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px;
+            background: rgba(10, 8, 42, 0.65); border: 1px solid rgba(0, 255, 255, 0.35);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border-radius: 50px; padding: 7px 16px; font-size: 0.78rem; font-weight: 800;
+            color: var(--neon-cyan); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 14px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.16);
         }
         .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); animation: livePulse 1.6s ease-in-out infinite; }
         @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
 
-        .hub-hero h1 { font-family: var(--font-heading); font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 900; letter-spacing: -1px; line-height: 1.15; margin-bottom: 12px; }
+        .trn-hero-content h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1.12;
+            margin-bottom: 12px;
+            color: #ffffff;
+            text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+        }
         .gradient-text { background: var(--neon-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
         .gold-text { background: linear-gradient(90deg, #CA962F, #F9D55F); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-        .hub-hero p { color: var(--text-secondary); max-width: 620px; margin: 0 auto; font-size: 1rem; }
+        .trn-hero-content p {
+            color: rgba(236, 240, 255, 0.88);
+            max-width: 660px;
+            margin: 0 auto;
+            font-size: clamp(0.92rem, 1.4vw, 1.08rem);
+            line-height: 1.6;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+        }
+        .trn-hero-players {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1080px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0 16px;
+            margin-top: auto;
+        }
+        .trn-hero-players img {
+            width: auto;
+            max-width: 100%;
+            max-height: clamp(220px, 46vh, 430px);
+            height: auto;
+            object-fit: contain;
+            object-position: bottom center;
+            display: block;
+            filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.75));
+            animation: heroPlayersRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes heroPlayersRise {
+            from { opacity: 0; transform: translateY(22px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
 
         /* ============ SEARCH & FILTER BAR ============ */
         .hub-controls {
@@ -547,7 +633,12 @@
             .footer-desc { margin: 0 auto 20px auto; }
         }
         @media (max-width: 768px) {
-            main.page-main { padding: calc(var(--nav-height) + 24px) 16px 60px; }
+            main.page-main { padding: var(--nav-height) 0 60px; }
+            .page-pad { padding: 0 16px; }
+            .detail-wrap { padding-top: 20px; }
+            .trn-app-hero { min-height: 410px; margin-bottom: 24px; }
+            .trn-hero-content { padding: 26px 16px 10px; }
+            .trn-hero-players img { max-height: 250px; }
             .nav-links { position: fixed; top: 0; right: -100%; width: 75%; max-width: 320px; height: 100vh; background: rgba(15,15,36,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); flex-direction: column; justify-content: center; gap: 24px; transition: var(--transition-smooth); padding: 40px; border-left: 1px solid var(--border-subtle); }
             .nav-links.active { right: 0; }
             .nav-links a { font-size: 1.1rem; }
@@ -603,17 +694,28 @@
     </nav>
 
     <!-- ============ MAIN CONTENT ============ -->
+    <!-- ============ MAIN CONTENT ============ -->
     <main class="page-main">
-        <div class="container">
 
-            <!-- VIEW 1: TOURNAMENTS DIRECTORY HUB -->
-            <section id="hubView">
-                <div class="hub-hero">
+        <!-- VIEW 1: TOURNAMENTS DIRECTORY HUB -->
+        <section id="hubView">
+
+            <!-- FULL-WIDTH APP-STYLE TOURNAMENT HERO -->
+            <div class="trn-app-hero" id="trnAppHero">
+                <canvas class="trn-hero-canvas" id="trnHeroCanvas" aria-hidden="true"></canvas>
+
+                <div class="trn-hero-content">
                     <div class="hub-badge"><span class="pulse-dot"></span> LIVE TOURNAMENT HUB</div>
                     <h1>KabaddiOne <span class="gradient-text">Tournaments</span></h1>
                     <p>Explore live Kabaddi tournaments powered by the KabaddiOne app — complete with Road to the Final brackets, PKL points tables, fixtures, squads, and Top 5 leaderboards.</p>
                 </div>
 
+                <div class="trn-hero-players">
+                    <img src="images/tournament_img.png" alt="KabaddiOne Tournaments" loading="eager">
+                </div>
+            </div>
+
+            <div class="container page-pad">
                 <div class="hub-controls">
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
@@ -634,9 +736,11 @@
                         <p>Fetching active tournament standings and brackets</p>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <!-- VIEW 2: SINGLE TOURNAMENT DETAIL DASHBOARD -->
+        <!-- VIEW 2: SINGLE TOURNAMENT DETAIL DASHBOARD -->
+        <div class="container page-pad detail-wrap">
             <section id="detailView" class="detail-view" aria-live="polite">
                 <div class="detail-topbar">
                     <button class="btn-back" id="btnBackToHub"><i class="fa-solid fa-arrow-left"></i> All Tournaments</button>
@@ -666,8 +770,8 @@
                 <div id="tab-raiders" class="tab-panel"></div>
                 <div id="tab-defenders" class="tab-panel"></div>
             </section>
-
         </div>
+
     </main>
 
     <!-- SQUAD MODAL (READ-ONLY TEAM ROSTER VIEWER) -->
@@ -1560,6 +1664,7 @@
             activeTournament = null;
             detailView.classList.remove('active');
             hubView.style.display = 'block';
+            requestAnimationFrame(drawTournamentHeroBg);
             if (replaceUrl) {
                 const url = new URL(window.location.href);
                 url.searchParams.delete('id');
@@ -1631,6 +1736,147 @@
             if (id) openTournamentById(id, false);
             else closeTournamentDetail(false);
         });
+
+        // ============================================================
+        // APP-EXACT NEON TOURNAMENT BACKGROUND CANVAS
+        // ============================================================
+        function drawTournamentHeroBg() {
+            const hero = document.getElementById('trnAppHero');
+            const canvas = document.getElementById('trnHeroCanvas');
+            if (!hero || !canvas) return;
+
+            const rect = hero.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w <= 0 || h <= 0) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // 1. Deep Royal Indigo / Midnight Violet Base
+            const baseGrad = ctx.createRadialGradient(w * 0.5, h * 0.32, w * 0.05, w * 0.5, h * 0.45, Math.max(w, h) * 0.78);
+            baseGrad.addColorStop(0, '#1e1b78');
+            baseGrad.addColorStop(0.42, '#130c54');
+            baseGrad.addColorStop(0.78, '#0c0636');
+            baseGrad.addColorStop(1, '#080424');
+            ctx.fillStyle = baseGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // 2. Top Stadium Spotlight Beams (Left & Right Cyan-Blue Glow)
+            const drawBeam = (topX, botX, spread) => {
+                ctx.save();
+                const g = ctx.createLinearGradient(topX, 0, botX, h * 0.92);
+                g.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
+                g.addColorStop(0.55, 'rgba(99, 102, 241, 0.08)');
+                g.addColorStop(1, 'rgba(10, 10, 26, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.moveTo(topX - spread * 0.16, 0);
+                ctx.lineTo(topX + spread * 0.16, 0);
+                ctx.lineTo(botX + spread, h);
+                ctx.lineTo(botX - spread, h);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            };
+            drawBeam(w * 0.30, w * 0.18, w * 0.16);
+            drawBeam(w * 0.70, w * 0.82, w * 0.16);
+
+            // 3. Layered Neon Magenta / Purple Perspective Frame Rails (Left & Right Wings)
+            const isMobile = w < 640;
+            const ringCount = isMobile ? 3 : 4;
+            const baseStroke = isMobile ? 2.2 : 3.2;
+
+            for (let i = 0; i < ringCount; i++) {
+                const step = i * (isMobile ? 0.048 : 0.038);
+                const alpha = 0.88 - i * 0.15;
+                const col = i === 0 ? '#E879F9' : (i === 1 ? '#D946EF' : '#A855F7');
+
+                const topInset = (isMobile ? 0.16 : 0.185) - step;
+                const cornerX = (isMobile ? 0.04 : 0.055) - step * 0.85;
+                const cornerY = 0.77 + i * 0.045;
+                const botEndX = (isMobile ? 0.34 : 0.30) - step * 0.55;
+
+                // Left Wing Rail
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(w * topInset, 0);
+                ctx.lineTo(w * cornerX, h * cornerY);
+                ctx.lineTo(w * botEndX, h);
+                ctx.strokeStyle = col;
+                ctx.globalAlpha = alpha;
+                ctx.lineWidth = baseStroke;
+                ctx.lineJoin = 'miter';
+                ctx.shadowColor = '#D946EF';
+                ctx.shadowBlur = 16;
+                ctx.stroke();
+
+                // Right Wing Rail (Exact Mirror)
+                ctx.beginPath();
+                ctx.moveTo(w * (1 - topInset), 0);
+                ctx.lineTo(w * (1 - cornerX), h * cornerY);
+                ctx.lineTo(w * (1 - botEndX), h);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Central Glowing Electric-Cyan Triangle Frame (Matches App Background)
+            const triTopX = isMobile ? w * 0.32 : w * 0.285;
+            const triBotX = isMobile ? w * 0.075 : w * 0.125;
+            const triBotY = h * 0.855;
+
+            const traceTriangle = () => {
+                ctx.beginPath();
+                ctx.moveTo(triTopX, -4);
+                ctx.lineTo(triBotX, triBotY);
+                ctx.lineTo(w - triBotX, triBotY);
+                ctx.lineTo(w - triTopX, -4);
+            };
+
+            // Subtle dark glass fill inside triangle for crisp text contrast
+            ctx.save();
+            traceTriangle();
+            ctx.closePath();
+            const innerTriGrad = ctx.createLinearGradient(0, 0, 0, triBotY);
+            innerTriGrad.addColorStop(0, 'rgba(14, 16, 74, 0.45)');
+            innerTriGrad.addColorStop(1, 'rgba(9, 10, 42, 0.25)');
+            ctx.fillStyle = innerTriGrad;
+            ctx.fill();
+            ctx.restore();
+
+            // Outer cyan neon bloom
+            ctx.save();
+            traceTriangle();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.lineWidth = isMobile ? 9 : 13;
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = '#00E5FF';
+            ctx.shadowBlur = 28;
+            ctx.stroke();
+
+            // Bright sky-blue mid layer
+            traceTriangle();
+            ctx.strokeStyle = '#7DD3FC';
+            ctx.lineWidth = isMobile ? 4.5 : 6.5;
+            ctx.shadowColor = '#38BDF8';
+            ctx.shadowBlur = 14;
+            ctx.stroke();
+
+            // Crisp ice-white inner core
+            traceTriangle();
+            ctx.strokeStyle = '#E0F2FE';
+            ctx.lineWidth = isMobile ? 2 : 2.8;
+            ctx.shadowBlur = 4;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        window.addEventListener('resize', drawTournamentHeroBg, { passive: true });
+        drawTournamentHeroBg();
 
         // Initial Boot
         async function boot() {
