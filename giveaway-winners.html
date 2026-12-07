@@ -10,7 +10,8 @@
     <meta name="description" content="Check the current and past winners of KabaddiOne giveaways and learn how to redeem your promo code to get KabaddiOne Pro for free!">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0a0a1a">
-    <title>KabaddiOne Giveaway Winners & Promo Guide</title>
+    <link rel="canonical" href="https://kabaddione.com/giveaway-winners.html">
+    <title>KabaddiOne Giveaway Winners &amp; Promo Guide</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YRYC0NEP1H"></script>
@@ -23,7 +24,7 @@
 
     <style>
         /* ============================================================
-           ROOT — APP-INSPIRED COLOR SCHEME
+           ROOT THEME (EXACT MATCH TO TOURNAMENTS, MATCHES & GIVEAWAY)
            ============================================================ */
         :root {
             --bg-primary: #0a0a1a;
@@ -38,23 +39,23 @@
             --neon-cyan: #00FFFF;
             --neon-gradient: linear-gradient(to right, #39FF14, #00FFFF);
 
-            --accent: #FF5E3A;
-            --accent-glow: #FF3D10;
-            --accent-secondary: #FFB830;
+            --accent: #00FFFF;
+            --accent-glow: #39FF14;
+            --accent-secondary: #39FF14;
             --gold: #F0C040;
 
             --text-primary: #ffffff;
             --text-secondary: #b0b0c8;
             --text-muted: #7a7a95;
             --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-glow: rgba(255, 94, 58, 0.4);
+            --border-glow: rgba(0, 255, 255, 0.4);
 
             --radius-sm: 12px;
             --radius-md: 20px;
             --radius-lg: 28px;
             --radius-xl: 36px;
 
-            --shadow-glow: 0 0 40px rgba(255, 94, 58, 0.25);
+            --shadow-glow: 0 0 40px rgba(0, 255, 255, 0.25);
             --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
 
             --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -70,19 +71,8 @@
         /* ============================================================
            RESET & BASE
            ============================================================ */
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-            font-size: 16px;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
         body {
             font-family: var(--font-body);
             background-color: var(--bg-primary);
@@ -90,19 +80,19 @@
             line-height: 1.6;
             overflow-x: hidden;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         /* ============================================================
-           ANIMATED BACKGROUND ORBS
+           ANIMATED BACKGROUND ORBS (4 ORBS MATCHING HUB PAGES)
            ============================================================ */
-        .bg-orbs {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 0; overflow: hidden;
-        }
+        .bg-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
         .bg-orb {
             position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.12;
-            animation: orbFloat 18s ease-in-out infinite; will-change: transform;
+            animation: orbFloat 18s ease-in-out infinite;
+            -webkit-backface-visibility: hidden; backface-visibility: hidden;
+            transform: translate3d(0, 0, 0); will-change: transform;
         }
         .bg-orb:nth-child(1) { width: 600px; height: 600px; background: var(--accent); top: -15%; left: -10%; animation-delay: 0s; }
         .bg-orb:nth-child(2) { width: 450px; height: 450px; background: #6C3CE0; top: 50%; right: -12%; animation-delay: -6s; animation-duration: 20s; }
@@ -117,56 +107,23 @@
         }
 
         /* ============================================================
-           NAVIGATION
+           TOP NAVIGATION (EXACT MATCH TO TOURNAMENTS, MATCHES & GIVEAWAY)
            ============================================================ */
-        .nav {
-            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
-            height: var(--nav-height); transition: var(--transition-smooth); background: transparent;
-        }
-        .nav.scrolled {
-            background: rgba(10, 10, 26, 0.85);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border-subtle);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-        }
-        .nav-inner {
-            max-width: var(--max-width); margin: 0 auto; padding: 0 24px;
-            display: flex; align-items: center; justify-content: space-between; height: 100%;
-        }
-        .nav-logo {
-            display: flex; align-items: center; gap: 10px; font-family: var(--font-heading);
-            font-weight: 800; font-size: 1.5rem; color: #ffffff; text-decoration: none; letter-spacing: -0.5px;
-        }
-        .nav-logo .logo-icon {
-            width: 38px; height: 38px; border-radius: var(--radius-sm);
-            display: flex; align-items: center; justify-content: center; overflow: hidden;
-            box-shadow: 0 0 20px rgba(255, 94, 58, 0.35); animation: logoPulse 3s ease-in-out infinite;
-        }
-        .nav-logo .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
-        @keyframes logoPulse {
-            0%, 100% { box-shadow: 0 0 20px rgba(255, 94, 58, 0.35); }
-            50% { box-shadow: 0 0 40px rgba(255, 94, 58, 0.65); }
-        }
-        .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
-        .nav-links a {
-            color: #ffffff; text-decoration: none; font-weight: 500; font-size: 0.9rem;
-            transition: var(--transition-fast); position: relative; white-space: nowrap;
-        }
-        .nav-links a::after {
-            content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 2px;
-            background: var(--neon-gradient); border-radius: 2px; transition: var(--transition-smooth);
-        }
-        .nav-links a:hover::after { width: 100%; }
-        .nav-links a.nav-active { color: var(--neon-cyan); }
-        .nav-links a.nav-active::after { width: 100%; background: var(--neon-gradient); }
-
-        .nav-cta-btn {
-            background: var(--neon-gradient); color: var(--app-dark-purple) !important;
-            padding: 10px 22px; border-radius: 50px; font-weight: 700 !important; font-size: 0.9rem !important;
-            text-decoration: none; transition: var(--transition-bounce) !important;
-            box-shadow: 0 4px 18px rgba(57, 255, 20, 0.3);
-        }
-        .nav-cta-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 8px 28px rgba(57, 255, 20, 0.5); }
+        .nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; height: var(--nav-height); transition: var(--transition-smooth); background: rgba(10, 10, 26, 0.65); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .nav.scrolled { background: rgba(10, 10, 26, 0.92); border-bottom: 1px solid var(--border-subtle); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
+        .nav-inner { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 100%; }
+        .nav-logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-heading); font-weight: 800; font-size: 1.5rem; color: #ffffff; text-decoration: none; letter-spacing: -0.5px; z-index: 1001; }
+        .nav-logo .logo-icon, .footer-logo .logo-icon { width: 38px; height: 38px; background: none; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: var(--shadow-glow); animation: logoPulse 3s ease-in-out infinite; }
+        .nav-logo .logo-icon img, .footer-logo .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+        @keyframes logoPulse { 0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.35); } 50% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.65); } }
+        .nav-logo span { color: #ffffff; }
+        .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; }
+        .nav-links a { color: #ffffff; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: var(--transition-fast); position: relative; white-space: nowrap; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 2px; background: var(--accent); border-radius: 2px; transition: var(--transition-smooth); }
+        .nav-links a:hover, .nav-links a.nav-active { color: var(--neon-cyan); }
+        .nav-links a:hover::after, .nav-links a.nav-active::after { width: 100%; }
+        .nav-cta-btn { background: var(--neon-gradient); color: #3A004A !important; padding: 10px 22px; border-radius: 50px; font-weight: 700 !important; font-size: 0.9rem !important; text-decoration: none; transition: var(--transition-bounce) !important; box-shadow: 0 4px 18px rgba(57, 255, 20, 0.35); }
+        .nav-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(57, 255, 20, 0.5); }
         .nav-cta-btn::after { display: none !important; }
 
         .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1001; background: none; border: none; padding: 8px; }
@@ -176,7 +133,7 @@
         .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
 
         /* ============================================================
-           SECTIONS & LAYOUT
+           SECTIONS & HEADERS
            ============================================================ */
         .section { position: relative; z-index: 1; padding: 80px 24px; }
         .container { max-width: var(--max-width); margin: 0 auto; }
@@ -184,226 +141,225 @@
         .section-tag {
             display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 2px;
             text-transform: uppercase; color: var(--neon-cyan); margin-bottom: 12px;
-            background: rgba(0, 255, 255, 0.1); padding: 4px 16px; border-radius: 50px;
-            border: 1px solid rgba(0, 255, 255, 0.15);
+            background: rgba(0, 255, 255, 0.08); padding: 5px 16px; border-radius: 50px;
+            border: 1px solid rgba(0, 255, 255, 0.22);
         }
+        .section-header h1,
         .section-header h2 {
-            font-family: var(--font-heading); font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-family: var(--font-heading); font-size: clamp(1.8rem, 3.8vw, 2.8rem);
             font-weight: 900; letter-spacing: -1px; line-height: 1.2; margin-bottom: 12px;
         }
-        .section-header h2 .highlight {
+        .section-header .highlight {
             background: var(--neon-gradient); -webkit-background-clip: text;
             -webkit-text-fill-color: transparent; background-clip: text;
         }
-        .section-header p { color: var(--text-secondary); max-width: 580px; margin: 0 auto; font-size: 1rem; }
+        .section-header p { color: var(--text-secondary); max-width: 600px; margin: 0 auto; font-size: 1rem; }
 
         /* ============================================================
-           HERO — CURRENT WINNERS SECTION 
+           HERO — CURRENT WINNERS SECTION (CYBER-GLASS)
            ============================================================ */
         .winners-hero {
-            padding-top: calc(var(--nav-height) + 60px);
-            padding-bottom: 40px; text-align: center; position: relative; z-index: 1;
+            padding: calc(var(--nav-height) + 64px) 24px 64px;
+            text-align: center; position: relative; z-index: 1;
         }
         .hero-trophy-badge {
-            width: 100px; height: 100px; margin: 0 auto 20px; border-radius: 50%;
-            background: linear-gradient(135deg, rgba(240, 192, 64, 0.2), rgba(255, 94, 58, 0.2));
+            width: 88px; height: 88px; margin: 0 auto 20px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(240, 192, 64, 0.26), rgba(0, 255, 255, 0.08) 70%);
             border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center;
-            font-size: 2.8rem; color: var(--gold); box-shadow: 0 0 40px rgba(240, 192, 64, 0.3);
+            font-size: 2.3rem; color: var(--gold);
+            box-shadow: 0 0 36px rgba(240, 192, 64, 0.3);
             animation: float 3s ease-in-out infinite;
         }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
 
-        /* Winners Grid */
         .winners-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 24px;
-            max-width: 1000px;
-            margin: 0 auto 40px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 1080px;
+            margin: 0 auto 36px;
         }
         .winner-card {
-            background: var(--glass-bg); border: 1px solid var(--glass-border);
-            border-radius: var(--radius-lg); padding: 30px 20px;
+            background: radial-gradient(125% 85% at 50% 0%, rgba(16, 36, 74, 0.9) 0%, rgba(10, 12, 28, 0.96) 82%);
+            border: 1px solid rgba(0, 255, 255, 0.22);
+            border-radius: 22px; padding: 28px 18px;
             display: flex; flex-direction: column; align-items: center;
             transition: var(--transition-smooth); position: relative; overflow: hidden;
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-        }
-        .winner-card:hover {
-            transform: translateY(-6px); border-color: rgba(0, 255, 255, 0.4);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.4), 0 0 20px rgba(0,255,255,0.1);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
         .winner-card::before {
             content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
-            background: var(--neon-gradient);
+            background: var(--neon-gradient); opacity: 0.7; transition: var(--transition-smooth);
         }
+        .winner-card:hover {
+            transform: translateY(-6px); border-color: var(--neon-cyan);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6), 0 0 26px rgba(0, 255, 255, 0.2);
+        }
+        .winner-card:hover::before { opacity: 1; }
         .winner-avatar-wrap {
-            width: 90px; height: 90px; border-radius: 50%; margin-bottom: 16px;
-            background: linear-gradient(135deg, #1a1d33, #131629);
-            border: 3px solid var(--neon-cyan); padding: 3px;
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            width: 86px; height: 86px; border-radius: 50%; margin-bottom: 16px;
+            background: linear-gradient(135deg, #16224a, #0b0f26);
+            border: 2.5px solid var(--neon-cyan); padding: 3px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.28);
             display: flex; align-items: center; justify-content: center; overflow: hidden;
         }
-        .winner-avatar-wrap img {
-            width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
-        }
+        .winner-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
         .winner-initials {
-            font-family: var(--font-heading); font-size: 2rem; font-weight: 900;
+            font-family: var(--font-heading); font-size: 1.9rem; font-weight: 900;
             background: var(--neon-gradient); -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent; background-clip: text; margin-top: 2px;
+            -webkit-text-fill-color: transparent; background-clip: text;
         }
         .winner-name {
-            font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800;
-            color: #fff; margin-bottom: 6px; text-align: center;
+            font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800;
+            color: #fff; margin-bottom: 8px; text-align: center;
         }
         .winner-badge {
-            background: rgba(240, 192, 64, 0.15); color: var(--gold);
-            border: 1px solid rgba(240, 192, 64, 0.3); font-size: 0.75rem;
+            background: rgba(240, 192, 64, 0.14); color: var(--gold);
+            border: 1px solid rgba(240, 192, 64, 0.36); font-size: 0.72rem;
             font-weight: 800; padding: 4px 12px; border-radius: 50px; text-transform: uppercase;
-            letter-spacing: 1px; display: inline-flex; align-items: center; gap: 5px;
+            letter-spacing: 0.8px; display: inline-flex; align-items: center; gap: 5px;
         }
+        .winner-badge.claimed {
+            background: rgba(57, 255, 20, 0.12); color: var(--neon-green);
+            border-color: rgba(57, 255, 20, 0.35);
+        }
+
+        .pending-announcement-card {
+            margin: 0 auto; max-width: 720px; padding: 20px 26px; border-radius: 18px;
+            background: rgba(15, 22, 54, 0.82); border: 1px solid rgba(0, 255, 255, 0.28);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            color: var(--text-secondary); font-size: 0.95rem;
+        }
+        .pending-announcement-card strong { color: #ffffff; }
 
         /* ============================================================
            PAST WINNERS DROPDOWN ARCHIVE
            ============================================================ */
-        .past-winners-section { background: var(--bg-secondary); }
-        .archive-filter-wrapper {
-            max-width: 450px; margin: 0 auto 36px; text-align: center; position: relative;
-        }
+        .past-winners-section { background: var(--bg-secondary); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+        .archive-filter-wrapper { max-width: 450px; margin: 0 auto 36px; text-align: center; position: relative; }
         .custom-select-label {
-            display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
+            display: block; font-size: 0.82rem; font-weight: 800; color: var(--neon-cyan);
             margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;
         }
         .custom-select-box {
-            width: 100%; padding: 16px 20px; background: rgba(255, 255, 255, 0.05);
-            border: 2px solid var(--neon-cyan); border-radius: 50px; color: #ffffff;
-            font-size: 1rem; font-weight: 700; font-family: var(--font-body); outline: none;
+            width: 100%; padding: 15px 44px 15px 22px; background-color: rgba(15, 20, 48, 0.9);
+            border: 1.5px solid rgba(0, 255, 255, 0.55); border-radius: 50px; color: #ffffff;
+            font-size: 0.98rem; font-weight: 700; font-family: var(--font-body); outline: none;
             cursor: pointer; appearance: none; -webkit-appearance: none;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%00FFFF' viewBox='0 0 16 16'><path d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/></svg>");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2300FFFF' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
             background-repeat: no-repeat; background-position: right 20px center; background-size: 14px;
-            box-shadow: 0 4px 20px rgba(0, 255, 255, 0.15); transition: var(--transition-fast);
+            box-shadow: 0 4px 20px rgba(0, 255, 255, 0.14); transition: var(--transition-fast);
         }
-        .custom-select-box:focus { box-shadow: 0 0 25px rgba(0, 255, 255, 0.3); border-color: var(--neon-green); }
-        .custom-select-box option { background-color: var(--bg-secondary); color: #fff; padding: 10px; }
+        .custom-select-box:focus, .custom-select-box:hover { box-shadow: 0 0 24px rgba(0, 255, 255, 0.3); border-color: var(--neon-green); }
+        .custom-select-box option { background-color: #0f132e; color: #fff; padding: 10px; }
 
-        .past-winners-grid {
-            display: grid; grid-template-columns: 1fr; gap: 20px;
-        }
-        
-        /* Empty State Styling */
+        .past-winners-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
         .empty-archive-state {
-            text-align: center; padding: 50px 20px; background: var(--glass-bg);
-            border-radius: var(--radius-md); border: 1px dashed var(--border-subtle);
+            text-align: center; padding: 50px 20px; background: rgba(15, 18, 46, 0.8);
+            border-radius: 22px; border: 1px dashed rgba(0, 255, 255, 0.25);
         }
-        .empty-archive-state i {
-            font-size: 3rem; color: var(--text-muted); margin-bottom: 16px; opacity: 0.5;
-        }
-        .empty-archive-state h3 {
-            color: #fff; font-size: 1.2rem; margin-bottom: 8px; font-family: var(--font-heading);
-        }
-        .empty-archive-state p {
-            color: var(--text-muted); font-size: 0.95rem; max-width: 400px; margin: 0 auto;
-        }
+        .empty-archive-state i { font-size: 3rem; color: var(--neon-cyan); margin-bottom: 16px; opacity: 0.55; }
+        .empty-archive-state h3 { color: #fff; font-size: 1.2rem; margin-bottom: 8px; font-family: var(--font-heading); }
+        .empty-archive-state p { color: var(--text-secondary); font-size: 0.95rem; max-width: 400px; margin: 0 auto; }
 
         /* ============================================================
-           4-STEP PROMO / COUPON REDEMPTION GUIDE (LANDSCAPE)
+           4-STEP PROMO / COUPON REDEMPTION GUIDE (CYBER-GLASS LANDSCAPE)
            ============================================================ */
         .promo-guide-section { position: relative; z-index: 1; }
         .steps-container {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 28px; margin-top: 40px;
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 24px; margin-top: 36px;
         }
         .step-card {
-            background: var(--glass-bg); border: 1px solid var(--glass-border);
-            border-radius: var(--radius-lg); padding: 28px 20px; text-align: center;
-            position: relative; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            background: radial-gradient(125% 85% at 50% 0%, rgba(16, 36, 74, 0.88) 0%, rgba(10, 12, 28, 0.95) 82%);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 24px; padding: 28px 24px; text-align: center;
+            position: relative; overflow: hidden;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
             transition: var(--transition-smooth); display: flex; flex-direction: column; align-items: center;
         }
-        .step-card:hover { transform: translateY(-6px); border-color: rgba(57, 255, 20, 0.35); box-shadow: var(--shadow-card); }
+        .step-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--neon-gradient); opacity: 0.45; transition: var(--transition-smooth); }
+        .step-card:hover { transform: translateY(-6px); border-color: var(--neon-cyan); box-shadow: var(--shadow-card), 0 0 28px rgba(0, 255, 255, 0.16); }
+        .step-card:hover::before { opacity: 1; }
+
         .step-badge {
-            width: 42px; height: 42px; border-radius: 50%; background: var(--neon-gradient);
-            color: var(--app-dark-purple); font-weight: 900; font-size: 1.1rem; display: flex;
-            align-items: center; justify-content: center; margin-bottom: 18px;
-            box-shadow: 0 4px 18px rgba(57, 255, 20, 0.3);
+            width: 44px; height: 44px; border-radius: 50%; background: var(--neon-gradient);
+            color: var(--app-dark-purple); font-weight: 900; font-size: 1.15rem; display: flex;
+            align-items: center; justify-content: center; margin-bottom: 14px;
+            box-shadow: 0 4px 18px rgba(57, 255, 20, 0.35);
         }
 
-        /* App Screenshot Mockup Frame (LANDSCAPE MODE) */
         .app-screenshot-frame-landscape {
-            width: 100%; max-width: 450px; aspect-ratio: 19.5/9; background: #000;
-            border: 4px solid #2a2a40; border-radius: 20px; margin: 16px auto;
-            position: relative; overflow: hidden; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 100%; max-width: 460px; aspect-ratio: 19.5/9; background: #000;
+            border: 3px solid rgba(0, 255, 255, 0.25); border-radius: 18px; margin: 12px auto 18px;
+            position: relative; overflow: hidden; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
             display: flex; align-items: center; justify-content: center;
         }
         .landscape-notch {
             position: absolute; left: -1px; top: 50%; transform: translateY(-50%);
-            width: 16px; height: 50px; background: #0a0a1a; border-radius: 0 10px 10px 0; z-index: 10;
+            width: 14px; height: 46px; background: #0a0a1a; border-radius: 0 10px 10px 0; z-index: 10;
         }
         .app-screen-mock-landscape {
             position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px;
             background: #14142B; border-radius: 14px; overflow: hidden;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
-        .app-screen-mock-landscape img {
-            width: 100%; height: 100%; object-fit: cover;
-        }
-        
-        /* Fallback UI overlay */
-        .mock-overlay { 
-            position: absolute; inset:0; display:flex; flex-direction:column; 
-            justify-content:center; align-items:center; z-index: 5; pointer-events: none;
-            background: rgba(20, 20, 43, 0.5);
-        }
-        .mock-ui-btn {
-            background: var(--neon-gradient); color: var(--app-dark-purple); font-weight: 800;
-            font-size: 0.7rem; padding: 6px 14px; border-radius: 20px; text-align: center; margin-top: 10px;
-        }
-        .mock-ui-input {
-            background: rgba(0, 0, 0, 0.6); border: 1px dashed var(--neon-cyan);
-            border-radius: 8px; padding: 6px 12px; font-size: 0.7rem; color: var(--neon-green); font-weight: 700;
-        }
-        .mock-ui-icon { font-size: 1.8rem; color: var(--neon-cyan); margin-bottom: 8px;}
-        .mock-screen-title { font-size: 0.8rem; font-weight: 800; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .app-screen-mock-landscape img { width: 100%; height: 100%; object-fit: cover; }
 
-        .step-card h3 { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; color: #fff; }
-        .step-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+        .step-card h3 { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; color: #fff; }
+        .step-card p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55; max-width: 420px; }
+        .step-card strong { color: #ffffff; }
 
         /* ============================================================
-           CTA SECTION
+           CTA SECTION (WITH SHIMMER ANIMATION)
            ============================================================ */
         .cta-section { text-align: center; position: relative; z-index: 1; }
         .cta-card {
-            background: linear-gradient(135deg, rgba(74, 14, 78, 0.3), rgba(0, 255, 255, 0.05));
-            border: 1px solid rgba(0, 255, 255, 0.15); border-radius: var(--radius-xl);
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(57, 255, 20, 0.08));
+            border: 1px solid var(--border-glow); border-radius: var(--radius-xl);
             padding: 56px 32px; max-width: 700px; margin: 0 auto; position: relative; overflow: hidden;
+            box-shadow: var(--shadow-card);
         }
-        .cta-card h2 { font-family: var(--font-heading); font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 900; margin-bottom: 12px; }
-        .cta-card p { color: var(--text-secondary); margin-bottom: 28px; }
+        .cta-card::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at center, rgba(0, 255, 255, 0.06) 0%, transparent 60%); animation: ctaShimmer 8s linear infinite; pointer-events: none; }
+        @keyframes ctaShimmer { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .cta-card h2 { font-family: var(--font-heading); font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 900; margin-bottom: 12px; position: relative; z-index: 1; }
+        .cta-card p { color: var(--text-secondary); margin-bottom: 28px; position: relative; z-index: 1; }
 
         .btn-primary {
             display: inline-flex; align-items: center; gap: 10px; background: var(--neon-gradient);
-            color: var(--app-dark-purple); padding: 14px 30px; border-radius: 50px; font-weight: 700;
+            color: var(--app-dark-purple); padding: 14px 32px; border-radius: 50px; font-weight: 800;
             font-size: 1rem; text-decoration: none; transition: var(--transition-bounce);
             box-shadow: 0 6px 24px rgba(57, 255, 20, 0.35); border: none; cursor: pointer;
+            position: relative; z-index: 1;
         }
         .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(57, 255, 20, 0.5); }
 
         /* ============================================================
-           FOOTER & BACK TO TOP
+           FOOTER (EXACT 5-COLUMN MATCH TO TOURNAMENTS, MATCHES & GIVEAWAY)
            ============================================================ */
-        .footer { background: var(--bg-secondary); border-top: 1px solid var(--border-subtle); padding: 40px 24px 24px; position: relative; z-index: 1; }
-        .footer-inner { max-width: var(--max-width); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 20px; }
-        .footer-logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.2rem; color: #fff; font-family: var(--font-heading); }
-        .footer-logo .logo-icon { width: 38px; height: 38px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 0 20px rgba(255, 94, 58, 0.35); }
-        .footer-logo .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
-        .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
-        .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; transition: var(--transition-fast); }
-        .footer-links a:hover { color: var(--neon-cyan); }
-        .social-links { display: flex; gap: 16px; align-items: center; }
-        .social-links a { color: var(--text-muted); font-size: 1.2rem; transition: var(--transition-fast); text-decoration: none; }
-        .social-links a:hover { color: var(--neon-cyan); }
-        .footer-copy { color: var(--text-muted); font-size: 0.8rem; text-align: center; width: 100%; margin-top: 16px; }
+        .footer { background: var(--bg-secondary); border-top: 1px solid var(--border-subtle); padding: 60px 24px 24px; position: relative; z-index: 1; margin-top: auto; }
+        .footer-inner { max-width: var(--max-width); margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+        .footer-col { display: flex; flex-direction: column; }
+        .brand-col { padding-right: 20px; }
+        .footer-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.4rem; color: #fff; font-family: var(--font-heading); text-decoration: none; margin-bottom: 16px; }
+        .footer-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 24px; max-width: 280px; }
+        .social-links { display: flex; gap: 12px; align-items: center; }
+        .social-links a { width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: var(--transition-fast); text-decoration: none; }
+        .social-links a:hover { background: var(--neon-gradient); color: var(--app-dark-purple); border-color: transparent; transform: translateY(-3px); box-shadow: 0 4px 15px rgba(57, 255, 20, 0.3); }
+        .footer-heading { color: #fff; font-family: var(--font-heading); font-size: 1.05rem; font-weight: 700; margin-bottom: 20px; letter-spacing: 0.5px; }
+        .footer-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+        .footer-links a { color: var(--text-muted); font-size: 0.9rem; transition: var(--transition-fast); text-decoration: none; display: inline-block; }
+        .footer-links a:hover { color: var(--neon-cyan); transform: translateX(4px); }
+        .footer-bottom { max-width: var(--max-width); margin: 0 auto; border-top: 1px solid var(--border-subtle); padding-top: 24px; text-align: center; }
+        .footer-copy { color: var(--text-muted); font-size: 0.85rem; margin: 0; }
+
+        /* ============================================================
+           REVEAL ANIMATIONS & BACK TO TOP
+           ============================================================ */
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.1s; } .reveal-delay-2 { transition-delay: 0.2s; } .reveal-delay-3 { transition-delay: 0.3s; } .reveal-delay-4 { transition-delay: 0.4s; }
 
         .back-to-top {
             position: fixed; bottom: 28px; right: 28px; z-index: 999; width: 46px; height: 46px;
@@ -413,26 +369,39 @@
             box-shadow: 0 6px 20px rgba(57, 255, 20, 0.4);
         }
         .back-to-top.visible { opacity: 1; pointer-events: auto; }
-        .back-to-top:hover { transform: translateY(-3px); }
+        .back-to-top:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(57, 255, 20, 0.55); }
 
         /* ============================================================
-           RESPONSIVE STYLES
+           RESPONSIVE
            ============================================================ */
+        @media (max-width: 992px) {
+            .footer-inner { grid-template-columns: repeat(3, 1fr); }
+            .brand-col { grid-column: 1 / -1; text-align: center; padding-right: 0; align-items: center; margin-bottom: 20px; }
+            .footer-desc { margin: 0 auto 20px auto; }
+        }
         @media (max-width: 768px) {
             .nav-links {
                 position: fixed; top: 0; right: -100%; width: 75%; max-width: 320px; height: 100vh;
                 background: rgba(15, 15, 36, 0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-                flex-direction: column; justify-content: center; gap: 28px; transition: var(--transition-smooth);
+                flex-direction: column; justify-content: center; gap: 24px; transition: var(--transition-smooth);
                 padding: 40px; border-left: 1px solid var(--border-subtle);
             }
             .nav-links.active { right: 0; }
+            .nav-links a { font-size: 1.1rem; }
             .hamburger { display: flex; }
+
             .section { padding: 50px 16px; }
-            .winners-hero { padding-top: calc(var(--nav-height) + 50px); }
+            .winners-hero { padding: calc(var(--nav-height) + 46px) 16px 46px; }
             .steps-container { grid-template-columns: 1fr; }
-            .footer-inner { flex-direction: column; align-items: center; text-align: center; }
-            .footer-links, .social-links { justify-content: center; }
+            .cta-card { padding: 36px 20px; border-radius: var(--radius-lg); }
+            .btn-primary { width: 100%; justify-content: center; }
         }
+        @media (max-width: 600px) {
+            .footer-inner { grid-template-columns: repeat(2, 1fr); gap: 30px 20px; }
+            .footer-col:not(.brand-col) { align-items: center; text-align: center; }
+            .footer-links a:hover { transform: none; }
+        }
+        @media (max-width: 380px) { .footer-inner { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -444,24 +413,27 @@
         <div class="bg-orb"></div>
     </div>
 
-    <nav class="nav" id="navbar">
+    <!-- ============ TOP NAVIGATION (EXACT MATCH TO TOURNAMENTS, MATCHES & GIVEAWAY) ============ -->
+    <nav class="nav" id="navbar" aria-label="Main navigation">
         <div class="nav-inner">
-            <a href="index.html" class="nav-logo">
+            <a href="/index.html" class="nav-logo" aria-label="KabaddiOne Home">
                 <div class="logo-icon">
                     <img src="images/kabaddione_logo.png" alt="KabaddiOne Logo">
                 </div>
                 <span>KabaddiOne</span>
             </a>
             <ul class="nav-links" id="navLinks">
-                <li><a href="/#features" class="active">Features</a></li>
+                <li><a href="/index.html#features">Features</a></li>
                 <li><a href="/matches.html">Live Score</a></li>
+                <li><a href="/tournaments.html">Tournaments</a></li>
                 <li><a href="/overlay.html">Overlay</a></li>
-                <li><a href="/#pro">KabaddiOne Pro</a></li>
+                <li><a href="/news/index.html">News</a></li>
+                <li><a href="/index.html#pro">KabaddiOne Pro</a></li>
                 <li><a href="/giveaway.html">Giveaway</a></li>
-                <li><a href="/giveaway-winners.html">Winners</a></li>
+                <li><a href="/giveaway-winners.html" class="nav-active">Winners</a></li>
                 <li><a href="/download.html" class="nav-cta-btn">Download</a></li>
             </ul>
-            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -472,27 +444,24 @@
     <!-- HERO: WINNERS ANNOUNCEMENT -->
     <section class="winners-hero">
         <div class="container">
-            
+            <div class="hero-trophy-badge reveal"><i class="fa-solid fa-trophy"></i></div>
+
             <div class="section-header reveal">
-                <span class="section-tag" style="color: var(--gold); border-color: rgba(240,192,64,0.3); background: rgba(240,192,64,0.1);">🏆 Contest Completed</span>
-                <h2>Meet Our <span class="highlight">Draw #1 Winners</span></h2>
-                <p>Congratulations to the 5 lucky winners of our very first giveaway! You have each won a **KabaddiOne Pro Subscription** absolutely free.</p>
+                <span class="section-tag" style="color: var(--gold); border-color: rgba(240, 192, 64, 0.35); background: rgba(240, 192, 64, 0.1);">🏆 Contest Completed</span>
+                <h1>Meet Our <span class="highlight">Draw #1 Winners</span></h1>
+                <p>Congratulations to the 5 lucky winners of our very first giveaway! You have each won a <strong>KabaddiOne Pro Subscription</strong> absolutely free.</p>
             </div>
 
             <!-- Winners Grid -->
             <div class="winners-grid reveal reveal-delay-1">
-                
-                <!-- Winner 1 -->
                 <div class="winner-card">
                     <div class="winner-avatar-wrap">
-                        <!-- If you have their image, change to: <img src="images/manu.jpg" alt="Manu Ojha"> -->
                         <div class="winner-initials">MO</div>
                     </div>
                     <div class="winner-name">Manu Ojha</div>
                     <div class="winner-badge"><i class="fa-solid fa-crown"></i> Pro Subscriber</div>
                 </div>
 
-                <!-- Winner 2 -->
                 <div class="winner-card">
                     <div class="winner-avatar-wrap">
                         <div class="winner-initials">NS</div>
@@ -501,7 +470,6 @@
                     <div class="winner-badge"><i class="fa-solid fa-crown"></i> Pro Subscriber</div>
                 </div>
 
-                <!-- Winner 3 -->
                 <div class="winner-card">
                     <div class="winner-avatar-wrap">
                         <div class="winner-initials">KG</div>
@@ -510,7 +478,6 @@
                     <div class="winner-badge"><i class="fa-solid fa-crown"></i> Pro Subscriber</div>
                 </div>
 
-                <!-- Winner 4 -->
                 <div class="winner-card">
                     <div class="winner-avatar-wrap">
                         <div class="winner-initials">SK</div>
@@ -519,7 +486,6 @@
                     <div class="winner-badge"><i class="fa-solid fa-crown"></i> Pro Subscriber</div>
                 </div>
 
-                <!-- Winner 5 -->
                 <div class="winner-card">
                     <div class="winner-avatar-wrap">
                         <div class="winner-initials">SK</div>
@@ -527,16 +493,14 @@
                     <div class="winner-name">Shiv Ji Kumar</div>
                     <div class="winner-badge"><i class="fa-solid fa-crown"></i> Pro Subscriber</div>
                 </div>
-
             </div>
 
-            <div class="pending-announcement-card reveal reveal-delay-2" style="padding: 24px; max-width: 700px; background: rgba(0, 255, 255, 0.05);">
-                <p style="margin-bottom: 0; font-size: 0.95rem;">
+            <div class="pending-announcement-card reveal reveal-delay-2">
+                <p>
                     <i class="fa-solid fa-envelope" style="color: var(--neon-cyan); margin-right: 8px;"></i>
-                    <strong>Winners:</strong> Please check your registered email addresses. Your unique promo code has been sent to you. Follow the guide below to redeem it!
+                    <strong>Winners:</strong> Please check your registered email addresses. Your unique promo code has been sent to you. Follow the 4-step guide below to redeem it!
                 </p>
             </div>
-
         </div>
     </section>
 
@@ -556,13 +520,11 @@
                 </select>
             </div>
 
-            <div class="past-winners-grid reveal reveal-delay-2" id="pastWinnersGrid">
-                <!-- Populated by JavaScript -->
-            </div>
+            <div class="past-winners-grid reveal reveal-delay-2" id="pastWinnersGrid"></div>
         </div>
     </section>
 
-    <!-- GUIDE SECTION (UNCHANGED) -->
+    <!-- 4-STEP COUPON REDEMPTION GUIDE -->
     <section class="section promo-guide-section" id="how-to-redeem">
         <div class="container">
             <div class="section-header reveal">
@@ -577,11 +539,11 @@
                     <div class="app-screenshot-frame-landscape">
                         <div class="landscape-notch"></div>
                         <div class="app-screen-mock-landscape">
-                            <img src="images/giveaway-screen1.png" alt="App Screen Placeholder">
+                            <img src="images/giveaway-screen1.png" alt="Tap the green diamond Pro icon">
                         </div>
                     </div>
-                    <h3>Click Green Dimond Button</h3>
-                    <p>Open the KabaddiOne app on your phone and tap on the green dimond icon to view purchase options.</p>
+                    <h3>Click Green Diamond Button</h3>
+                    <p>Open the KabaddiOne app on your phone and tap on the green diamond icon to view purchase options.</p>
                 </div>
 
                 <div class="step-card reveal reveal-delay-2">
@@ -589,11 +551,11 @@
                     <div class="app-screenshot-frame-landscape">
                         <div class="landscape-notch"></div>
                         <div class="app-screen-mock-landscape">
-                            <img src="images/giveaway-screen2.png" alt="App Screen Placeholder">
+                            <img src="images/giveaway-screen2.png" alt="Click Buy Now button">
                         </div>
                     </div>
                     <h3>Click The Buy Now Button</h3>
-                    <p>Select the buy now button to proceed to the secure checkout screen.</p>
+                    <p>Select the Buy Now button to proceed to the secure Google Play checkout screen.</p>
                 </div>
 
                 <div class="step-card reveal reveal-delay-3">
@@ -601,11 +563,11 @@
                     <div class="app-screenshot-frame-landscape">
                         <div class="landscape-notch"></div>
                         <div class="app-screen-mock-landscape">
-                            <img src="images/giveaway-screen3.png" alt="App Screen Placeholder">
+                            <img src="images/giveaway-screen3.png" alt="Apply promo code at checkout">
                         </div>
                     </div>
                     <h3>Apply Promo Code</h3>
-                    <p>At the checkout box, tap <strong>"Redeeme Code"</strong>, paste your unique email coupon code, and click <strong>Apply</strong>.</p>
+                    <p>At the checkout box, tap <strong>"Redeem Code"</strong>, paste your unique email coupon code, and click <strong>Apply</strong>.</p>
                 </div>
 
                 <div class="step-card reveal reveal-delay-4">
@@ -613,66 +575,97 @@
                     <div class="app-screenshot-frame-landscape">
                         <div class="landscape-notch"></div>
                         <div class="app-screen-mock-landscape">
-                            <img src="images/giveaway-screen4.png" alt="App Screen Placeholder">
-                             </div>
+                            <img src="images/giveaway-screen4.png" alt="Unlock KabaddiOne Pro features for free">
+                        </div>
                     </div>
                     <h3>Enjoy Pro Features</h3>
-                    <p>Your total price becomes <strong><span id="dynamicPriceCheckout">₹0</span> / Free</strong>! Tap confirm to instantly enjoy Ads free, Starting 7, Player Profiling and much more!</p>
+                    <p>Your total price becomes <strong><span id="dynamicPriceCheckout">₹0</span> / Free</strong>! Tap confirm to instantly unlock Ad-Free scoring, Live Broadcast, Tournaments, Starting 7, and more!</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- CTA SECTION (UNCHANGED) -->
+    <!-- CTA SECTION -->
     <section class="section cta-section reveal">
         <div class="container">
             <div class="cta-card">
                 <h2>Want to Win in Next Contest?</h2>
                 <p>Keep using KabaddiOne, sharing scorecards, and stay tuned for our upcoming giveaway announcement!</p>
-                <a href="giveaway.html" class="btn-primary">
+                <a href="/giveaway.html" class="btn-primary">
                     <i class="fa-solid fa-gift"></i> Check Next Giveaway
                 </a>
             </div>
         </div>
     </section>
 
-    <footer class="footer">
+    <!-- ============ FOOTER (EXACT 5-COLUMN MATCH TO TOURNAMENTS, MATCHES & GIVEAWAY) ============ -->
+    <footer class="footer" role="contentinfo">
         <div class="footer-inner">
-            <div class="footer-logo">
-                <div class="logo-icon">
-                    <img src="images/kabaddione_logo.png" alt="KabaddiOne">
+            <div class="footer-col brand-col">
+                <a href="/index.html" class="footer-logo">
+                    <div class="logo-icon">
+                        <img src="images/kabaddione_logo.png" alt="KabaddiOne">
+                    </div>
+                    <span>KabaddiOne</span>
+                </a>
+                <p class="footer-desc">The premium all-in-one kabaddi scoreboard app &amp; live streaming solution.</p>
+                <div class="social-links">
+                    <a href="https://facebook.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://twitter.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="https://instagram.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://youtube.com/@kabaddioneapp" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
                 </div>
-                <span>KabaddiOne</span>
             </div>
-            <div class="footer-links">
-                <a href="#features">Features</a>
-                <a href="#auto-super-tackle">Live Score</a>
-                <a href="#sounds">Overlay</a>
-                <a href="#languages">KabaddiOne Pro</a>
-                <a href="/giveaway.html">Giveaway</a>
-                <a href="/giveaway-winners.html">Winners</a>
-                <a href="/download.html">Download</a>
-                <a href="about.html">About Us</a>
-                <a href="disclaimer.html">Disclaimer</a>
-                <a href="privacy.html">Privacy Policy</a>
-                <a href="terms.html">Terms & Conditions</a>
-                <a href="sitemap.xml">Sitemap</a>
-                <a href="contact.html">Contact Us</a>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Product</h4>
+                <ul class="footer-links">
+                    <li><a href="/index.html#features">Features</a></li>
+                    <li><a href="/matches.html">Live Score</a></li>
+                    <li><a href="/tournaments.html">Tournaments</a></li>
+                    <li><a href="/news/index.html">News</a></li>
+                    <li><a href="/overlay.html">Overlay</a></li>
+                </ul>
             </div>
-            <div class="social-links">
-                <a href="https://facebook.com/kabaddioneapp" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>
-                <a href="https://twitter.com/kabaddioneapp" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i></a>
-                <a href="https://instagram.com/kabaddioneapp" target="_blank" rel="noopener"><i class="fab fa-instagram"></i></a>
-                <a href="https://youtube.com/@kabaddioneapp" target="_blank" rel="noopener"><i class="fab fa-youtube"></i></a>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Explore</h4>
+                <ul class="footer-links">
+                    <li><a href="/index.html#pro">KabaddiOne Pro</a></li>
+                    <li><a href="/giveaway.html">Giveaway</a></li>
+                    <li><a href="/giveaway-winners.html">Winners</a></li>
+                    <li><a href="/download.html">Download</a></li>
+                </ul>
             </div>
-            <p class="footer-copy">© 2026 KabaddiOne. All rights reserved. Premium Kabaddi Scoreboard Solution.</p>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Company</h4>
+                <ul class="footer-links">
+                    <li><a href="/about.html">About Us</a></li>
+                    <li><a href="/disclaimer.html">Disclaimer</a></li>
+                    <li><a href="/privacy.html">Privacy Policy</a></li>
+                    <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Support</h4>
+                <ul class="footer-links">
+                    <li><a href="/sitemap.xml">Sitemap</a></li>
+                    <li><a href="/contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p class="footer-copy">© 2026 KabaddiOne. All rights reserved. The premium all-in-one kabaddi scoreboard app.</p>
         </div>
     </footer>
 
-    <button class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fa-solid fa-up-long"></i></button>
+    <button class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top"><i class="fa-solid fa-up-long"></i></button>
 
     <script>
-        // ─── DYNAMIC PRICING SCRIPT ──────────────────────────────
+        // ─── DYNAMIC CURRENCY SYMBOL SCRIPT ──────────────────────
         const priceMap = {
             "US": { symbol: "$" }, "IN": { symbol: "₹" }, "GB": { symbol: "£" },
             "EU": { symbol: "€" }, "DE": { symbol: "€" }, "FR": { symbol: "€" },
@@ -703,7 +696,7 @@
             "MN": { symbol: "₮" }, "MM": { symbol: "K" }, "KH": { symbol: "៛" },
             "LA": { symbol: "₭" }, "BT": { symbol: "Nu." }, "MV": { symbol: "ރ." },
             "FJ": { symbol: "FJ$" }, "PG": { symbol: "K" }, "SB": { symbol: "SI$" },
-            "VUV": { symbol: "Vt" }, "WS": { symbol: "WS$" }
+            "VU": { symbol: "Vt" }, "WS": { symbol: "WS$" }
         };
 
         async function getCountryWithFallback() {
@@ -722,33 +715,26 @@
                     if (data.country_code) return data.country_code;
                 }
             } catch (e) { console.warn('ipwho.is failed...'); }
-            return 'US';
+            return 'IN';
         }
 
         async function updatePriceBasedOnCountry() {
+            const dynamicPriceDesc = document.getElementById('dynamicPriceDesc');
+            const dynamicPriceCheckout = document.getElementById('dynamicPriceCheckout');
             try {
                 const countryCode = await getCountryWithFallback();
-                const dynamicPriceDesc = document.getElementById('dynamicPriceDesc');
-                const dynamicPriceCheckout = document.getElementById('dynamicPriceCheckout');
-
-                let symbol = '$';
-                if (countryCode && priceMap[countryCode]) {
-                    symbol = priceMap[countryCode].symbol;
-                }
-                if(dynamicPriceDesc) dynamicPriceDesc.textContent = symbol + '0';
-                if(dynamicPriceCheckout) dynamicPriceCheckout.textContent = symbol + '0';
+                const symbol = (countryCode && priceMap[countryCode]) ? priceMap[countryCode].symbol : '₹';
+                if (dynamicPriceDesc) dynamicPriceDesc.textContent = symbol + '0';
+                if (dynamicPriceCheckout) dynamicPriceCheckout.textContent = symbol + '0';
             } catch (error) {
-                const dynamicPriceDesc = document.getElementById('dynamicPriceDesc');
-                const dynamicPriceCheckout = document.getElementById('dynamicPriceCheckout');
-                if(dynamicPriceDesc) dynamicPriceDesc.textContent = '$0';
-                if(dynamicPriceCheckout) dynamicPriceCheckout.textContent = '$0';
+                if (dynamicPriceDesc) dynamicPriceDesc.textContent = '₹0';
+                if (dynamicPriceCheckout) dynamicPriceCheckout.textContent = '₹0';
             }
         }
 
-        // Initialize Pricing Script
         updatePriceBasedOnCountry();
 
-        // ─── ARCHIVE DATA & RENDERING ──────────────────────────────
+        // ─── ARCHIVE DATA & RENDERING ────────────────────────────
         const pastWinnersData = {
             "draw1": {
                 title: "Draw #01 — November 2026",
@@ -766,29 +752,28 @@
             const selectBox = document.getElementById("contestSelect");
             const selectedDraw = selectBox.value;
             const gridContainer = document.getElementById("pastWinnersGrid");
-            
+
             if (pastWinnersData[selectedDraw]) {
                 const draw = pastWinnersData[selectedDraw];
-                
-                let html = `<div style="grid-column: 1 / -1; text-align: center; margin-bottom: 20px;">
-                                <h3 style="color: var(--neon-cyan); font-size: 1.4rem; font-family: var(--font-heading);">${draw.title}</h3>
+
+                let html = `<div style="grid-column: 1 / -1; text-align: center; margin-bottom: 16px;">
+                                <h3 style="color: var(--neon-cyan); font-size: 1.35rem; font-family: var(--font-heading); font-weight: 800;">${draw.title}</h3>
                             </div>`;
-                
-                html += `<div class="winners-grid" style="margin-top: 0; margin-bottom: 20px;">`;
+
+                html += `<div class="winners-grid" style="margin-top: 0; margin-bottom: 12px;">`;
                 draw.winners.forEach(w => {
                     html += `
-                        <div class="winner-card" style="padding: 20px 16px;">
-                            <div class="winner-avatar-wrap" style="width: 70px; height: 70px; margin-bottom: 12px;">
-                                <!-- If you have real images, use: <img src="images/${w.name.split(' ')[0].toLowerCase()}.jpg" alt="${w.name}"> -->
+                        <div class="winner-card" style="padding: 22px 16px;">
+                            <div class="winner-avatar-wrap" style="width: 72px; height: 72px; margin-bottom: 12px;">
                                 <div class="winner-initials" style="font-size: 1.5rem;">${w.initials}</div>
                             </div>
                             <div class="winner-name" style="font-size: 1.05rem;">${w.name}</div>
-                            <div class="winner-badge" style="font-size: 0.65rem; padding: 3px 10px;"><i class="fa-solid fa-check-circle"></i> Claimed</div>
+                            <div class="winner-badge claimed" style="font-size: 0.68rem; padding: 3px 10px;"><i class="fa-solid fa-circle-check"></i> Claimed</div>
                         </div>
                     `;
                 });
                 html += `</div>`;
-                
+
                 gridContainer.innerHTML = html;
             } else {
                 gridContainer.innerHTML = `
@@ -801,36 +786,41 @@
             }
         }
 
-        // Initialize with default option on load
-        window.addEventListener("DOMContentLoaded", () => {
-            filterPastWinners();
-        });
+        window.addEventListener("DOMContentLoaded", filterPastWinners);
 
-        // ─── NAVIGATION & ANIMATION LOGIC ──────────────────────────
+        // ─── NAVIGATION & SCROLL INTERACTIONS ────────────────────
         const navbar = document.getElementById('navbar');
         const hamburger = document.getElementById('hamburger');
         const navLinks = document.getElementById('navLinks');
         const backToTop = document.getElementById('backToTop');
+        const allNavLinks = navLinks.querySelectorAll('a');
 
-        hamburger.addEventListener('click', function() {
+        hamburger.addEventListener('click', function () {
             const isActive = navLinks.classList.toggle('active');
             hamburger.classList.toggle('active');
+            hamburger.setAttribute('aria-expanded', isActive);
             document.body.style.overflow = isActive ? 'hidden' : '';
         });
 
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) navbar.classList.add('scrolled');
-            else navbar.classList.remove('scrolled');
-
-            if (window.scrollY > 500) backToTop.classList.add('visible');
-            else backToTop.classList.remove('visible');
+        allNavLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                hamburger.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            });
         });
 
+        function updateNavbar() {
+            navbar.classList.toggle('scrolled', window.scrollY > 40);
+            backToTop.classList.toggle('visible', window.scrollY > 450);
+        }
+        window.addEventListener('scroll', updateNavbar, { passive: true });
         backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        updateNavbar();
 
-        // Reveal Animations Observer
+        // ─── REVEAL ANIMATIONS ───────────────────────────────────
         const revealElements = document.querySelectorAll('.reveal');
-        const observerOptions = { root: null, rootMargin: '0px 0px -60px 0px', threshold: 0.1 };
         const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -838,7 +828,7 @@
                     revealObserver.unobserve(entry.target);
                 }
             });
-        }, observerOptions);
+        }, { root: null, rootMargin: '0px 0px -60px 0px', threshold: 0.1 });
         revealElements.forEach(el => revealObserver.observe(el));
     </script>
 </body>
