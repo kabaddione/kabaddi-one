@@ -157,11 +157,153 @@
         }
         .section-header p { color: var(--text-secondary); max-width: 560px; margin: 0 auto; font-size: 1rem; }
 
+    
         /* ============================================================
-           GIVEAWAY HERO
+           FULL-WIDTH GIVEAWAY TOP HERO (ROYAL PURPLE + GOLD & NEON VAULT)
+           ============================================================ */
+        .giveaway-top-hero {
+            position: relative;
+            width: 100%;
+            margin-top: var(--nav-height);
+            min-height: clamp(460px, 74vh, 640px);
+            display: flex;
+            align-items: stretch;
+            overflow: hidden;
+            background: #17062e;
+            border-bottom: 1px solid rgba(240, 192, 64, 0.28);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            z-index: 2;
+        }
+        .giveaway-hero-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            pointer-events: none;
+        }
+        /* Seamless bottom blend into the page background */
+        .giveaway-top-hero::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 76px;
+            background: linear-gradient(to bottom, rgba(10, 10, 26, 0) 0%, rgba(10, 10, 26, 0.92) 85%, #0a0a1a 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+        .giveaway-hero-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+            align-items: center;
+            gap: 24px;
+        }
+        .giveaway-hero-left {
+            padding: 44px 0 54px;
+            animation: gwSlideIn 0.55s ease-out both;
+        }
+        @keyframes gwSlideIn {
+            from { opacity: 0; transform: translateX(-22px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .gw-hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(58, 0, 74, 0.72); border: 1px solid rgba(240, 192, 64, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border-radius: 50px; padding: 7px 16px; font-size: 0.78rem; font-weight: 800;
+            color: #FDE047; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 16px;
+            box-shadow: 0 0 22px rgba(240, 192, 64, 0.18);
+        }
+        .gw-pulse-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green);
+            animation: gwPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes gwPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+        .giveaway-hero-left h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2.15rem, 4.6vw, 3.65rem);
+            font-weight: 900;
+            letter-spacing: -1.2px;
+            line-height: 1.08;
+            margin-bottom: 16px;
+            color: #ffffff;
+            text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+        }
+        .gw-gold-gradient {
+            background: linear-gradient(90deg, #F9D55F 0%, #39FF14 55%, #00FFFF 100%);
+            -webkit-background-clip: text; background-clip: text;
+            color: transparent; -webkit-text-fill-color: transparent;
+        }
+        .giveaway-hero-left p {
+            color: rgba(240, 236, 255, 0.9);
+            max-width: 540px;
+            font-size: clamp(0.95rem, 1.35vw, 1.08rem);
+            line-height: 1.65;
+            margin-bottom: 22px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+        }
+        .gw-hero-highlights {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px;
+        }
+        .gw-pill {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 7px 14px; border-radius: 50px;
+            background: rgba(16, 8, 38, 0.72); border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            font-size: 0.82rem; font-weight: 700; color: #f1f5f9;
+        }
+        .gw-pill i { color: var(--gold); }
+        .gw-hero-actions {
+            display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+        }
+        .gw-btn-outline {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 13px 26px; border-radius: 50px;
+            background: rgba(255, 255, 255, 0.08); color: #ffffff;
+            border: 1.5px solid rgba(240, 192, 64, 0.55);
+            font-weight: 700; font-size: 0.96rem; text-decoration: none;
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            transition: var(--transition-bounce);
+        }
+        .gw-btn-outline:hover {
+            background: rgba(240, 192, 64, 0.16); border-color: #FDE047; transform: translateY(-3px);
+        }
+        .giveaway-hero-right {
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding-top: 22px;
+        }
+        .giveaway-hero-right img {
+            width: 100%;
+            max-width: 580px;
+            max-height: clamp(300px, 64vh, 550px);
+            height: auto;
+            object-fit: contain;
+            object-position: bottom right;
+            filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.78));
+            animation: gwImgRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes gwImgRise {
+            from { opacity: 0; transform: translateY(24px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ============================================================
+           GIVEAWAY FORM CARD SECTION (BELOW FULL-WIDTH HERO)
            ============================================================ */
         .giveaway-hero {
-            padding: calc(var(--nav-height) + 100px) 24px 48px;
+            padding: 96px 24px 48px;
             text-align: center;
             position: relative;
             z-index: 1;
@@ -375,6 +517,12 @@
             .footer-inner { grid-template-columns: repeat(3, 1fr); }
             .brand-col { grid-column: 1 / -1; text-align: center; padding-right: 0; align-items: center; margin-bottom: 20px; }
             .footer-desc { margin: 0 auto 20px auto; }
+            .giveaway-hero-inner { grid-template-columns: 1fr; text-align: center; gap: 8px; }
+            .giveaway-hero-left { padding: 34px 0 8px; }
+            .giveaway-hero-left p { margin-left: auto; margin-right: auto; }
+            .gw-hero-highlights, .gw-hero-actions { justify-content: center; }
+            .giveaway-hero-right { justify-content: center; padding-top: 0; }
+            .giveaway-hero-right img { max-height: 320px; object-position: bottom center; }
         }
 
         @media (max-width: 768px) {
@@ -384,7 +532,12 @@
             .hamburger { display: flex; }
 
             .section { padding: 50px 16px; }
-            .giveaway-hero { padding: calc(var(--nav-height) + 84px) 16px 32px; }
+            .giveaway-top-hero { min-height: 440px; }
+            .giveaway-hero-inner { padding: 0 16px; }
+            .giveaway-hero-left { padding: 26px 0 6px; }
+            .giveaway-hero-right img { max-height: 255px; }
+            .gw-btn-outline { width: 100%; justify-content: center; }
+            .giveaway-hero { padding: 86px 16px 32px; }
 
             .premium-white-box { padding: 40px 20px 24px; border-radius: 18px; }
             .promo-img { width: 100px; }
@@ -468,6 +621,40 @@
             </button>
         </div>
     </nav>
+
+    <!-- ============ FULL-WIDTH GIVEAWAY TOP HERO ============ -->
+    <header class="giveaway-top-hero" id="giveawayTopHero">
+        <canvas class="giveaway-hero-canvas" id="giveawayHeroCanvas" aria-hidden="true"></canvas>
+
+        <div class="giveaway-hero-inner">
+            <div class="giveaway-hero-left">
+                <div class="gw-hero-badge"><span class="gw-pulse-dot"></span> OFFICIAL CONTEST · 100% FREE</div>
+                <h1>KabaddiOne <span class="gw-gold-gradient">Mega Giveaway</span></h1>
+                <p>Enter now for a chance to win a KabaddiOne Pro Subscription absolutely free — unlock Live Match Broadcast, OBS Overlays, Tournament Management, and all 12 Pro features.</p>
+
+                <div class="gw-hero-highlights">
+                    <span class="gw-pill"><i class="fa-solid fa-crown"></i> 5 Lucky Winners</span>
+                    <span class="gw-pill"><i class="fa-solid fa-ticket"></i> Free Entry</span>
+                    <span class="gw-pill"><i class="fa-solid fa-shield-check"></i> Verified Draw</span>
+                </div>
+
+                <div class="gw-hero-actions">
+                    <a href="#giveawayEntry" class="btn-primary">
+                        <i class="fa-solid fa-gift"></i> Enter Giveaway Now
+                    </a>
+                    <a href="/giveaway-winners.html" class="gw-btn-outline">
+                        <i class="fa-solid fa-trophy"></i> Past Winners
+                    </a>
+                </div>
+            </div>
+
+            <div class="giveaway-hero-right">
+                <img src="images/giveaway_img.webp" alt="KabaddiOne Mega Giveaway Prizes" loading="eager">
+            </div>
+        </div>
+    </header>
+
+    <section class="giveaway-hero" id="giveawayEntry" aria-labelledby="giveaway-heading">
 
     <section class="giveaway-hero" aria-labelledby="giveaway-heading">
         <div class="container">
@@ -1248,6 +1435,218 @@
                 }
             });
         });
+
+        // ─── 11.5 GIVEAWAY HERO CANVAS (ROYAL PURPLE + GOLD/EMERALD VAULT) ──
+        function drawGiveawayHeroBg() {
+            const hero = document.getElementById('giveawayTopHero');
+            const canvas = document.getElementById('giveawayHeroCanvas');
+            if (!hero || !canvas) return;
+
+            const rect = hero.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w <= 0 || h <= 0) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const isStacked = w <= 992;
+            const vaultX = isStacked ? w * 0.5 : w * 0.74;
+            const vaultY = isStacked ? h * 0.68 : h * 0.52;
+
+            // 1. Royal Plum-Purple & Deep Midnight Base (Matches App Giveaway Palette)
+            const baseGrad = ctx.createRadialGradient(vaultX, vaultY * 0.85, w * 0.04, w * 0.5, h * 0.5, Math.max(w, h) * 0.88);
+            baseGrad.addColorStop(0, '#4a1263');
+            baseGrad.addColorStop(0.36, '#290944');
+            baseGrad.addColorStop(0.72, '#14072b');
+            baseGrad.addColorStop(1, '#09061a');
+            ctx.fillStyle = baseGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // 2. Subtle Perspective Dot-Grid Floor Accent
+            ctx.save();
+            ctx.fillStyle = 'rgba(249, 213, 95, 0.08)';
+            const step = isStacked ? 32 : 38;
+            for (let gx = step * 0.5; gx < w; gx += step) {
+                for (let gy = step * 0.5; gy < h * 0.88; gy += step) {
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 1.1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+
+            // 3. Twin Celebratory Spotlight Beams (Gold & Emerald Green)
+            const drawCelebrationBeam = (topX, botX, spread, topColor) => {
+                ctx.save();
+                const g = ctx.createLinearGradient(topX, 0, botX, h);
+                g.addColorStop(0, topColor);
+                g.addColorStop(0.55, 'rgba(74, 14, 78, 0.08)');
+                g.addColorStop(1, 'rgba(10, 10, 26, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.moveTo(topX - spread * 0.14, 0);
+                ctx.lineTo(topX + spread * 0.14, 0);
+                ctx.lineTo(botX + spread, h);
+                ctx.lineTo(botX - spread, h);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            };
+            if (isStacked) {
+                drawCelebrationBeam(w * 0.25, w * 0.36, w * 0.22, 'rgba(249, 213, 95, 0.22)');
+                drawCelebrationBeam(w * 0.75, w * 0.64, w * 0.22, 'rgba(57, 255, 20, 0.18)');
+            } else {
+                drawCelebrationBeam(w * 0.58, w * 0.66, w * 0.18, 'rgba(249, 213, 95, 0.24)');
+                drawCelebrationBeam(w * 0.88, w * 0.78, w * 0.18, 'rgba(57, 255, 20, 0.18)');
+            }
+
+            // 4. Segmented Horizontal Neon Equalizer / Prize Bars (Left & Right Edges)
+            const drawNeonBarGroup = (side) => {
+                const isLeft = side === 'left';
+                const rows = isStacked ? 4 : 6;
+                const barH = isStacked ? 4 : 5;
+                const gapY = isStacked ? 16 : 22;
+                const startY = isStacked ? h * 0.14 : h * 0.20;
+                const colors = ['#F9D55F', '#39FF14', '#00FFFF', '#E879F9', '#F9D55F', '#39FF14'];
+
+                for (let r = 0; r < rows; r++) {
+                    const y = startY + r * gapY;
+                    const baseLen = (isStacked ? 28 : 48) + ((r * 37) % (isStacked ? 44 : 88));
+                    const dashLen = isStacked ? 14 : 22;
+                    const color = colors[r % colors.length];
+
+                    ctx.save();
+                    ctx.fillStyle = color;
+                    ctx.globalAlpha = 0.55 - r * 0.05;
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 12;
+
+                    if (isLeft) {
+                        // Main slanted bar + floating accent dash
+                        ctx.beginPath();
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(baseLen, y);
+                        ctx.lineTo(baseLen - 8, y + barH);
+                        ctx.lineTo(0, y + barH);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.moveTo(baseLen + 10, y);
+                        ctx.lineTo(baseLen + 10 + dashLen, y);
+                        ctx.lineTo(baseLen + 2 + dashLen, y + barH);
+                        ctx.lineTo(baseLen + 2, y + barH);
+                        ctx.closePath();
+                        ctx.fill();
+                    } else {
+                        ctx.beginPath();
+                        ctx.moveTo(w, y);
+                        ctx.lineTo(w - baseLen, y);
+                        ctx.lineTo(w - baseLen + 8, y + barH);
+                        ctx.lineTo(w, y + barH);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.moveTo(w - baseLen - 10, y);
+                        ctx.lineTo(w - baseLen - 10 - dashLen, y);
+                        ctx.lineTo(w - baseLen - 2 - dashLen, y + barH);
+                        ctx.lineTo(w - baseLen - 2, y + barH);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            };
+            drawNeonBarGroup('left');
+            drawNeonBarGroup('right');
+
+            // 5. Double-Layered Glowing Hexagonal Prize Vault Frame Behind Giveaway Artwork
+            const traceHexagon = (cx, cy, radius, rotationRad) => {
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const ang = rotationRad + (i * Math.PI) / 3;
+                    const px = cx + Math.cos(ang) * radius;
+                    const py = cy + Math.sin(ang) * radius;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+            };
+
+            const hexR = Math.min(w, h) * (isStacked ? 0.34 : 0.42);
+
+            // Warm gold + emerald radial aura inside the vault
+            const vaultAura = ctx.createRadialGradient(vaultX, vaultY, 10, vaultX, vaultY, hexR * 1.15);
+            vaultAura.addColorStop(0, 'rgba(249, 213, 95, 0.28)');
+            vaultAura.addColorStop(0.5, 'rgba(57, 255, 20, 0.12)');
+            vaultAura.addColorStop(1, 'rgba(10, 10, 26, 0)');
+            ctx.fillStyle = vaultAura;
+            ctx.beginPath();
+            ctx.arc(vaultX, vaultY, hexR * 1.15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Outer Gold Glowing Hexagon
+            ctx.save();
+            traceHexagon(vaultX, vaultY, hexR, -Math.PI / 6);
+            ctx.strokeStyle = 'rgba(249, 213, 95, 0.48)';
+            ctx.lineWidth = isStacked ? 8 : 11;
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = '#F9D55F';
+            ctx.shadowBlur = 26;
+            ctx.stroke();
+
+            traceHexagon(vaultX, vaultY, hexR, -Math.PI / 6);
+            ctx.strokeStyle = '#FEF08A';
+            ctx.lineWidth = isStacked ? 2 : 2.6;
+            ctx.shadowBlur = 6;
+            ctx.stroke();
+            ctx.restore();
+
+            // Inner Rotated Neon-Green & Cyan Dashed Hexagon
+            ctx.save();
+            traceHexagon(vaultX, vaultY, hexR * 0.80, 0);
+            const innerStrokeGrad = ctx.createLinearGradient(vaultX - hexR, vaultY, vaultX + hexR, vaultY);
+            innerStrokeGrad.addColorStop(0, '#39FF14');
+            innerStrokeGrad.addColorStop(1, '#00FFFF');
+            ctx.strokeStyle = innerStrokeGrad;
+            ctx.lineWidth = isStacked ? 2 : 2.8;
+            ctx.setLineDash([14, 8]);
+            ctx.shadowColor = '#39FF14';
+            ctx.shadowBlur = 14;
+            ctx.stroke();
+            ctx.restore();
+
+            // 6. Floating Celebratory Starburst Sparkles (Deterministic Positions)
+            const sparkles = [
+                [0.44, 0.18, 6, '#F9D55F'], [0.54, 0.30, 4, '#39FF14'],
+                [0.62, 0.14, 5, '#00FFFF'], [0.89, 0.22, 6, '#F9D55F'],
+                [0.93, 0.48, 4, '#39FF14'], [0.48, 0.72, 5, '#F9D55F'],
+                [0.14, 0.76, 4, '#00FFFF'], [0.36, 0.12, 4, '#E879F9']
+            ];
+            sparkles.forEach(([fx, fy, size, col]) => {
+                const sx = w * fx;
+                const sy = h * fy;
+                ctx.save();
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 1.6;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.moveTo(sx - size, sy); ctx.lineTo(sx + size, sy);
+                ctx.moveTo(sx, sy - size); ctx.lineTo(sx, sy + size);
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+
+        window.addEventListener('resize', drawGiveawayHeroBg, { passive: true });
+        drawGiveawayHeroBg();
 
         // ─── 12. INIT ────────────────────────────────────────────────
         updatePriceBasedOnCountry();
