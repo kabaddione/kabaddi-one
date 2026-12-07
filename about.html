@@ -8,12 +8,11 @@
     <link rel="shortcut icon" href="favicon.png" type="image/png">
     <meta name="title" content="About Us - KabaddiOne Scoreboard App">
     <meta name="description" content="Learn about KabaddiOne, the premium all-in-one kabaddi scoreboard app created by Gaurav Arts. Our mission is to bring professional broadcasting tools to every kabaddi match.">
-    <link rel="canonical" href="https://kabaddione.com/about">
+    <link rel="canonical" href="https://kabaddione.com/about.html">
     <meta name="theme-color" content="#0a0a1a">
     <title>About Us – KabaddiOne</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YRYC0NEP1H"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -21,16 +20,18 @@
       gtag('js', new Date());
       gtag('config', 'G-YRYC0NEP1H');
     </script>
+
     <style>
-        /* ============ FULL STYLES FROM INDEX.HTML (IDENTICAL) ============ */
         :root {
             --bg-primary: #0a0a1a; --bg-secondary: #0f0f24; --bg-card: rgba(255, 255, 255, 0.03);
-            --accent: #FF5E3A; --accent-glow: #FF3D10; --accent-secondary: #FFB830;
-            --text-primary: #ffffff; --text-secondary: #b0b0c8; --text-muted: #7a7a95;
-            --border-subtle: rgba(255, 255, 255, 0.08); --border-glow: rgba(255, 94, 58, 0.4);
             --glass-bg: rgba(255, 255, 255, 0.04); --glass-border: rgba(255, 255, 255, 0.1);
+            --app-purple: #4A0E4E; --app-dark-purple: #3A004A;
+            --neon-green: #39FF14; --neon-cyan: #00FFFF; --neon-gradient: linear-gradient(to right, #39FF14, #00FFFF);
+            --accent: #00FFFF; --accent-glow: #39FF14; --accent-secondary: #39FF14; --gold: #F0C040;
+            --text-primary: #ffffff; --text-secondary: #b0b0c8; --text-muted: #7a7a95;
+            --border-subtle: rgba(255, 255, 255, 0.08); --border-glow: rgba(0, 255, 255, 0.4);
             --radius-sm: 12px; --radius-md: 20px; --radius-lg: 28px; --radius-xl: 36px;
-            --shadow-glow: 0 0 40px rgba(255, 94, 58, 0.25); --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 40px rgba(0, 255, 255, 0.25); --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
             --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             --transition-smooth: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -38,75 +39,133 @@
             --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
             --max-width: 1200px; --nav-height: 72px;
         }
-        *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}body{font-family:var(--font-body);background-color:var(--bg-primary);color:var(--text-primary);line-height:1.6;overflow-x:hidden;min-height:100vh}
-        .bg-orbs{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}.bg-orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:.12;animation:orbFloat 18s ease-in-out infinite}.bg-orb:nth-child(1){width:600px;height:600px;background:var(--accent);top:-15%;left:-10%;animation-delay:0s}.bg-orb:nth-child(2){width:450px;height:450px;background:#6C3CE0;top:50%;right:-12%;animation-delay:-6s;animation-duration:20s}.bg-orb:nth-child(3){width:350px;height:350px;background:var(--accent-secondary);bottom:-10%;left:20%;animation-delay:-12s;animation-duration:16s}.bg-orb:nth-child(4){width:300px;height:300px;background:#FF3D70;top:25%;left:50%;animation-delay:-3s;animation-duration:22s}@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(60px,-40px) scale(1.15)}50%{transform:translate(-30px,50px) scale(.9)}75%{transform:translate(-50px,-30px) scale(1.1)}}
-        .nav{position:fixed;top:0;left:0;width:100%;z-index:1000;height:var(--nav-height);transition:var(--transition-smooth);background:transparent}.nav.scrolled{background:rgba(10,10,26,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border-subtle);box-shadow:0 4px 30px rgba(0,0,0,.5)}.nav-inner{max-width:var(--max-width);margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:100%}.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-heading);font-weight:800;font-size:1.5rem;color:#fff;text-decoration:none;letter-spacing:-.5px;z-index:1001}.nav-logo .logo-icon{width:38px;height:38px;background:none;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:var(--shadow-glow);animation:logoPulse 3s ease-in-out infinite}.nav-logo .logo-icon img{width:100%;height:100%;object-fit:contain}@keyframes logoPulse{0%,100%{box-shadow:0 0 20px rgba(255,94,58,.35)}50%{box-shadow:0 0 40px rgba(255,94,58,.65)}}.nav-logo span{color:#fff;-webkit-text-fill-color:#fff;background:none}.nav-links{display:flex;align-items:center;gap:28px;list-style:none}.nav-links a{color:var(--text-secondary);text-decoration:none;font-weight:500;font-size:.9rem;transition:var(--transition-fast);position:relative;white-space:nowrap}.nav-links a::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:2px;background:var(--accent);border-radius:2px;transition:var(--transition-smooth)}.nav-links a:hover{color:#fff}.nav-links a:hover::after{width:100%}.nav-cta-btn{background:linear-gradient(135deg,var(--accent),var(--accent-glow));color:#fff!important;padding:10px 22px;border-radius:50px;font-weight:600!important;font-size:.9rem!important;text-decoration:none;transition:var(--transition-bounce)!important;box-shadow:0 4px 18px rgba(255,94,58,.35)}.nav-cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,94,58,.5)}.nav-cta-btn::after{display:none!important}.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:1001;background:none;border:none;padding:8px}.hamburger span{width:26px;height:2.5px;background:#fff;border-radius:2px;transition:var(--transition-smooth);display:block}.hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}.hamburger.active span:nth-child(2){opacity:0}.hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
-        .section{position:relative;z-index:1;padding:80px 24px}.container{max-width:800px;margin:0 auto}
 
-        /* Content card for About Us */
-        .legal-card{
-            background:var(--bg-secondary); border:1px solid var(--border-subtle);
-            border-radius:var(--radius-lg); padding:40px 32px;
-            box-shadow:0 20px 50px rgba(0,0,0,0.5);
-            backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-            color:var(--text-secondary);
-        }
-        .legal-card h1{font-family:var(--font-heading);font-size:2rem;font-weight:900;color:#fff;margin-bottom:8px}
-        .legal-card h2{font-family:var(--font-heading);font-size:1.3rem;font-weight:700;color:var(--accent);margin:28px 0 10px;border-left:3px solid var(--accent);padding-left:12px}
-        .legal-card p{margin-bottom:16px;line-height:1.7}
-        .legal-card a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:.2s}
-        .legal-card a:hover{border-bottom-color:var(--accent)}
-        .contact-email{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:50px;padding:6px 18px;display:inline-block;color:var(--accent-secondary);font-weight:600;margin:4px 0;word-break:break-all}
-        .last-updated{color:var(--text-muted);font-size:.9rem;margin-top:6px}
-        hr{border:none;border-top:1px solid var(--border-subtle);margin:24px 0}
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        body { font-family: var(--font-body); background-color: var(--bg-primary); color: var(--text-primary); line-height: 1.6; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
 
-        /* Footer (identical) */
-        .footer{background:var(--bg-secondary);border-top:1px solid var(--border-subtle);padding:40px 24px 24px;position:relative;z-index:1}
-        .footer-inner{max-width:var(--max-width);margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:20px}
-        .footer-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.2rem;color:#fff;font-family:var(--font-heading)}
-        .footer-logo img{height:30px;width:auto}
-        .footer-links{display:flex;gap:20px;flex-wrap:wrap}
-        .footer-links a{color:var(--text-muted);text-decoration:none;font-size:.85rem;transition:var(--transition-fast)}
-        .footer-links a:hover{color:#fff}
-        .social-links{display:flex;gap:16px;align-items:center}
-        .social-links a{color:var(--text-muted);font-size:1.2rem;transition:var(--transition-fast);text-decoration:none}
-        .social-links a:hover{color:var(--accent)}
-        .footer-copy{color:var(--text-muted);font-size:.8rem;text-align:center;width:100%;margin-top:16px}
-        .back-to-top{position:fixed;bottom:28px;right:28px;z-index:999;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:var(--transition-smooth);box-shadow:0 6px 20px rgba(255,94,58,.4)}.back-to-top.visible{opacity:1;pointer-events:auto}.back-to-top:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(255,94,58,.55)}
-        @media(max-width:768px){
-            .nav-links{position:fixed;top:0;right:-100%;width:75%;max-width:320px;height:100vh;background:rgba(15,15,36,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);flex-direction:column;justify-content:center;gap:28px;transition:var(--transition-smooth);padding:40px;border-left:1px solid var(--border-subtle)}.nav-links.active{right:0}.nav-links a{font-size:1.1rem}.hamburger{display:flex}
-            .legal-card{padding:30px 20px;border-radius:var(--radius-md)}
-            .footer-inner{flex-direction:column;align-items:center;text-align:center}.footer-links{justify-content:center}.social-links{justify-content:center}
+        .bg-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .bg-orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.12; animation: orbFloat 18s ease-in-out infinite; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: translate3d(0, 0, 0); will-change: transform; }
+        .bg-orb:nth-child(1) { width: 600px; height: 600px; background: var(--accent); top: -15%; left: -10%; animation-delay: 0s; }
+        .bg-orb:nth-child(2) { width: 450px; height: 450px; background: #6C3CE0; top: 50%; right: -12%; animation-delay: -6s; animation-duration: 20s; }
+        .bg-orb:nth-child(3) { width: 350px; height: 350px; background: var(--accent-secondary); bottom: -10%; left: 20%; animation-delay: -12s; animation-duration: 16s; }
+        .bg-orb:nth-child(4) { width: 300px; height: 300px; background: #FF3D70; top: 25%; left: 50%; animation-delay: -3s; animation-duration: 22s; }
+        @keyframes orbFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 25% { transform: translate3d(60px, -40px, 0) scale(1.15); } 50% { transform: translate3d(-30px, 50px, 0) scale(0.9); } 75% { transform: translate3d(-50px, -30px, 0) scale(1.1); } }
+
+        .nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; height: var(--nav-height); transition: var(--transition-smooth); background: rgba(10, 10, 26, 0.65); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .nav.scrolled { background: rgba(10, 10, 26, 0.92); border-bottom: 1px solid var(--border-subtle); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
+        .nav-inner { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 100%; }
+        .nav-logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-heading); font-weight: 800; font-size: 1.5rem; color: #ffffff; text-decoration: none; letter-spacing: -0.5px; z-index: 1001; }
+        .nav-logo .logo-icon, .footer-logo .logo-icon { width: 38px; height: 38px; background: none; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: var(--shadow-glow); animation: logoPulse 3s ease-in-out infinite; }
+        .nav-logo .logo-icon img, .footer-logo .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
+        @keyframes logoPulse { 0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.35); } 50% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.65); } }
+        .nav-logo span { color: #ffffff; }
+        .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; }
+        .nav-links a { color: #ffffff; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: var(--transition-fast); position: relative; white-space: nowrap; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 2px; background: var(--accent); border-radius: 2px; transition: var(--transition-smooth); }
+        .nav-links a:hover, .nav-links a.nav-active { color: var(--neon-cyan); }
+        .nav-links a:hover::after, .nav-links a.nav-active::after { width: 100%; }
+        .nav-cta-btn { background: var(--neon-gradient); color: #3A004A !important; padding: 10px 22px; border-radius: 50px; font-weight: 700 !important; font-size: 0.9rem !important; text-decoration: none; transition: var(--transition-bounce) !important; box-shadow: 0 4px 18px rgba(57, 255, 20, 0.35); }
+        .nav-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(57, 255, 20, 0.5); }
+        .nav-cta-btn::after { display: none !important; }
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1001; background: none; border: none; padding: 8px; }
+        .hamburger span { width: 26px; height: 2.5px; background: #fff; border-radius: 2px; transition: var(--transition-smooth); display: block; }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        .section { position: relative; z-index: 1; padding: calc(var(--nav-height) + 48px) 24px 80px; flex: 1; }
+        .container { max-width: 840px; margin: 0 auto; }
+
+        .legal-card {
+            position: relative; overflow: hidden;
+            background: radial-gradient(125% 85% at 50% 0%, rgba(16, 36, 74, 0.88) 0%, rgba(10, 12, 28, 0.96) 82%);
+            border: 1px solid rgba(0, 255, 255, 0.24);
+            border-radius: var(--radius-lg); padding: 44px 36px;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), 0 0 32px rgba(0, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            color: var(--text-secondary);
         }
-        @media(max-width:480px){
-            .legal-card{padding:24px 16px}
-            .section{padding:50px 16px}
+        .legal-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--neon-gradient); opacity: 0.85; }
+        .page-tag { display: inline-block; font-size: 0.76rem; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: var(--neon-cyan); background: rgba(0, 255, 255, 0.08); border: 1px solid rgba(0, 255, 255, 0.25); padding: 4px 14px; border-radius: 50px; margin-bottom: 14px; }
+        .legal-card h1 { font-family: var(--font-heading); font-size: clamp(1.85rem, 3.6vw, 2.5rem); font-weight: 900; color: #fff; margin-bottom: 6px; letter-spacing: -0.6px; }
+        .legal-card h1 .highlight { background: var(--neon-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .legal-card h2 { font-family: var(--font-heading); font-size: 1.28rem; font-weight: 800; color: var(--neon-cyan); margin: 30px 0 12px; border-left: 3px solid var(--neon-cyan); padding-left: 12px; }
+        .legal-card p { margin-bottom: 16px; line-height: 1.75; }
+        .legal-card strong { color: #ffffff; }
+        .legal-card ul { margin: 0 0 18px 20px; line-height: 1.75; }
+        .legal-card li { margin-bottom: 10px; }
+        .legal-card a { color: var(--neon-cyan); text-decoration: none; border-bottom: 1px solid transparent; transition: var(--transition-fast); }
+        .legal-card a:hover { border-bottom-color: var(--neon-cyan); color: var(--neon-green); }
+        .contact-email { background: rgba(0, 255, 255, 0.08); border: 1px solid rgba(0, 255, 255, 0.3); border-radius: 50px; padding: 6px 18px; display: inline-block; color: var(--neon-green) !important; font-weight: 700; margin: 4px 0; word-break: break-all; border-bottom: 1px solid rgba(0, 255, 255, 0.3) !important; }
+        .contact-email:hover { background: rgba(57, 255, 20, 0.14); border-color: var(--neon-green) !important; }
+        .last-updated { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 22px; }
+
+        .footer { background: var(--bg-secondary); border-top: 1px solid var(--border-subtle); padding: 60px 24px 24px; position: relative; z-index: 1; margin-top: auto; }
+        .footer-inner { max-width: var(--max-width); margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+        .footer-col { display: flex; flex-direction: column; }
+        .brand-col { padding-right: 20px; }
+        .footer-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.4rem; color: #fff; font-family: var(--font-heading); text-decoration: none; margin-bottom: 16px; }
+        .footer-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 24px; max-width: 280px; }
+        .social-links { display: flex; gap: 12px; align-items: center; }
+        .social-links a { width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: var(--transition-fast); text-decoration: none; }
+        .social-links a:hover { background: var(--neon-gradient); color: var(--app-dark-purple); border-color: transparent; transform: translateY(-3px); box-shadow: 0 4px 15px rgba(57, 255, 20, 0.3); }
+        .footer-heading { color: #fff; font-family: var(--font-heading); font-size: 1.05rem; font-weight: 700; margin-bottom: 20px; letter-spacing: 0.5px; }
+        .footer-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+        .footer-links a { color: var(--text-muted); font-size: 0.9rem; transition: var(--transition-fast); text-decoration: none; display: inline-block; }
+        .footer-links a:hover { color: var(--neon-cyan); transform: translateX(4px); }
+        .footer-bottom { max-width: var(--max-width); margin: 0 auto; border-top: 1px solid var(--border-subtle); padding-top: 24px; text-align: center; }
+        .footer-copy { color: var(--text-muted); font-size: 0.85rem; margin: 0; }
+
+        .back-to-top { position: fixed; bottom: 28px; right: 28px; z-index: 999; width: 46px; height: 46px; border-radius: 50%; background: var(--neon-gradient); color: var(--app-dark-purple); border: none; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: var(--transition-smooth); box-shadow: 0 6px 20px rgba(57, 255, 20, 0.4); }
+        .back-to-top.visible { opacity: 1; pointer-events: auto; }
+        .back-to-top:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(57, 255, 20, 0.55); }
+
+        @media (max-width: 992px) {
+            .footer-inner { grid-template-columns: repeat(3, 1fr); }
+            .brand-col { grid-column: 1 / -1; text-align: center; padding-right: 0; align-items: center; margin-bottom: 20px; }
+            .footer-desc { margin: 0 auto 20px auto; }
         }
+        @media (max-width: 768px) {
+            .nav-links { position: fixed; top: 0; right: -100%; width: 75%; max-width: 320px; height: 100vh; background: rgba(15, 15, 36, 0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); flex-direction: column; justify-content: center; gap: 24px; transition: var(--transition-smooth); padding: 40px; border-left: 1px solid var(--border-subtle); }
+            .nav-links.active { right: 0; }
+            .nav-links a { font-size: 1.1rem; }
+            .hamburger { display: flex; }
+            .section { padding: calc(var(--nav-height) + 28px) 16px 60px; }
+            .legal-card { padding: 30px 20px; border-radius: var(--radius-md); }
+        }
+        @media (max-width: 600px) {
+            .footer-inner { grid-template-columns: repeat(2, 1fr); gap: 30px 20px; }
+            .footer-col:not(.brand-col) { align-items: center; text-align: center; }
+            .footer-links a:hover { transform: none; }
+        }
+        @media (max-width: 480px) { .legal-card { padding: 24px 16px; } }
+        @media (max-width: 380px) { .footer-inner { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 
-    <!-- Background Orbs -->
     <div class="bg-orbs" aria-hidden="true">
         <div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div><div class="bg-orb"></div>
     </div>
 
-    <!-- Navigation (IDENTICAL to index.html) -->
     <nav class="nav" id="navbar" aria-label="Main navigation">
         <div class="nav-inner">
-            <a href="index.html" class="nav-logo" aria-label="KabaddiOne Home">
+            <a href="/index.html" class="nav-logo" aria-label="KabaddiOne Home">
                 <div class="logo-icon">
                     <img src="images/kabaddione_logo.png" alt="KabaddiOne Logo">
                 </div>
                 <span>KabaddiOne</span>
             </a>
             <ul class="nav-links" id="navLinks">
-                <li><a href="#features">Features</a></li>
+                <li><a href="/index.html#features">Features</a></li>
                 <li><a href="/matches.html">Live Score</a></li>
+                <li><a href="/tournaments.html">Tournaments</a></li>
                 <li><a href="/overlay.html">Overlay</a></li>
-                <li><a href="#pro">KabaddiOne Pro</a></li>
+                <li><a href="/news/index.html">News</a></li>
+                <li><a href="/index.html#pro">KabaddiOne Pro</a></li>
                 <li><a href="/giveaway.html">Giveaway</a></li>
-                <li><a href="/giveaway-winners.html" class="nav-active">Winners</a></li>
+                <li><a href="/giveaway-winners.html">Winners</a></li>
                 <li><a href="/download.html" class="nav-cta-btn">Download</a></li>
             </ul>
             <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
@@ -115,11 +174,11 @@
         </div>
     </nav>
 
-    <!-- About Us Content -->
-    <main class="section" style="padding-top: calc(var(--nav-height) + 40px);">
+    <main class="section">
         <div class="container">
             <div class="legal-card">
-                <h1>About KabaddiOne</h1>
+                <span class="page-tag"><i class="fa-solid fa-circle-info"></i> Company</span>
+                <h1>About <span class="highlight">KabaddiOne</span></h1>
                 <p class="last-updated">Empowering Kabaddi Everywhere</p>
                 <p>KabaddiOne is the premium all-in-one scoreboard application designed to bring professional-grade match management, live broadcasting overlays, and real-time analytics to every kabaddi match. Created by <strong>Gaurav Arts</strong>, our mission is to bridge the gap between traditional kabaddi and modern digital broadcasting, making high-quality tournament tools accessible to players, coaches, and fans at every level.</p>
 
@@ -128,10 +187,10 @@
 
                 <h2>What We Do</h2>
                 <p>KabaddiOne provides a comprehensive ecosystem for match management:</p>
-                <ul style="margin-left: 20px; margin-bottom: 16px; line-height: 1.7;">
-                    <li style="margin-bottom: 8px;"><strong>The Mobile App:</strong> An intuitive Android scoreboard with auto-result calculators, immersive sound effects, and detailed player performance tracking.</li>
-                    <li style="margin-bottom: 8px;"><strong>The Live Broadcast Overlay:</strong> A real-time HTML overlay system for OBS streaming, featuring dynamic raid timers, DOD alerts, and player graphics.</li>
-                    <li style="margin-bottom: 8px;"><strong>The Live Web Scoreboard:</strong> A fan-facing web portal where viewers can follow live commentary, match statistics, and lineups in real-time.</li>
+                <ul>
+                    <li><strong>The Mobile App:</strong> An intuitive Android scoreboard with auto-result calculators, immersive sound effects, and detailed player performance tracking.</li>
+                    <li><strong>The Live Broadcast Overlay:</strong> A real-time HTML overlay system for OBS streaming, featuring dynamic raid timers, DOD alerts, and player graphics.</li>
+                    <li><strong>The Live Web Scoreboard:</strong> A fan-facing web portal where viewers can follow live commentary, match statistics, tournaments, and lineups in real-time.</li>
                 </ul>
 
                 <h2>Our Credentials</h2>
@@ -144,35 +203,70 @@
         </div>
     </main>
 
-    <!-- Footer (IDENTICAL to index.html) -->
     <footer class="footer" role="contentinfo">
         <div class="footer-inner">
-            <div class="footer-logo">
-                <img src="images/kabaddione_logo.png" alt="KabaddiOne">
-                <span>KabaddiOne</span>
+            <div class="footer-col brand-col">
+                <a href="/index.html" class="footer-logo">
+                    <div class="logo-icon">
+                        <img src="images/kabaddione_logo.png" alt="KabaddiOne">
+                    </div>
+                    <span>KabaddiOne</span>
+                </a>
+                <p class="footer-desc">The premium all-in-one kabaddi scoreboard app &amp; live streaming solution.</p>
+                <div class="social-links">
+                    <a href="https://facebook.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://twitter.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="https://instagram.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://youtube.com/@kabaddioneapp" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
             </div>
-            <div class="footer-links">
-                <a href="index.html#features">Features</a>
-                <a href="index.html#auto-super-tackle">Smart Auto</a>
-                <a href="index.html#sounds">Sounds</a>
-                <a href="index.html#how-it-works">How It Works</a>
-                <a href="index.html#download">Download</a>
-                <a href="privacy.html">Privacy Policy</a>
-                <a href="terms.html">Terms & Conditions</a>
-                <a href="sitemap.xml">Sitemap</a>
-                <a href="contact.html">Contact Us</a>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Product</h4>
+                <ul class="footer-links">
+                    <li><a href="/index.html#features">Features</a></li>
+                    <li><a href="/matches.html">Live Score</a></li>
+                    <li><a href="/tournaments.html">Tournaments</a></li>
+                    <li><a href="/news/index.html">News</a></li>
+                    <li><a href="/overlay.html">Overlay</a></li>
+                </ul>
             </div>
-            <div class="social-links">
-                <a href="https://facebook.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                <a href="https://twitter.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
-                <a href="https://instagram.com/kabaddioneapp" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="https://youtube.com/@kabaddioneapp" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Explore</h4>
+                <ul class="footer-links">
+                    <li><a href="/index.html#pro">KabaddiOne Pro</a></li>
+                    <li><a href="/giveaway.html">Giveaway</a></li>
+                    <li><a href="/giveaway-winners.html">Winners</a></li>
+                    <li><a href="/download.html">Download</a></li>
+                </ul>
             </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Company</h4>
+                <ul class="footer-links">
+                    <li><a href="/about.html">About Us</a></li>
+                    <li><a href="/disclaimer.html">Disclaimer</a></li>
+                    <li><a href="/privacy.html">Privacy Policy</a></li>
+                    <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Support</h4>
+                <ul class="footer-links">
+                    <li><a href="/sitemap.xml">Sitemap</a></li>
+                    <li><a href="/contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
             <p class="footer-copy">© 2026 KabaddiOne. All rights reserved. The premium all-in-one kabaddi scoreboard app.</p>
         </div>
     </footer>
 
-    <button class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top">↑</button>
+    <button class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top"><i class="fa-solid fa-up-long"></i></button>
 
     <script>
         (function() {
@@ -197,20 +291,13 @@
                 });
             });
 
-            function updateNavbar() {
-                if (window.scrollY > 50) navbar.classList.add('scrolled');
-                else navbar.classList.remove('scrolled');
+            function updateScroll() {
+                navbar.classList.toggle('scrolled', window.scrollY > 40);
+                backToTop.classList.toggle('visible', window.scrollY > 450);
             }
-            window.addEventListener('scroll', updateNavbar, { passive: true });
-            updateNavbar();
-
-            function updateBackToTop() {
-                if (window.scrollY > 600) backToTop.classList.add('visible');
-                else backToTop.classList.remove('visible');
-            }
-            window.addEventListener('scroll', updateBackToTop, { passive: true });
+            window.addEventListener('scroll', updateScroll, { passive: true });
             backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-            updateBackToTop();
+            updateScroll();
         })();
     </script>
 </body>
