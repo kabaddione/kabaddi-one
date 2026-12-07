@@ -13,7 +13,7 @@
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0a0a1a">
     <link rel="canonical" href="https://kabaddione.com/giveaway.html">
-    <title>KabaddiOne Giveaway - Win Premium Prizes</title>
+    <title>KabaddiOne Giveaway - Win Premium Prizes Free</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-YRYC0NEP1H"></script>
@@ -279,6 +279,19 @@
         .prize-card h3 { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; color: #fff; }
         .prize-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
         .prize-value { display: inline-block; margin-top: 12px; font-size: 0.76rem; font-weight: 800; padding: 4px 12px; border-radius: 20px; color: var(--neon-green); border: 1px solid rgba(57, 255, 20, 0.35); background: rgba(57, 255, 20, 0.08); text-transform: uppercase; letter-spacing: 0.6px; }
+
+        .prize-card.prize-new {
+            border-color: rgba(57, 255, 20, 0.36);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .prize-card.prize-new::before { opacity: 0.9; }
+        .prize-new-pill {
+            position: absolute; top: 14px; right: 14px;
+            padding: 3px 10px; border-radius: 50px;
+            font-size: 0.68rem; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase;
+            background: var(--neon-gradient); color: var(--app-dark-purple);
+            box-shadow: 0 0 14px rgba(57, 255, 20, 0.35);
+        }
 
         .enter-step {
             text-align: center; padding: 28px 20px;
@@ -589,6 +602,39 @@
                 <p>We're giving away the Pro version of KabaddiOne Scoreboard app to 5 lucky users. Here's what's included in KabaddiOne Pro.</p>
             </div>
 
+            <!-- Row 1: 4 NEW Flagship Pro Features -->
+            <div class="prize-grid">
+                <div class="prize-card prize-new reveal reveal-delay-1">
+                    <span class="prize-new-pill">NEW</span>
+                    <div class="prize-icon"><i class="fa-solid fa-tower-broadcast"></i></div>
+                    <h3>Live Match Score</h3>
+                    <p>Share live real-time match score links so fans can follow every raid online.</p>
+                    <span class="prize-value">New Pro Feature</span>
+                </div>
+                <div class="prize-card prize-new reveal reveal-delay-2">
+                    <span class="prize-new-pill">NEW</span>
+                    <div class="prize-icon"><i class="fa-solid fa-tv"></i></div>
+                    <h3>Live OBS Advance Overlay</h3>
+                    <p>Broadcast-grade live score overlays built for OBS, YouTube &amp; tournament streams.</p>
+                    <span class="prize-value">New Pro Feature</span>
+                </div>
+                <div class="prize-card prize-new reveal reveal-delay-3">
+                    <span class="prize-new-pill">NEW</span>
+                    <div class="prize-icon"><i class="fa-solid fa-trophy"></i></div>
+                    <h3>Tournament Management</h3>
+                    <p>Organise teams, schedules, points tables, and knockout rounds effortlessly.</p>
+                    <span class="prize-value">New Pro Feature</span>
+                </div>
+                <div class="prize-card prize-new reveal reveal-delay-4">
+                    <span class="prize-new-pill">NEW</span>
+                    <div class="prize-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <h3>Save Match to Cloud</h3>
+                    <p>Auto-backup match history, lineups, and stats securely to the cloud.</p>
+                    <span class="prize-value">New Pro Feature</span>
+                </div>
+            </div>
+
+            <!-- Row 2: Existing Pro Features -->
             <div class="prize-grid">
                 <div class="prize-card reveal reveal-delay-1">
                     <div class="prize-icon"><i class="fa-solid fa-user-pen"></i></div>
@@ -615,6 +661,8 @@
                     <span class="prize-value">Pro Feature</span>
                 </div>
             </div>
+
+            <!-- Row 3: Existing Pro Features -->
             <div class="prize-grid">
                 <div class="prize-card reveal reveal-delay-1">
                     <div class="prize-icon"><i class="fa-solid fa-users-gear"></i></div>
