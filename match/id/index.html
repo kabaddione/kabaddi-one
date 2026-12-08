@@ -1447,28 +1447,226 @@ function renderStats(){
 }
 
 // ============================================================
-// GRAPH
+// GRAPH (AUTO-HANDLES HALF-TIME TEAM SWAP & 2ND HALF TIMELINE)
 // ============================================================
+function parseScoreStr(scoreStr){
+  if(!scoreStr) return null;
+  const parts = String(scoreStr).replace(/Score:\s*/i,'').trim().split('-').map(s=>parseInt(s.trim(), 10));
+  if(parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) return [parts[0], parts[1]];
+  return null;
+}
+
+function classifyLogHalves(sorted, halfDur){
+  let seenHalfTime = false;
+  let prevMinute = 0;
+
+  return sorted.map(log => {
+    const titleRaw = String(log.title || '').toLowerCase();
+    const engTitle = getEnglishTitle(log).toLowerCase();
+    const descRaw  = String(log.desc || '').toLowerCase();
+    const timeStr  = String(log.timeStr || '');
+    const tsLower  = timeStr.toLowerCase();
+
+    const isHTLog = engTitle === 'half time'
+      || titleRaw.includes('half time')
+      || titleRaw.includes('half-time')
+      || descRaw.includes('half time')
+      || descRaw.includes('first half end');
+
+    const explicit1st = tsLower.includes('1st') || tsLower.includes('first') || /\bh1\b/.test(tsLower) || tsLower.includes('half 1');
+    const explicit2nd = tsLower.includes('2nd') || tsLower.includes('second') || /\bh2\b/.test(tsLower) || tsLower.includes('half 2');
+
+    const minuteMatch = timeStr.match(/(\d+)\s*'/);
+    const minuteInHalf = minuteMatch ? parseInt(minuteMatch[1], 10) : null;
+
+    let is2nd = false;
+    if(isHTLog){
+      is2nd = false;
+      seenHalfTime = true;
+    } else if(explicit2nd){
+      is2nd = true;
+      seenHalfTime = true;
+    } else if(explicit1st){
+      is2nd = false;
+    } else {
+      if(!seenHalfTime && minuteInHalf !== null && prevMinute >= halfDur * 0.5 && minuteInHalf < prevMinute - 5){
+        seenHalfTime = true;
+      }
+      is2nd = seenHalfTime;
+    }
+
+    if(minuteInHalf !== null) prevMinute = minuteInHalf;
+    return { log, is2nd, isHTLog, minuteInHalf };
+  });
+}
+
+function shouldFlipFirstHalfScores(classified){
+  const data  = window.latestMatchData || {};
+  const state = window.latestGlobalState || {};
+  const halfStatusLower = String(data.half_status || '').toLowerCase();
+  const breakTitleLower = String(data.break_clock_title || '').toLowerCase();
+  const breakTimeRaw    = String(data.break_clock_time || '').trim();
+  const inHalfTimeBreak = breakTitleLower.includes('half') && breakTimeRaw.length > 0 && breakTimeRaw !== '00:00';
+
+  const has2ndHalfLogs = classified.some(c => c.is2nd);
+  const hasHTLog       = classified.some(c => c.isHTLog);
+
+  const isPastFirstHalf = has2ndHalfLogs
+    || hasHTLog
+    || inHalfTimeBreak
+    || halfStatusLower.includes('2nd')
+    || halfStatusLower.includes('second')
+    || halfStatusLower.includes('half time')
+    || halfStatusLower.includes('halftime')
+    || halfStatusLower.includes('over')
+    || halfStatusLower.includes('full time')
+    || halfStatusLower.includes('ended')
+    || !!(data.match_result && String(data.match_result).trim());
+
+  if(!isPastFirstHalf) return false;
+
+  // Closing score of 1st half (prefer actual 1st-half event logs over HT whistle log)
+  let htScore = null;
+  let htFallback = null;
+  for(const item of classified){
+    if(!item.is2nd){
+      const sc = parseScoreStr(item.log.scoreStr);
+      if(sc){
+        if(item.isHTLog) htFallback = sc;
+        else htScore = sc;
+      }
+    }
+  }
+  htScore = htScore || htFallback;
+
+  // First log with a score in 2nd half
+  let first2ndItem = null;
+  let first2ndScore = null;
+  for(const item of classified){
+    if(item.is2nd){
+      const sc = parseScoreStr(item.log.scoreStr);
+      if(sc){ first2ndItem = item; first2ndScore = sc; break; }
+    }
+  }
+
+  const curL = num(data.left_score);
+  const curR = num(data.right_score);
+
+  // 1. Score continuity test (automatically detects whether sides are currently swapped)
+  if(htScore){
+    const [htL, htR] = htScore;
+    const refL = first2ndScore ? first2ndScore[0] : curL;
+    const refR = first2ndScore ? first2ndScore[1] : curR;
+
+    const unswappedOk = (refL >= htL && refR >= htR) && (curL >= htL && curR >= htR);
+    const swappedOk   = (refL >= htR && refR >= htL) && (curL >= htR && curR >= htL);
+
+    if(swappedOk && !unswappedOk) return true;
+    if(unswappedOk && !swappedOk) return false;
+
+    // Exact point-delta check on the first 2nd-half scoring log
+    if(first2ndItem && first2ndScore){
+      const pts = num(first2ndItem.log.points);
+      if(pts > 0 && (first2ndItem.log.isLeftTeam === true || first2ndItem.log.isLeftTeam === false)){
+        const dL = first2ndItem.log.isLeftTeam ? pts : 0;
+        const dR = first2ndItem.log.isLeftTeam ? 0 : pts;
+        const unswappedExact = (first2ndScore[0] === htL + dL && first2ndScore[1] === htR + dR);
+        const swappedExact   = (first2ndScore[0] === htR + dL && first2ndScore[1] === htL + dR);
+        if(swappedExact && !unswappedExact) return true;
+        if(unswappedExact && !swappedExact) return false;
+      }
+    }
+  }
+
+  // 2. Tie-breaker (when tied at half-time): match team/player names in 1st-half logs vs current sides
+  const curLeftName  = String(data.left_name || '').trim().toLowerCase();
+  const curRightName = String(data.right_name || '').trim().toLowerCase();
+  const leftPlayerNames  = (window.leftRoster || []).map(p => String(p.name || '').trim().toLowerCase()).filter(n => n.length >= 3);
+  const rightPlayerNames = (window.rightRoster || []).map(p => String(p.name || '').trim().toLowerCase()).filter(n => n.length >= 3);
+
+  let sameVotes = 0, swapVotes = 0;
+  for(const item of classified){
+    if(item.is2nd || item.isHTLog) continue;
+    const isLogLeft = item.log.isLeftTeam;
+    if(isLogLeft !== true && isLogLeft !== false) continue;
+    const desc = String(item.log.desc || '').toLowerCase();
+    if(!desc) continue;
+
+    const mentionsCurLeft  = (curLeftName.length >= 3 && desc.includes(curLeftName))  || leftPlayerNames.some(n => desc.includes(n));
+    const mentionsCurRight = (curRightName.length >= 3 && desc.includes(curRightName)) || rightPlayerNames.some(n => desc.includes(n));
+
+    if(mentionsCurLeft && !mentionsCurRight){
+      if(isLogLeft) sameVotes++; else swapVotes++;
+    } else if(mentionsCurRight && !mentionsCurLeft){
+      if(!isLogLeft) sameVotes++; else swapVotes++;
+    }
+  }
+  if(swapVotes > sameVotes) return true;
+  if(sameVotes > swapVotes) return false;
+
+  // 3. Explicit state flag or default auto-swap in 2nd half
+  if(typeof state.isSwapped === 'boolean') return state.isSwapped;
+  if(typeof state.teamsSwapped === 'boolean') return state.teamsSwapped;
+  if(typeof state.sidesSwapped === 'boolean') return state.sidesSwapped;
+
+  return true;
+}
+
 function buildScoreTimeline(){
   const sorted = [...window.matchLogsForGraph].sort((a,b)=>num(a.id)-num(b.id));
   const halfDur = window.totalMatchMinutes / 2;
-  const timeline = [{min:0,l:0,r:0}];
-  let rl=0, rr=0, lastMinute=0;
-  for(const log of sorted){
-    const timeStr = log.timeStr || '';
-    const is2nd = timeStr.toLowerCase().includes('2nd half') || timeStr.toLowerCase().includes('second half');
-    const minuteMatch = timeStr.match(/(\d+)\s*'/);
-    const minuteInHalf = minuteMatch ? parseInt(minuteMatch[1]) : 0;
-    let absMinute = is2nd ? (halfDur + minuteInHalf) : minuteInHalf;
+  const classified = classifyLogHalves(sorted, halfDur);
+  const flipFirstHalf = shouldFlipFirstHalfScores(classified);
+
+  const timeline = [{min:0, l:0, r:0}];
+  let rl = 0, rr = 0, lastMinute = 0;
+
+  for(const item of classified){
+    const { log, is2nd, isHTLog, minuteInHalf } = item;
+
+    let absMinute;
+    if(isHTLog){
+      absMinute = halfDur;
+    } else if(minuteInHalf !== null){
+      absMinute = is2nd
+        ? (minuteInHalf > halfDur ? minuteInHalf : (halfDur + minuteInHalf))
+        : minuteInHalf;
+    } else {
+      absMinute = is2nd ? Math.max(halfDur, lastMinute) : lastMinute;
+    }
+
     absMinute = Math.max(0, Math.min(window.totalMatchMinutes, absMinute));
     if(absMinute < lastMinute) absMinute = lastMinute;
     lastMinute = absMinute;
-    if(log.scoreStr){
-      const parts = log.scoreStr.replace(/Score:\s*/i,'').trim().split('-').map(s=>num(s.trim()));
-      if(parts.length===2){ rl=Math.max(rl,parts[0]); rr=Math.max(rr,parts[1]); }
+
+    // Half-time whistle doesn't score points — carry forward 1st-half total cleanly
+    if(!isHTLog){
+      const sc = parseScoreStr(log.scoreStr);
+      if(sc){
+        let sL = sc[0], sR = sc[1];
+        if(!is2nd && flipFirstHalf){
+          sL = sc[1];
+          sR = sc[0];
+        }
+        if(sL > 0 || sR > 0 || (rl === 0 && rr === 0)){
+          rl = Math.max(rl, sL);
+          rr = Math.max(rr, sR);
+        }
+      }
     }
-    timeline.push({min:absMinute, l:rl, r:rr});
+    timeline.push({min: absMinute, l: rl, r: rr});
   }
+
+  // Keep graph tip synced with live scoreboard score
+  if(window.latestMatchData){
+    const liveL = num(window.latestMatchData.left_score);
+    const liveR = num(window.latestMatchData.right_score);
+    const tipMin = Math.max(lastMinute, Math.min(window.totalMatchMinutes, window.currentAbsoluteMatchMinute || 0));
+    if(liveL !== rl || liveR !== rr){
+      timeline.push({min: tipMin, l: liveL, r: liveR});
+    }
+  }
+
   return timeline;
 }
 
@@ -1498,7 +1696,9 @@ function drawGraph(){
   const w=rect.width, h=rect.height; ctx.clearRect(0,0,w,h);
   const padL=42,padR=55,padT=20,padB=40; const gW=w-padL-padR, gH=h-padT-padB;
   const timeline=buildScoreTimeline();
-  const dataPoints=sampleTimeline(timeline,0.5,window.currentAbsoluteMatchMinute);
+  const lastTimelineMin = timeline.length ? timeline[timeline.length - 1].min : 0;
+  const graphEndMin = Math.min(window.totalMatchMinutes, Math.max(window.currentAbsoluteMatchMinute || 0, lastTimelineMin));
+  const dataPoints=sampleTimeline(timeline, 0.5, graphEndMin);
   if(dataPoints.length===0) dataPoints.push({min:0,l:0,r:0});
   let maxL=0, maxR=0;
   for(const pt of dataPoints){ if(pt.l>maxL) maxL=pt.l; if(pt.r>maxR) maxR=pt.r; }
@@ -1553,8 +1753,8 @@ function drawGraph(){
   const finalR=dataPoints[dataPoints.length-1].r;
   if(finalL>=finalR){ drawLine(false,window.rightTeamColorForGraph); drawLine(true,window.leftTeamColorForGraph); }
   else { drawLine(true,window.leftTeamColorForGraph); drawLine(false,window.rightTeamColorForGraph); }
-  if(window.currentAbsoluteMatchMinute>0.5 && window.currentAbsoluteMatchMinute<window.totalMatchMinutes-0.5){
-    const x=padL+((window.currentAbsoluteMatchMinute/window.totalMatchMinutes)*gW);
+  if(graphEndMin>0.5 && graphEndMin<window.totalMatchMinutes-0.5){
+    const x=padL+((graphEndMin/window.totalMatchMinutes)*gW);
     ctx.setLineDash([4,4]); ctx.strokeStyle="rgba(0,255,255,0.45)"; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+gH); ctx.stroke(); ctx.setLineDash([]);
     ctx.font="900 9px Inter, sans-serif"; ctx.fillStyle="#00FFFF";
@@ -1754,12 +1954,34 @@ let pollErrorCount = 0;
 
 let localMainSeconds = -1;
 let localRaidSeconds = -1;
+let localBreakSeconds = -1;
 let isMainClockRunningLocally = false;
 let isRaidClockRunningLocally = false;
+let isBreakClockRunningLocally = false;
 let lastReceivedMainClock = "";
 let lastReceivedRaidClock = "";
+let lastReceivedBreakClock = "";
+let lastReceivedBreakTitle = "";
+let currentBreakTitle = "";
 let lastMainChangeTime = 0;
 let lastRaidChangeTime = 0;
+
+function parseClockToSeconds(clockStr){
+    if(!clockStr) return 0;
+    const s = String(clockStr).trim();
+    if(s.includes(':')){
+        const p = s.split(':');
+        return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+    }
+    return parseInt(s, 10) || 0;
+}
+
+function formatSecondsToClock(sec){
+    const safe = Math.max(0, parseInt(sec, 10) || 0);
+    const m = String(Math.floor(safe / 60)).padStart(2, '0');
+    const s = String(safe % 60).padStart(2, '0');
+    return `${m}:${s}`;
+}
 
 function updateLastUpdated(ts){
   const el = document.getElementById('uiLastUpdated'); if(!el) return;
@@ -1770,11 +1992,18 @@ function updateLastUpdated(ts){
 }
 
 function renderLocalClocks() {
-    if (localMainSeconds >= 0) {
-        const m = String(Math.floor(localMainSeconds / 60)).padStart(2, '0');
-        const s = String(localMainSeconds % 60).padStart(2, '0');
-        const mainClockEl = document.getElementById('uiMainClock');
-        if(mainClockEl) mainClockEl.innerText = `${m}:${s}`;
+    const mainClockEl = document.getElementById('uiMainClock');
+
+    if (localBreakSeconds >= 0 && currentBreakTitle) {
+        const bStr = formatSecondsToClock(localBreakSeconds);
+        if (mainClockEl) mainClockEl.innerText = bStr;
+        const matchDateEl = document.getElementById('uiMatchDate');
+        if (matchDateEl) {
+            matchDateEl.innerHTML = `<i class="fa-solid fa-stopwatch" style="color:#FBC02D;"></i> ${currentBreakTitle}: ${bStr}`;
+            matchDateEl.style.color = "#FBC02D";
+        }
+    } else if (localMainSeconds >= 0) {
+        if (mainClockEl) mainClockEl.innerText = formatSecondsToClock(localMainSeconds);
     }
 
     if (localRaidSeconds >= 0) {
@@ -1812,11 +2041,26 @@ function processMatchData(data) {
         trnPill.classList.add('visible');
     }
 
+    const halfStatusRaw   = String(data.half_status || '').trim();
+    const halfStatusLower = halfStatusRaw.toLowerCase();
+    const breakTitleRaw   = String(data.break_clock_title || '').trim();
+    const breakTimeRaw    = String(data.break_clock_time || '').trim();
+    const breakTitleLower = breakTitleRaw.toLowerCase();
+    const inBreak = breakTitleRaw.length > 0 && breakTimeRaw.length > 0 && breakTimeRaw !== '00:00' && breakTimeRaw !== '0';
+
+    const is2ndHalfStatus = halfStatusLower.includes('2nd') || halfStatusLower.includes('second');
+    const matchOverFlag = !inBreak && (
+        halfStatusLower.includes('over')
+        || halfStatusLower.includes('full time')
+        || halfStatusLower.includes('ended')
+        || (data.match_result && String(data.match_result).trim().length > 0)
+        || (data.main_clock === '00:00' && is2ndHalfStatus)
+    );
+
     if (data.main_clock) {
         if (data.main_clock !== lastReceivedMainClock) {
-            const p = data.main_clock.split(':');
-            localMainSeconds = (parseInt(p[0]) || 0) * 60 + (parseInt(p[1]) || 0);
-            isMainClockRunningLocally = true;
+            localMainSeconds = parseClockToSeconds(data.main_clock);
+            isMainClockRunningLocally = !inBreak && !matchOverFlag;
             lastReceivedMainClock = data.main_clock;
             lastMainChangeTime = now;
         } else if (now - lastMainChangeTime > 8000) {
@@ -1826,12 +2070,8 @@ function processMatchData(data) {
 
     if (data.raid_clock) {
         if (data.raid_clock !== lastReceivedRaidClock) {
-            localRaidSeconds = parseInt(data.raid_clock) || 0;
-            if (localRaidSeconds >= 30) {
-                isRaidClockRunningLocally = false;
-            } else {
-                isRaidClockRunningLocally = true;
-            }
+            localRaidSeconds = parseInt(data.raid_clock, 10) || 0;
+            isRaidClockRunningLocally = localRaidSeconds < 30 && !inBreak && !matchOverFlag;
             lastReceivedRaidClock = data.raid_clock;
             lastRaidChangeTime = now;
         } else if (now - lastRaidChangeTime > 8000) {
@@ -1839,9 +2079,30 @@ function processMatchData(data) {
         }
     }
 
+    // Break Clock Sync & Smooth Local Countdown (prevents getting stuck at 05:00)
+    if (inBreak && !matchOverFlag) {
+        currentBreakTitle = breakTitleRaw;
+        if (breakTitleRaw !== lastReceivedBreakTitle || breakTimeRaw !== lastReceivedBreakClock) {
+            localBreakSeconds = parseClockToSeconds(breakTimeRaw);
+            lastReceivedBreakTitle = breakTitleRaw;
+            lastReceivedBreakClock = breakTimeRaw;
+        }
+        isBreakClockRunningLocally = !halfStatusLower.includes('paused') && localBreakSeconds > 0;
+    } else {
+        localBreakSeconds = -1;
+        isBreakClockRunningLocally = false;
+        lastReceivedBreakClock = "";
+        lastReceivedBreakTitle = "";
+        currentBreakTitle = "";
+    }
+
     if(data.left_score !== undefined) document.getElementById('uiLeftScore').innerText = data.left_score;
     if(data.right_score !== undefined) document.getElementById('uiRightScore').innerText = data.right_score;
-    if(data.half_status) document.getElementById('uiHalf').innerHTML = `<i class="fa-solid fa-clock"></i> ${data.half_status}`;
+    if(inBreak){
+        document.getElementById('uiHalf').innerHTML = `<i class="fa-solid fa-mug-hot"></i> ${breakTitleRaw}`;
+    } else if(data.half_status){
+        document.getElementById('uiHalf').innerHTML = `<i class="fa-solid fa-clock"></i> ${data.half_status}`;
+    }
 
     const ts = data.last_updated || Date.now();
     const dateStr = new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -1851,23 +2112,13 @@ function processMatchData(data) {
 
     document.getElementById('dtVenue').innerText = venueLabel;
 
-    if(data.break_clock_title && data.break_clock_time && data.break_clock_time !== ""){
-        document.getElementById('uiMatchDate').innerHTML = `<i class="fa-solid fa-stopwatch" style="color:#FBC02D;"></i> ${data.break_clock_title}: ${data.break_clock_time}`;
-        document.getElementById('uiMatchDate').style.color = "#FBC02D";
-    } else {
+    if(!inBreak){
         document.getElementById('uiMatchDate').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${dateStr} · ${venueLabel}`;
         document.getElementById('uiMatchDate').style.color = "#b0b0c8";
     }
     document.getElementById('dtDate').innerText = dateStr+", "+timeStr;
 
     const liveBadge = document.getElementById('uiLiveBadge');
-    const halfStatusRaw = data.half_status || '';
-    const halfStatusLower = halfStatusRaw.toLowerCase();
-    const matchOverFlag = halfStatusLower.includes('over') || halfStatusLower.includes('full time') || halfStatusLower.includes('match over') || (data.match_result && data.match_result.length > 0) || (data.main_clock === '00:00' && halfStatusLower.length > 0);
-    const breakTitleLower = (data.break_clock_title||'').toLowerCase();
-    const breakTimeStr = data.break_clock_time||'';
-    const inBreak = breakTitleLower.length>0 && breakTimeStr && breakTimeStr !== '00:00';
-
     if(matchOverFlag){ liveBadge.className='badge-live badge-final'; liveBadge.textContent='Final'; }
     else if(inBreak){ liveBadge.className='badge-live badge-break'; liveBadge.textContent='Break'; }
     else { liveBadge.className='badge-live'; liveBadge.textContent='Live'; }
@@ -1905,16 +2156,26 @@ function processMatchData(data) {
 
     if(data.match_duration_mins){
         document.getElementById('dtDuration').innerText = data.match_duration_mins+" Minutes";
-        window.totalMatchMinutes = data.match_duration_mins * 2;
-        let halfMins = data.match_duration_mins;
-        let currentHalfNum = halfStatusRaw.includes("1st") ? 1 : 2;
-        if(halfStatusRaw.includes("Match Over")) currentHalfNum = 2;
+        const halfMins = Number(data.match_duration_mins) || 20;
+        window.totalMatchMinutes = halfMins * 2;
+
         let minsLeft = halfMins;
         if(data.main_clock && data.main_clock.includes(":")){
-            const p = data.main_clock.split(":"); minsLeft = parseInt(p[0]) + (parseInt(p[1])/60);
+            const p = data.main_clock.split(":");
+            minsLeft = (parseInt(p[0], 10) || 0) + ((parseInt(p[1], 10) || 0) / 60);
         }
-        const elapsed = halfMins - minsLeft;
-        window.currentAbsoluteMatchMinute = (currentHalfNum===1) ? elapsed : (halfMins + elapsed);
+
+        if(matchOverFlag){
+            window.currentAbsoluteMatchMinute = window.totalMatchMinutes;
+        } else if(inBreak && (breakTitleLower.includes('half') || halfStatusLower.includes('half time') || halfStatusLower.includes('halftime'))){
+            window.currentAbsoluteMatchMinute = halfMins;
+        } else if(halfStatusLower.includes('1st') || halfStatusLower.includes('first')){
+            window.currentAbsoluteMatchMinute = halfMins - minsLeft;
+        } else if(is2ndHalfStatus){
+            window.currentAbsoluteMatchMinute = halfMins + (halfMins - minsLeft);
+        } else {
+            window.currentAbsoluteMatchMinute = halfMins - minsLeft;
+        }
         window.currentAbsoluteMatchMinute = Math.max(0, Math.min(window.totalMatchMinutes, window.currentAbsoluteMatchMinute));
     }
     if(data.break_duration_mins)  document.getElementById('dtBreak').innerText     = data.break_duration_mins+" Minutes";
@@ -1990,7 +2251,6 @@ function processMatchData(data) {
                     if(window.lastSeenLogId !== undefined && latest.id !== window.lastSeenLogId) showEventFlash(latest);
                     window.lastSeenLogId = latest.id;
                 }
-                if(document.getElementById('tab-graph').classList.contains('active')) drawGraph();
 
                 let logHtml = "";
                 for(let i=logs.length-1; i>=0; i--){
@@ -2016,6 +2276,10 @@ function processMatchData(data) {
         } catch(e) {
             window.__kabaddiLog('ERR', 'Failed to parse state_json:', e);
         }
+    }
+
+    if (document.getElementById('tab-graph').classList.contains('active')) {
+        drawGraph();
     }
 }
 
@@ -2066,6 +2330,11 @@ function startLiveScoreboard(){
 
     setInterval(() => {
         let changed = false;
+
+        if (isBreakClockRunningLocally && localBreakSeconds > 0) {
+            localBreakSeconds--;
+            changed = true;
+        }
 
         if (isMainClockRunningLocally && localMainSeconds > 0) {
             localMainSeconds--;
