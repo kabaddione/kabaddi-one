@@ -999,6 +999,10 @@
         .feature-card h3 { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
         .feature-card p { font-size: 0.9rem; color: #8c8a8d; line-height: 1.5; }
         .feature-card .feature-badge { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; color: var(--accent-secondary); margin-top: 10px; letter-spacing: 1px; text-transform: uppercase; border: 1px solid rgba(57, 255, 20, 0.4); }
+        .feature-card.feature-new { border-color: rgba(0, 255, 255, 0.3); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(0, 255, 255, 0.04); }
+        .feature-card.feature-new::before { opacity: 0.65; }
+        .feature-card .feature-new-pill { position: absolute; top: 18px; right: 18px; padding: 4px 11px; border-radius: 50px; background: var(--neon-gradient); color: #3A004A; font-size: 0.68rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; box-shadow: 0 0 14px rgba(57, 255, 20, 0.4); }
+        .feature-card.feature-new .feature-badge { color: var(--neon-cyan); border-color: rgba(0, 255, 255, 0.45); background: rgba(0, 255, 255, 0.08); }
 
         /* ============ DEDICATED AUTO FEATURE SECTIONS ============ */
         .auto-feature-section { position: relative; z-index: 1; padding: 70px 24px; overflow: hidden; }
@@ -1824,6 +1828,38 @@
                 <h2 id="features-heading">Everything You Need, <span class="highlight">All in One App</span></h2>
                 <p>KabaddiOne is packed with automated tools and trackers that make scoring effortless and accurate.</p>
             </div>
+            <div class="features-grid">
+                <!-- 4 NEW Flagship Pro Features -->
+                <div class="feature-card feature-new reveal reveal-delay-1">
+                    <span class="feature-new-pill">NEW</span>
+                    <div class="feature-icon"><i class="fa-solid fa-tower-broadcast"></i></div>
+                    <h3>Live Match Score</h3>
+                    <p>Share live real-time match score links so fans can follow every raid online.</p>
+                    <span class="feature-badge">New Pro Feature</span>
+                </div>
+                <div class="feature-card feature-new reveal reveal-delay-2">
+                    <span class="feature-new-pill">NEW</span>
+                    <div class="feature-icon"><i class="fa-solid fa-tv"></i></div>
+                    <h3>Live OBS Advance Overlay</h3>
+                    <p>Broadcast-grade live score overlays built for OBS, YouTube &amp; tournament streams.</p>
+                    <span class="feature-badge">New Pro Feature</span>
+                </div>
+                <div class="feature-card feature-new reveal reveal-delay-3">
+                    <span class="feature-new-pill">NEW</span>
+                    <div class="feature-icon"><i class="fa-solid fa-trophy"></i></div>
+                    <h3>Tournament Management</h3>
+                    <p>Organise teams, schedules, points tables, and knockout rounds effortlessly.</p>
+                    <span class="feature-badge">New Pro Feature</span>
+                </div>
+                <div class="feature-card feature-new reveal reveal-delay-4">
+                    <span class="feature-new-pill">NEW</span>
+                    <div class="feature-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <h3>Save Match to Cloud</h3>
+                    <p>Auto-backup match history, lineups, and stats securely to the cloud.</p>
+                    <span class="feature-badge">New Pro Feature</span>
+                </div>
+
+                <!-- Existing 8 Feature Cards stay right below here unchanged -->
             <div class="features-grid">
                 <div class="feature-card reveal reveal-delay-1">
                     <div class="feature-icon"><i class="fas fa-sync-alt"></i></div>
