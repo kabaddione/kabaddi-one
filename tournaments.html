@@ -858,8 +858,8 @@
     (function () {
         'use strict';
 
-        // STRICTLY READ-ONLY PUBLIC ENDPOINT (Zero write SDK, zero API keys exposed)
-        const TOURNAMENT_DB_BASE = 'https://kabaddione-tournament-default-rtdb.asia-southeast1.firebasedatabase.app/public_tournaments';
+        // STRICTLY READ-ONLY CLOUDFLARE CACHE WORKER (Saves Firebase RTDB download bandwidth)
+        const TOURNAMENT_WORKER_URL = 'https://kabaddione-tournaments.art-gauravkumar.workers.dev';
 
         const TEAM_COLORS = [
             '#228B22', '#1976D2', '#FF0000', '#FBC02D', '#792CA2',
@@ -1019,7 +1019,7 @@
         // FETCH DATA (STRICTLY READ-ONLY GET)
         // ============================================================
         async function fetchAllTournaments() {
-            const res = await fetch(`${TOURNAMENT_DB_BASE}.json`, { method: 'GET', cache: 'no-store' });
+            const res = await fetch(`${TOURNAMENT_WORKER_URL}/`, { method: 'GET' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             if (!data || typeof data !== 'object') return [];
@@ -1032,7 +1032,7 @@
         }
 
         async function fetchSingleTournament(id) {
-            const res = await fetch(`${TOURNAMENT_DB_BASE}/${encodeURIComponent(id)}.json`, { method: 'GET', cache: 'no-store' });
+            const res = await fetch(`${TOURNAMENT_WORKER_URL}/?id=${encodeURIComponent(id)}`, { method: 'GET' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             if (!data) return null;
@@ -1645,10 +1645,10 @@
             renderAllDetailTabs(activeTournament);
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
-            // Live refresh every 30s while viewing a tournament
+            // Live refresh every 30s while viewing a tournament (skips hidden tabs to save bandwidth)
             clearInterval(autoRefreshTimer);
             autoRefreshTimer = setInterval(async () => {
-                if (!activeTournament) return;
+                if (!activeTournament || document.hidden) return;
                 try {
                     const fresh = await fetchSingleTournament(activeTournament.id);
                     if (fresh) {
@@ -1659,7 +1659,7 @@
             }, 30000);
         }
 
-        function closeTournamentDetail(replaceUrl) {
+        async function closeTournamentDetail(replaceUrl) {
             clearInterval(autoRefreshTimer);
             activeTournament = null;
             detailView.classList.remove('active');
@@ -1669,6 +1669,25 @@
                 const url = new URL(window.location.href);
                 url.searchParams.delete('id');
                 window.history.pushState({}, '', url.pathname);
+            }
+            if (allTournaments.length === 0) {
+                hubContent.innerHTML = `
+                    <div class="state-box">
+                        <div class="spinner"></div>
+                        <h3>Loading Live Tournaments...</h3>
+                        <p>Fetching active tournament standings and brackets</p>
+                    </div>`;
+                try {
+                    allTournaments = await fetchAllTournaments();
+                } catch (err) {
+                    hubContent.innerHTML = `
+                        <div class="state-box glass-panel">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <h3>Unable to Load Tournaments</h3>
+                            <p>Please try refreshing the page in a few seconds.</p>
+                        </div>`;
+                    return;
+                }
             }
             renderHub();
         }
@@ -1879,10 +1898,19 @@
         drawTournamentHeroBg();
 
         // Initial Boot
+        // Initial Boot
         async function boot() {
             const urlId = new URLSearchParams(window.location.search).get('id');
+
+            // Direct tournament link -> fetch ONLY that tournament
+            if (urlId) {
+                openTournamentById(urlId, false);
+                return;
+            }
+
             try {
                 allTournaments = await fetchAllTournaments();
+                renderHub();
             } catch (err) {
                 hubContent.innerHTML = `
                     <div class="state-box glass-panel">
@@ -1890,12 +1918,6 @@
                         <h3>Unable to Load Tournaments</h3>
                         <p>Check that <code>public_tournaments</code> has <code>".read": true</code> enabled in Firebase Console.</p>
                     </div>`;
-            }
-
-            if (urlId) {
-                openTournamentById(urlId, false);
-            } else if (allTournaments.length >= 0 && !hubContent.querySelector('.fa-triangle-exclamation')) {
-                renderHub();
             }
         }
 
