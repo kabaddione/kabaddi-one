@@ -439,6 +439,7 @@
         .panel-team.right{justify-content:flex-start;flex-direction:row-reverse}
         .panel-team-name{font-size:13px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
         .panel-team-logo{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.2);overflow:hidden}
+        .panel-team-logo img{width:100%;height:100%;object-fit:cover}
         .panel-team-logo.left{background:var(--left-team-color)}.panel-team-logo.right{background:var(--right-team-color)}
         .panel-title{font-size:10px;font-weight:800;color:var(--neon-cyan);letter-spacing:1.5px;text-transform:uppercase;text-align:center;white-space:nowrap}
         .cmp-row{margin-bottom:18px}.cmp-row:last-child{margin-bottom:0}
@@ -664,16 +665,16 @@
             <div class="quick-stat-team right-stat" style="--team-accent:var(--right-team-color)"><div class="stat-row-inner"><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/timeout.png" data-fa="fa-solid fa-stopwatch"></span></div><span class="mini-stat-value" id="uiRightTimeouts">0</span><span class="mini-stat-label">Time-Out</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/card.png" data-fa="fa-solid fa-hand"></span></div><span class="mini-stat-value" id="uiRightFouls">0</span><span class="mini-stat-label">Fouls</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/empty.png" data-fa="fa-regular fa-circle-xmark"></span></div><span class="mini-stat-value" id="uiRightEmptyRaidCount">0</span><span class="mini-stat-label">Empty</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/substitution.png" data-fa="fa-solid fa-right-left"></span></div><span class="mini-stat-value" id="uiRightSubs">0</span><span class="mini-stat-label">Subs</span></div></div></div>
         </div>
         <div class="tabs">
-            <div class="tab active" onclick="switchTab('commentary',this)">Live</div>
-            <div class="tab" onclick="switchTab('stats',this)">Stats</div>
-            <div class="tab" onclick="switchTab('lineup',this)">Lineup</div>
-            <div class="tab" onclick="switchTab('graph',this)">Graph</div>
-            <div class="tab" onclick="switchTab('details',this)">Info</div>
+            <div class="tab active" id="tabBtn-commentary" onclick="switchTab('commentary',this)">Live</div>
+            <div class="tab" id="tabBtn-stats" onclick="switchTab('stats',this)">Stats</div>
+            <div class="tab" id="tabBtn-lineup" onclick="switchTab('lineup',this)">Lineup</div>
+            <div class="tab" id="tabBtn-graph" onclick="switchTab('graph',this)">Graph</div>
+            <div class="tab" id="tabBtn-details" onclick="switchTab('details',this)">Info</div>
         </div>
         <div class="tab-content active" id="tab-commentary"><div class="commentary-panel"><div class="log-stream" id="uiTimelineLogs"></div></div></div>
         <div class="tab-content" id="tab-stats">
             <div class="stats-section">
-                <div class="seg-toggle">
+                <div class="seg-toggle" id="halfSegToggle">
                     <div class="seg-btn active" id="segMatch" onclick="switchHalf('match', this)">Match</div>
                     <div class="seg-btn" id="segFirstHalf" onclick="switchHalf('first', this)">1st Half</div>
                     <div class="seg-btn" id="segSecondHalf" onclick="switchHalf('second', this)">2nd Half</div>
@@ -873,7 +874,7 @@
 // ============================================================
 // BUILD MARKER
 // ============================================================
-window.KABADDI_BUILD = 'v10';
+window.KABADDI_BUILD = 'v11';
 function updateBuildMarker(){
   let el = document.getElementById('kbBuildMarker');
   if(!el){
@@ -909,6 +910,8 @@ window.teamStatsLeft = null;
 window.teamStatsRight = null;
 window.leftRoster = [];
 window.rightRoster = [];
+window.isBasicModeActive = false;
+window.basicModeInitialized = false;
 
 window.MATCHES_PAGE_URL = 'https://kabaddione.com/matches.html';
 
@@ -953,7 +956,7 @@ function switchLineupTeam(side){
   window.currentLineupTeam = side;
   document.getElementById('togLeft').className  = 'team-toggle-btn' + (side==='left'  ? ' active-left'  : '');
   document.getElementById('togRight').className = 'team-toggle-btn' + (side==='right' ? ' active-right' : '');
-  if(window.latestGlobalState) renderLineups(window.latestGlobalState);
+  if(window.latestGlobalState && !window.isBasicModeActive) renderLineups(window.latestGlobalState);
 }
 function switchHalf(h, el){
   window.currentHalf = h;
@@ -1220,8 +1223,8 @@ function computeHalfStats(){
     if(parts.length===2){ htLeft=parts[0]; htRight=parts[1]; }
   }
 
-  const lNow = num(window.latestMatchData?.left_score);
-  const rNow = num(window.latestMatchData?.right_score);
+  const lNow = num(window.latestMatchData?.left_score ?? window.latestMatchData?.leftScore);
+  const rNow = num(window.latestMatchData?.right_score ?? window.latestMatchData?.rightScore);
   const hsStr = (window.latestMatchData?.half_status||'').toLowerCase();
   const inSecond = hsStr.includes('2nd') || hsStr.includes('second') || hsStr.includes('over') || hsStr.includes('end');
 
@@ -1303,8 +1306,8 @@ function renderStats(){
     rAllOut = num(state.rightAllOutPoints);
     lExtra  = num(state.leftExtraPoints);
     rExtra  = num(state.rightExtraPoints);
-    lTotal  = num(data.left_score);
-    rTotal  = num(data.right_score);
+    lTotal  = num(data.left_score !== undefined ? data.left_score : data.leftScore);
+    rTotal  = num(data.right_score !== undefined ? data.right_score : data.rightScore);
   } else {
     lRaid   = lLog.raid   || 0;  rRaid   = rLog.raid   || 0;
     lTackle = lLog.tackle || 0;  rTackle = rLog.tackle || 0;
@@ -1525,7 +1528,6 @@ function shouldFlipFirstHalfScores(classified){
 
   if(!isPastFirstHalf) return false;
 
-  // Closing score of 1st half (prefer actual 1st-half event logs over HT whistle log)
   let htScore = null;
   let htFallback = null;
   for(const item of classified){
@@ -1539,7 +1541,6 @@ function shouldFlipFirstHalfScores(classified){
   }
   htScore = htScore || htFallback;
 
-  // First log with a score in 2nd half
   let first2ndItem = null;
   let first2ndScore = null;
   for(const item of classified){
@@ -1552,7 +1553,6 @@ function shouldFlipFirstHalfScores(classified){
   const curL = num(data.left_score);
   const curR = num(data.right_score);
 
-  // 1. Score continuity test (automatically detects whether sides are currently swapped)
   if(htScore){
     const [htL, htR] = htScore;
     const refL = first2ndScore ? first2ndScore[0] : curL;
@@ -1564,7 +1564,6 @@ function shouldFlipFirstHalfScores(classified){
     if(swappedOk && !unswappedOk) return true;
     if(unswappedOk && !swappedOk) return false;
 
-    // Exact point-delta check on the first 2nd-half scoring log
     if(first2ndItem && first2ndScore){
       const pts = num(first2ndItem.log.points);
       if(pts > 0 && (first2ndItem.log.isLeftTeam === true || first2ndItem.log.isLeftTeam === false)){
@@ -1578,7 +1577,6 @@ function shouldFlipFirstHalfScores(classified){
     }
   }
 
-  // 2. Tie-breaker (when tied at half-time): match team/player names in 1st-half logs vs current sides
   const curLeftName  = String(data.left_name || '').trim().toLowerCase();
   const curRightName = String(data.right_name || '').trim().toLowerCase();
   const leftPlayerNames  = (window.leftRoster || []).map(p => String(p.name || '').trim().toLowerCase()).filter(n => n.length >= 3);
@@ -1604,7 +1602,6 @@ function shouldFlipFirstHalfScores(classified){
   if(swapVotes > sameVotes) return true;
   if(sameVotes > swapVotes) return false;
 
-  // 3. Explicit state flag or default auto-swap in 2nd half
   if(typeof state.isSwapped === 'boolean') return state.isSwapped;
   if(typeof state.teamsSwapped === 'boolean') return state.teamsSwapped;
   if(typeof state.sidesSwapped === 'boolean') return state.sidesSwapped;
@@ -1639,7 +1636,6 @@ function buildScoreTimeline(){
     if(absMinute < lastMinute) absMinute = lastMinute;
     lastMinute = absMinute;
 
-    // Half-time whistle doesn't score points — carry forward 1st-half total cleanly
     if(!isHTLog){
       const sc = parseScoreStr(log.scoreStr);
       if(sc){
@@ -1657,7 +1653,6 @@ function buildScoreTimeline(){
     timeline.push({min: absMinute, l: rl, r: rr});
   }
 
-  // Keep graph tip synced with live scoreboard score
   if(window.latestMatchData){
     const liveL = num(window.latestMatchData.left_score);
     const liveR = num(window.latestMatchData.right_score);
@@ -1761,7 +1756,7 @@ function drawGraph(){
     ctx.textAlign="center"; ctx.textBaseline="bottom"; ctx.fillText("LIVE",x,padT-3);
   }
 }
-window.addEventListener('resize',()=>{ if(document.getElementById('tab-graph').classList.contains('active')) requestAnimationFrame(()=>drawGraph()); });
+window.addEventListener('resize',()=>{ if(!window.isBasicModeActive && document.getElementById('tab-graph').classList.contains('active')) requestAnimationFrame(()=>drawGraph()); });
 
 // ============================================================
 // SUBSTITUTION TIMELINE PARSE
@@ -1787,7 +1782,7 @@ function parseSubsFromLogs(logs){
 }
 
 // ============================================================
-// LINEUP RENDER
+// LINEUP RENDER (PRO MODE)
 // ============================================================
 function renderLineups(state){
   const lR = window.leftRoster || [];
@@ -1905,7 +1900,7 @@ function renderLineups(state){
 }
 
 // ============================================================
-// MAT DOTS
+// MAT DOTS (PRO MODE)
 // ============================================================
 function renderMatDots(state, lRoster, rRoster, lColor, rColor){
   const pJ = j => { const n=parseInt(j); return isNaN(n)?999:n; };
@@ -1938,8 +1933,180 @@ function renderMatDots(state, lRoster, rRoster, lColor, rColor){
     `<div class="team-mat right">${cells(rItems,rColor)}</div>`;
 }
 
+// ============================================================
+// ISOLATED FAST / BASIC SCOREBOARD HANDLERS (NEVER RUN IN PRO)
+// ============================================================
+function renderBasicMatDots(leftActive, rightActive, playersPerSide, lColor, rColor){
+  const total = Math.max(1, Math.min(7, num(playersPerSide) || 7));
+  const lAlive = Math.max(0, Math.min(total, num(leftActive)));
+  const rAlive = Math.max(0, Math.min(total, num(rightActive)));
+
+  const lItems = [];
+  for(let i = 0; i < lAlive; i++) lItems.push(true);
+  for(let i = lAlive; i < total; i++) lItems.push(false);
+
+  const rItems = [];
+  for(let i = rAlive; i < total; i++) rItems.push(false);
+  for(let i = 0; i < rAlive; i++) rItems.push(true);
+
+  const cells = (items, color) => items.map(alive =>
+    `<div class="mat-dot-cell ${alive?'':'is-out'}">
+       <div class="mat-dot ${alive?'alive':'out'}" style="--dot-color: ${color};"></div>
+     </div>`).join('');
+
+  document.getElementById('uiMatDots').innerHTML =
+    `<div class="team-mat left" style="align-items:center;">${cells(lItems, lColor)}</div>` +
+    `<div class="mat-divider-img" id="matDividerImg"><img src="/images/mat.png" alt="" onerror="this.parentElement.classList.add('fallback');"></div>` +
+    `<div class="team-mat right" style="align-items:center;">${cells(rItems, rColor)}</div>`;
+}
+
+function initBasicModeLayoutOnce(){
+  if (window.basicModeInitialized) return;
+  window.basicModeInitialized = true;
+
+  // Hide Pro-only tabs (Live Commentary, Lineup, Graph) and Half-Split toggle
+  ['tabBtn-commentary', 'tabBtn-lineup', 'tabBtn-graph', 'halfSegToggle'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+
+  // Hide unused main countdown clock (--:--) when Basic Mode has no main_clock
+  const mainClockEl = document.getElementById('uiMainClock');
+  if (mainClockEl) mainClockEl.style.display = 'none';
+
+  // Switch default active tab cleanly to Stats
+  window.currentHalf = 'match';
+  const statsBtn = document.getElementById('tabBtn-stats');
+  if (statsBtn) switchTab('stats', statsBtn);
+}
+
+function renderBasicModeData(data, leftColor, rightColor, matchOverFlag){
+  window.isBasicModeActive = true;
+  initBasicModeLayoutOnce();
+
+  const halfStatusRaw = String(data.half_status || '').trim();
+  const halfStatusLower = halfStatusRaw.toLowerCase();
+  const isBreakOrPause = (num(data.matchState) === 2) || halfStatusLower.includes('break') || halfStatusLower.includes('paused');
+
+  // Update Live / Break / Final status badge accurately for Basic Mode
+  const liveBadge = document.getElementById('uiLiveBadge');
+  if (liveBadge) {
+    if (matchOverFlag || num(data.matchState) === 4) {
+      liveBadge.className = 'badge-live badge-final';
+      liveBadge.textContent = 'Final';
+    } else if (halfStatusLower.includes('paused')) {
+      liveBadge.className = 'badge-live badge-break';
+      liveBadge.textContent = 'Paused';
+    } else if (isBreakOrPause) {
+      liveBadge.className = 'badge-live badge-break';
+      liveBadge.textContent = 'Break';
+    } else {
+      liveBadge.className = 'badge-live';
+      liveBadge.textContent = 'Live';
+    }
+  }
+
+  // Quick stats bar
+  document.getElementById('uiLeftEmptyRaidCount').innerText  = num(data.leftEmptyRaids);
+  document.getElementById('uiRightEmptyRaidCount').innerText = num(data.rightEmptyRaids);
+  document.getElementById('uiLeftFouls').innerText      = 0;
+  document.getElementById('uiRightFouls').innerText     = 0;
+  document.getElementById('uiLeftTimeouts').innerText  = num(data.leftTimeouts);
+  document.getElementById('uiRightTimeouts').innerText = num(data.rightTimeouts);
+  document.getElementById('uiLeftSubs').innerText      = num(data.leftSubs);
+  document.getElementById('uiRightSubs').innerText     = num(data.rightSubs);
+
+  // Team Logos in Stats headers (if uploaded in Fast Mode)
+  if (data.leftLogo && String(data.leftLogo).startsWith('data:image')) {
+    ['stLeftLogo', 'stPerfLeftLogo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = `<img src="${data.leftLogo}" alt="">`;
+    });
+  }
+  if (data.rightLogo && String(data.rightLogo).startsWith('data:image')) {
+    ['stRightLogo', 'stPerfRightLogo'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = `<img src="${data.rightLogo}" alt="">`;
+    });
+  }
+
+  // Active Raid / Match Status Banner
+  const banner = document.getElementById('uiActiveRaider');
+  const leftName = data.left_name || 'Left Team';
+  const rightName = data.right_name || 'Right Team';
+  const lScore = num(data.left_score !== undefined ? data.left_score : data.leftScore);
+  const rScore = num(data.right_score !== undefined ? data.right_score : data.rightScore);
+  const isLeftTurn = (data.isLeftRaid !== false);
+  const raidTeamName = isLeftTurn ? leftName : rightName;
+  const raidTeamColor = isLeftTurn ? leftColor : rightColor;
+
+  if (banner) {
+    if (matchOverFlag || num(data.matchState) === 4) {
+      const result = (data.match_result && String(data.match_result).trim())
+        ? String(data.match_result).trim()
+        : (lScore === rScore ? 'Match Tied' : (lScore > rScore ? `${leftName} Won` : `${rightName} Won`));
+      banner.classList.remove('idle');
+      banner.classList.add('match-over');
+      banner.innerHTML = `<i class="fa-solid fa-flag-checkered"></i> <span>${result}</span>`;
+    } else if (halfStatusLower.includes('paused')) {
+      banner.classList.remove('match-over');
+      banner.classList.add('idle');
+      banner.innerHTML = `<i class="fa-solid fa-pause" style="color:#FBC02D;"></i> Match Paused`;
+    } else if (isBreakOrPause) {
+      banner.classList.remove('match-over');
+      banner.classList.add('idle');
+      banner.innerHTML = `<i class="fa-solid fa-mug-hot" style="color:#FBC02D;"></i> Half Time Break`;
+    } else if (num(data.matchState) === 0 && data.toss_winner) {
+      banner.classList.remove('match-over');
+      banner.classList.add('idle');
+      banner.innerHTML = `<i class="fa-solid fa-coins" style="color:#F0C040;"></i> Toss: ${data.toss_winner} chose ${data.toss_choice || 'Raid'}`;
+    } else if (localRaidSeconds > 0 && localRaidSeconds < 30) {
+      banner.classList.remove('match-over', 'idle');
+      banner.innerHTML = `<i class="fa-solid fa-person-running" style="color:${raidTeamColor};"></i> <span style="color:${raidTeamColor};">${raidTeamName}</span> is on raid`;
+    } else if (localRaidSeconds === 0) {
+      banner.classList.remove('match-over');
+      banner.classList.add('idle');
+      banner.innerHTML = `<i class="fa-solid fa-stopwatch" style="color:#FF3B30;"></i> Raid time up — awaiting score...`;
+    } else {
+      banner.classList.remove('match-over', 'idle');
+      banner.innerHTML = `<i class="fa-solid fa-person-running" style="color:${raidTeamColor};"></i> <span style="color:${raidTeamColor};">${raidTeamName}</span>'s turn to raid`;
+    }
+  }
+
+  // On The Mat Dots from leftActive / rightActive
+  renderBasicMatDots(
+    data.leftActive !== undefined ? data.leftActive : (data.players_per_side || 7),
+    data.rightActive !== undefined ? data.rightActive : (data.players_per_side || 7),
+    data.players_per_side || 7,
+    leftColor,
+    rightColor
+  );
+
+  // Build synthetic state for renderStats() (keeps renderStats() 100% Pro-compatible)
+  window.latestGlobalState = {
+    leftRaidPoints: num(data.leftRaidPoints),
+    rightRaidPoints: num(data.rightRaidPoints),
+    leftTacklePoints: num(data.leftTacklePoints),
+    rightTacklePoints: num(data.rightTacklePoints),
+    leftAllOutPoints: num(data.leftAllOutPoints),
+    rightAllOutPoints: num(data.rightAllOutPoints),
+    leftExtraPoints: num(data.leftExtraPoints),
+    rightExtraPoints: num(data.rightExtraPoints),
+    leftEmptyRaids: num(data.leftEmptyRaids),
+    rightEmptyRaids: num(data.rightEmptyRaids),
+    leftFouls: 0,
+    rightFouls: 0,
+    leftSubs: num(data.leftSubs),
+    rightSubs: num(data.rightSubs),
+    leftTimeouts: num(data.leftTimeouts),
+    rightTimeouts: num(data.rightTimeouts)
+  };
+  window.currentHalf = 'match';
+  renderStats();
+}
+
 const graphObserver = new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{ if(e.isIntersecting) requestAnimationFrame(()=>drawGraph()); });
+  entries.forEach(e=>{ if(e.isIntersecting && !window.isBasicModeActive) requestAnimationFrame(()=>drawGraph()); });
 }, {threshold:0.15});
 
 // ============================================================
@@ -2016,7 +2183,7 @@ function renderLocalClocks() {
             rCont.style.background = `conic-gradient(from 0deg, ${color} 0deg ${deg}deg, rgba(255,255,255,0.06) ${deg}deg 360deg)`;
 
             const banner = document.getElementById('uiActiveRaider');
-            if (localRaidSeconds >= 30 && banner && !banner.classList.contains('match-over')) {
+            if (!window.isBasicModeActive && localRaidSeconds >= 30 && banner && !banner.classList.contains('match-over')) {
                 banner.classList.remove('match-over');
                 banner.classList.add('idle');
                 banner.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Waiting for raid to start...';
@@ -2029,6 +2196,9 @@ function processMatchData(data) {
     if (!data) return;
     window.latestMatchData = data;
     const now = Date.now();
+
+    const isBasicPayload = !data.state_json && (data.is_basic_mode === true || data.leftActive !== undefined || data.leftScore !== undefined);
+    if (isBasicPayload) window.isBasicModeActive = true;
 
     // Tournament Link Pill (when match belongs to a KabaddiOne Tournament)
     const trnPill = document.getElementById('uiTournamentPill');
@@ -2053,6 +2223,7 @@ function processMatchData(data) {
         halfStatusLower.includes('over')
         || halfStatusLower.includes('full time')
         || halfStatusLower.includes('ended')
+        || (isBasicPayload && num(data.matchState) === 4)
         || (data.match_result && String(data.match_result).trim().length > 0)
         || (data.main_clock === '00:00' && is2ndHalfStatus)
     );
@@ -2068,18 +2239,22 @@ function processMatchData(data) {
         }
     }
 
-    if (data.raid_clock) {
-        if (data.raid_clock !== lastReceivedRaidClock) {
-            localRaidSeconds = parseInt(data.raid_clock, 10) || 0;
-            isRaidClockRunningLocally = localRaidSeconds < 30 && !inBreak && !matchOverFlag;
-            lastReceivedRaidClock = data.raid_clock;
+    const raidClockVal = (data.raid_clock !== undefined && data.raid_clock !== "")
+        ? String(data.raid_clock)
+        : (data.raidTimer !== undefined && data.raidTimer !== "" ? String(data.raidTimer) : "");
+
+    if (raidClockVal) {
+        if (raidClockVal !== lastReceivedRaidClock) {
+            localRaidSeconds = parseInt(raidClockVal, 10) || 0;
+            isRaidClockRunningLocally = localRaidSeconds < 30 && !inBreak && !matchOverFlag && !(isBasicPayload && halfStatusLower.includes('paused'));
+            lastReceivedRaidClock = raidClockVal;
             lastRaidChangeTime = now;
         } else if (now - lastRaidChangeTime > 8000) {
             isRaidClockRunningLocally = false;
         }
     }
 
-    // Break Clock Sync & Smooth Local Countdown (prevents getting stuck at 05:00)
+    // Break Clock Sync & Smooth Local Countdown (Pro Mode)
     if (inBreak && !matchOverFlag) {
         currentBreakTitle = breakTitleRaw;
         if (breakTitleRaw !== lastReceivedBreakTitle || breakTimeRaw !== lastReceivedBreakClock) {
@@ -2096,18 +2271,21 @@ function processMatchData(data) {
         currentBreakTitle = "";
     }
 
-    if(data.left_score !== undefined) document.getElementById('uiLeftScore').innerText = data.left_score;
-    if(data.right_score !== undefined) document.getElementById('uiRightScore').innerText = data.right_score;
+    const leftScoreVal  = data.left_score  !== undefined ? data.left_score  : data.leftScore;
+    const rightScoreVal = data.right_score !== undefined ? data.right_score : data.rightScore;
+    if(leftScoreVal !== undefined) document.getElementById('uiLeftScore').innerText = leftScoreVal;
+    if(rightScoreVal !== undefined) document.getElementById('uiRightScore').innerText = rightScoreVal;
     if(inBreak){
         document.getElementById('uiHalf').innerHTML = `<i class="fa-solid fa-mug-hot"></i> ${breakTitleRaw}`;
     } else if(data.half_status){
         document.getElementById('uiHalf').innerHTML = `<i class="fa-solid fa-clock"></i> ${data.half_status}`;
     }
 
-    const ts = data.last_updated || Date.now();
+    const ts = data.last_updated || data.lastUpdated || Date.now();
     const dateStr = new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     const timeStr = new Date(ts).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
-    const venueLabel = (data.match_location && data.match_location.trim()) ? data.match_location.trim() : 'Live Kabaddi Arena';
+    const locRaw = data.match_location || data.matchLocation || '';
+    const venueLabel = (locRaw && String(locRaw).trim()) ? String(locRaw).trim() : 'Live Kabaddi Arena';
     updateLastUpdated(ts);
 
     document.getElementById('dtVenue').innerText = venueLabel;
@@ -2144,8 +2322,8 @@ function processMatchData(data) {
         ['stRightLogo','stPerfRightLogo','grRightLogo'].forEach(id=>document.getElementById(id).innerText=getInitials(data.right_name));
     }
 
-    const leftColor  = data.left_color  || "#4CAF50";
-    const rightColor = data.right_color || "#2196F3";
+    const leftColor  = data.left_color  || data.leftColor  || "#4CAF50";
+    const rightColor = data.right_color || data.rightColor || "#2196F3";
 
     if (window.leftTeamColorForGraph !== leftColor || window.rightTeamColorForGraph !== rightColor) {
         window.leftTeamColorForGraph  = leftColor;
@@ -2276,9 +2454,11 @@ function processMatchData(data) {
         } catch(e) {
             window.__kabaddiLog('ERR', 'Failed to parse state_json:', e);
         }
+    } else if (isBasicPayload) {
+        renderBasicModeData(data, leftColor, rightColor, matchOverFlag);
     }
 
-    if (document.getElementById('tab-graph').classList.contains('active')) {
+    if (!window.isBasicModeActive && document.getElementById('tab-graph').classList.contains('active')) {
         drawGraph();
     }
 }
@@ -2363,7 +2543,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const observer = new MutationObserver(muts => {
     muts.forEach(m => {
-      if(m.target.id === 'tab-graph' && m.target.classList.contains('active')){
+      if(!window.isBasicModeActive && m.target.id === 'tab-graph' && m.target.classList.contains('active')){
         requestAnimationFrame(()=>setTimeout(drawGraph,50));
       }
     });
