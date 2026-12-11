@@ -912,6 +912,9 @@ window.leftRoster = [];
 window.rightRoster = [];
 window.isBasicModeActive = false;
 window.basicModeInitialized = false;
+window.basicLogsForGraph = [];
+window.lastProcessedBasicLogsJson = null;
+window.lastSeenBasicLogId = undefined;
 
 window.MATCHES_PAGE_URL = 'https://kabaddione.com/matches.html';
 
@@ -1681,6 +1684,7 @@ function sampleTimeline(timeline, res, upTo){
 }
 
 function drawGraph(){
+  if (window.isBasicModeActive) { drawBasicGraph(); return; }
   const canvas=document.getElementById('matchGraphCanvas'); if(!canvas) return;
   const rect=canvas.parentElement.getBoundingClientRect();
   if(rect.width===0||rect.height===0){ setTimeout(drawGraph,100); return; }
@@ -1756,7 +1760,7 @@ function drawGraph(){
     ctx.textAlign="center"; ctx.textBaseline="bottom"; ctx.fillText("LIVE",x,padT-3);
   }
 }
-window.addEventListener('resize',()=>{ if(!window.isBasicModeActive && document.getElementById('tab-graph').classList.contains('active')) requestAnimationFrame(()=>drawGraph()); });
+window.addEventListener('resize',()=>{ if(document.getElementById('tab-graph').classList.contains('active')) requestAnimationFrame(()=>drawGraph()); });
 
 // ============================================================
 // SUBSTITUTION TIMELINE PARSE
@@ -1964,20 +1968,304 @@ function initBasicModeLayoutOnce(){
   if (window.basicModeInitialized) return;
   window.basicModeInitialized = true;
 
-  // Hide Pro-only tabs (Live Commentary, Lineup, Graph) and Half-Split toggle
-  ['tabBtn-commentary', 'tabBtn-lineup', 'tabBtn-graph', 'halfSegToggle'].forEach(id => {
+  // Basic Mode has Live, Stats, Graph & Info — only hide Pro-only Lineup & Half-Split toggle
+  ['tabBtn-lineup', 'halfSegToggle'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
 
-  // Hide unused main countdown clock (--:--) when Basic Mode has no main_clock
   const mainClockEl = document.getElementById('uiMainClock');
   if (mainClockEl) mainClockEl.style.display = 'none';
 
-  // Switch default active tab cleanly to Stats
   window.currentHalf = 'match';
-  const statsBtn = document.getElementById('tabBtn-stats');
-  if (statsBtn) switchTab('stats', statsBtn);
+}
+
+function getBasicLogTitle(log){
+  const t = String(log.title || '').trim();
+  const tl = t.toLowerCase();
+  if (tl.includes('do-or-die') || tl.includes('do or die')) return 'Do-or-Die Raid';
+  if (tl.includes('bonus')) return 'Bonus Point';
+  if (tl.includes('super raid')) return 'Super Raid';
+  if (tl.includes('super tackle')) return 'Super Tackle';
+  if (tl.includes('all out')) return 'All Out';
+  if (tl.includes('self out')) return 'Self Out';
+  if (tl.includes('technical')) return 'Technical Point';
+  if (tl.includes('substitution')) return 'Substitution';
+  if (tl.includes('time-out') || tl.includes('timeout')) return 'Time-Out';
+  if (tl.includes('empty')) return 'Empty Raid';
+  if (tl.includes('tackle')) return 'Tackle Point';
+  if (tl.includes('touch')) return 'Touch Point';
+  if (tl.includes('toss')) return 'Toss Result';
+  if (tl.includes('half time')) return 'Half Time';
+  if (tl.includes('full time')) return 'Full Time';
+  if (tl.includes('match started')) return 'Match Started';
+  return t || getEnglishTitle(log);
+}
+
+function getBasicLogIconPath(log){
+  const tl = getBasicLogTitle(log).toLowerCase();
+  let icon = 'default_event';
+  if (tl.includes('match started') || tl.includes('half time')) icon = 'whistle';
+  else if (tl.includes('full time')) icon = 'trophy';
+  else if (tl.includes('toss')) icon = 'coin';
+  else if (tl.includes('super raid')) icon = 'superraid';
+  else if (tl.includes('super tackle')) icon = 'supertackle';
+  else if (tl.includes('all out')) icon = 'allout';
+  else if (tl.includes('do-or-die')) icon = 'hooter';
+  else if (tl.includes('self out')) icon = 'selfout';
+  else if (tl.includes('empty')) icon = 'empty';
+  else if (tl.includes('time-out')) icon = 'timeout';
+  else if (tl.includes('substitution')) icon = 'substitution';
+  else if (tl.includes('technical')) icon = 'technical';
+  else if (tl.includes('bonus')) icon = 'bonus';
+  else if (tl.includes('touch')) icon = 'touch';
+  else if (tl.includes('tackle')) icon = 'tackle';
+  return `/images/${icon}.png`;
+}
+
+function showBasicEventFlash(log){
+  const el = document.getElementById('uiEventFlash');
+  if (!el || !log) return;
+  const title = getBasicLogTitle(log);
+  const d = log.desc || title;
+  let text = '', icon = '', cls = '';
+
+  if (title === 'Super Tackle') { text = 'SUPER TACKLE! ' + d; icon = 'fa-fire'; cls = 'super'; }
+  else if (title === 'Super Raid') { text = 'SUPER RAID! ' + d; icon = 'fa-bolt'; cls = 'super'; }
+  else if (title === 'All Out') { text = 'ALL OUT! ' + d; icon = 'fa-bomb'; cls = 'allout'; }
+  else if (title === 'Do-or-Die Raid') { text = 'DO-OR-DIE RAID! ' + d; icon = 'fa-triangle-exclamation'; cls = 'dod'; }
+  else if (title === 'Substitution') { text = 'SUBSTITUTION — ' + d; icon = 'fa-right-left'; cls = 'sub'; }
+  else if (title === 'Time-Out') { text = 'TIME-OUT — ' + d; icon = 'fa-stopwatch'; cls = 'card'; }
+  else if (title === 'Touch Point' || title === 'Bonus Point' || title === 'Technical Point') { text = d; icon = 'fa-hand'; cls = 'raid'; }
+  else if (title === 'Tackle Point') { text = d; icon = 'fa-shield'; cls = 'tackle'; }
+  else if (title === 'Empty Raid') { text = d; icon = 'fa-ban'; cls = 'empty'; }
+  else if (title === 'Self Out') { text = d; icon = 'fa-person-walking-arrow-right'; cls = 'empty'; }
+  else return;
+
+  el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${text}</span>`;
+  el.className = 'event-flash ' + cls;
+  void el.offsetWidth;
+  el.classList.add('visible');
+  if (window.eventFlashTimeout) clearTimeout(window.eventFlashTimeout);
+  const dur = (['super','allout','dod','sub','card'].includes(cls)) ? 5000 : 4000;
+  window.eventFlashTimeout = setTimeout(() => { el.classList.remove('visible'); }, dur);
+}
+
+function renderBasicCommentaryAndFlash(data, leftColor, rightColor){
+  const rawLogs = typeof data.logs_json === 'string' ? data.logs_json : '';
+  const logContainer = document.getElementById('uiTimelineLogs');
+
+  if (!rawLogs) {
+    window.basicLogsForGraph = [];
+    if (logContainer && !logContainer.innerHTML.trim()) {
+      logContainer.innerHTML = '<div class="empty-state"><i class="fa-solid fa-comment-dots"></i>No events recorded yet.</div>';
+    }
+    return;
+  }
+
+  if (rawLogs === window.lastProcessedBasicLogsJson) return;
+  window.lastProcessedBasicLogsJson = rawLogs;
+
+  let logs = [];
+  try { logs = JSON.parse(rawLogs); } catch (_) { logs = []; }
+  if (!Array.isArray(logs)) logs = [];
+  window.basicLogsForGraph = logs;
+
+  if (logs.length > 0) {
+    const latest = logs[logs.length - 1];
+    if (window.lastSeenBasicLogId !== undefined && latest.id !== window.lastSeenBasicLogId) {
+      showBasicEventFlash(latest);
+    }
+    window.lastSeenBasicLogId = latest.id;
+  }
+
+  if (!logContainer) return;
+  let logHtml = '';
+  for (let i = logs.length - 1; i >= 0; i--) {
+    const log = logs[i];
+    const title = getBasicLogTitle(log);
+    const iconPath = getBasicLogIconPath(log);
+    const iconBg = log.isLeftTeam === true ? leftColor : (log.isLeftTeam === false ? rightColor : '#37474F');
+    const badgeHtml = (log.points && log.points > 0)
+      ? `<div class="log-points-badge" style="background:${iconBg}33; color:${iconBg};">+${log.points}</div>`
+      : '';
+    const scoreStr = log.scoreStr ? String(log.scoreStr).replace(/Score:\s*/i, '') : '';
+    logHtml += `<div class="log-row">
+      <div class="log-icon-circle" style="--icon-bg: ${iconBg};"><img src="${iconPath}" alt="" onerror="this.onerror=null; this.src='/images/default_event.png';"></div>
+      <div class="log-body"><div class="log-title">${title}</div><div class="log-desc">${log.desc || ''}</div></div>
+      <div class="log-side">${badgeHtml}<div class="log-meta-line"><span class="log-time-tag">${log.timeStr || ''}</span>${scoreStr ? `<span class="log-score-tag">${scoreStr}</span>` : ''}</div></div>
+    </div>`;
+  }
+  logContainer.innerHTML = logHtml || '<div class="empty-state"><i class="fa-solid fa-comment-dots"></i>No events recorded yet.</div>';
+}
+
+function drawBasicGraph(){
+  const canvas = document.getElementById('matchGraphCanvas');
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) { setTimeout(drawBasicGraph, 100); return; }
+
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.scale(dpr, dpr);
+
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 42, padR = 52, padT = 22, padB = 40;
+  const gW = w - padL - padR, gH = h - padT - padB;
+
+  const data = window.latestMatchData || {};
+  const liveL = num(data.left_score !== undefined ? data.left_score : data.leftScore);
+  const liveR = num(data.right_score !== undefined ? data.right_score : data.rightScore);
+  const halfStatusLower = String(data.half_status || '').toLowerCase();
+  const isPastFirstHalf = num(data.currentHalf) === 2 || num(data.matchState) >= 2 ||
+    halfStatusLower.includes('2nd') || halfStatusLower.includes('half time') || halfStatusLower.includes('over');
+
+  const sorted = [...(window.basicLogsForGraph || [])].sort((a, b) => num(a.id) - num(b.id));
+  const points = [{ l: 0, r: 0, isHT: false }];
+  let htIndex = -1;
+  let seenHT = false;
+  let prevL = 0, prevR = 0;
+
+  for (const log of sorted) {
+    const tl = getBasicLogTitle(log).toLowerCase();
+    const descL = String(log.desc || '').toLowerCase();
+    const tsL = String(log.timeStr || '').toLowerCase();
+    const isHT = tl === 'half time' && (descL.includes('break') || descL.includes('1st half ends'));
+    const is2ndHalf = seenHT || tsL.includes('2nd');
+
+    if (isHT) {
+      seenHT = true;
+      htIndex = points.length;
+      points.push({ l: prevL, r: prevR, isHT: true });
+      continue;
+    }
+
+    const sc = parseScoreStr(log.scoreStr);
+    if (!sc) continue;
+    // Flip 1st-half scores once teams have swapped sides at Half Time
+    const sL = (!is2ndHalf && isPastFirstHalf) ? sc[1] : sc[0];
+    const sR = (!is2ndHalf && isPastFirstHalf) ? sc[0] : sc[1];
+    if (sL !== prevL || sR !== prevR) {
+      prevL = sL; prevR = sR;
+      points.push({ l: sL, r: sR, isHT: false });
+    }
+  }
+
+  if (liveL !== prevL || liveR !== prevR) {
+    points.push({ l: liveL, r: liveR, isHT: false });
+  }
+  if (points.length === 1) {
+    points.push({ l: liveL, r: liveR, isHT: false });
+  }
+
+  let maxScore = 5;
+  for (const pt of points) {
+    if (pt.l > maxScore) maxScore = pt.l;
+    if (pt.r > maxScore) maxScore = pt.r;
+  }
+  const yMax = Math.max(5, Math.ceil(maxScore / 5) * 5);
+  const yStep = yMax <= 10 ? 2 : (yMax <= 30 ? 5 : 10);
+
+  // Crisp Y-axis gridlines
+  ctx.font = "700 10px Inter, sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= yMax; i += yStep) {
+    const y = Math.floor(padT + gH - ((i / yMax) * gH)) + 0.5;
+    ctx.strokeStyle = i === 0 ? "rgba(0,255,255,0.22)" : "rgba(255,255,255,0.05)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + gW, y); ctx.stroke();
+    ctx.fillStyle = "#8C8E9F";
+    ctx.fillText(String(i), padL - 8, y);
+  }
+
+  // X-axis progression ticks
+  const maxIdx = Math.max(1, points.length - 1);
+  const xStep = Math.max(1, Math.ceil(maxIdx / 8));
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  for (let i = 0; i <= maxIdx; i += xStep) {
+    const x = Math.floor(padL + (i / maxIdx) * gW) + 0.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + gH); ctx.stroke();
+    ctx.fillStyle = "#8C8E9F";
+    ctx.fillText(String(i), x, padT + gH + 8);
+  }
+  ctx.fillStyle = "#00FFFF";
+  ctx.font = "800 9px Inter, sans-serif";
+  ctx.fillText("SCORING PROGRESSION", padL + gW / 2, padT + gH + 26);
+
+  // Half-Time vertical marker
+  if (htIndex > 0 && htIndex <= maxIdx) {
+    const htX = Math.floor(padL + (htIndex / maxIdx) * gW) + 0.5;
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(240,192,64,0.65)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(htX, padT); ctx.lineTo(htX, padT + gH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = "900 9px Inter, sans-serif";
+    ctx.fillStyle = "#F0C040";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText("HT", htX, padT - 4);
+    ctx.restore();
+  }
+
+  const drawSeries = (isLeft, color) => {
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    points.forEach((pt, idx) => {
+      const x = padL + (idx / maxIdx) * gW;
+      const sc = isLeft ? pt.l : pt.r;
+      const y = padT + gH - ((sc / yMax) * gH);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+
+    points.forEach((pt, idx) => {
+      const x = padL + (idx / maxIdx) * gW;
+      const sc = isLeft ? pt.l : pt.r;
+      const y = padT + gH - ((sc / yMax) * gH);
+      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fillStyle = "#0e122d"; ctx.fill();
+    });
+
+    const lastPt = points[points.length - 1];
+    const endX = padL + gW;
+    const endSc = isLeft ? lastPt.l : lastPt.r;
+    const endY = padT + gH - ((endSc / yMax) * gH);
+    ctx.font = "900 15px Inter, sans-serif";
+    ctx.fillStyle = color;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.fillText(String(endSc), endX + 10, endY);
+  };
+
+  const finalPt = points[points.length - 1];
+  if (finalPt.l >= finalPt.r) {
+    drawSeries(false, window.rightTeamColorForGraph);
+    drawSeries(true, window.leftTeamColorForGraph);
+  } else {
+    drawSeries(true, window.leftTeamColorForGraph);
+    drawSeries(false, window.rightTeamColorForGraph);
+  }
 }
 
 function renderBasicModeData(data, leftColor, rightColor, matchOverFlag){
@@ -1988,7 +2276,6 @@ function renderBasicModeData(data, leftColor, rightColor, matchOverFlag){
   const halfStatusLower = halfStatusRaw.toLowerCase();
   const isBreakOrPause = (num(data.matchState) === 2) || halfStatusLower.includes('break') || halfStatusLower.includes('paused');
 
-  // Update Live / Break / Final status badge accurately for Basic Mode
   const liveBadge = document.getElementById('uiLiveBadge');
   if (liveBadge) {
     if (matchOverFlag || num(data.matchState) === 4) {
@@ -2016,7 +2303,7 @@ function renderBasicModeData(data, leftColor, rightColor, matchOverFlag){
   document.getElementById('uiLeftSubs').innerText      = num(data.leftSubs);
   document.getElementById('uiRightSubs').innerText     = num(data.rightSubs);
 
-  // Team Logos in Stats headers (if uploaded in Fast Mode)
+  // Team Logos in Stats & Graph headers (if uploaded in Fast Mode)
   if (data.leftLogo && String(data.leftLogo).startsWith('data:image')) {
     ['stLeftLogo', 'stPerfLeftLogo'].forEach(id => {
       const el = document.getElementById(id);
@@ -2082,7 +2369,10 @@ function renderBasicModeData(data, leftColor, rightColor, matchOverFlag){
     rightColor
   );
 
-  // Build synthetic state for renderStats() (keeps renderStats() 100% Pro-compatible)
+  // Live Commentary Feed + Top Event Flash Banner
+  renderBasicCommentaryAndFlash(data, leftColor, rightColor);
+
+  // Build synthetic state for renderStats() (keeps Pro renderStats() 100% unchanged)
   window.latestGlobalState = {
     leftRaidPoints: num(data.leftRaidPoints),
     rightRaidPoints: num(data.rightRaidPoints),
@@ -2106,7 +2396,7 @@ function renderBasicModeData(data, leftColor, rightColor, matchOverFlag){
 }
 
 const graphObserver = new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{ if(e.isIntersecting && !window.isBasicModeActive) requestAnimationFrame(()=>drawGraph()); });
+  entries.forEach(e=>{ if(e.isIntersecting) requestAnimationFrame(()=>drawGraph()); requestAnimationFrame(()=>drawGraph()); });
 }, {threshold:0.15});
 
 // ============================================================
@@ -2458,9 +2748,7 @@ function processMatchData(data) {
         renderBasicModeData(data, leftColor, rightColor, matchOverFlag);
     }
 
-    if (!window.isBasicModeActive && document.getElementById('tab-graph').classList.contains('active')) {
-        drawGraph();
-    }
+    if (document.getElementById('tab-graph').classList.contains('active')) { drawGraph(); }
 }
 
 function pollMatchData() {
@@ -2543,7 +2831,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const observer = new MutationObserver(muts => {
     muts.forEach(m => {
-      if(!window.isBasicModeActive && m.target.id === 'tab-graph' && m.target.classList.contains('active')){
+      if(m.target.id === 'tab-graph' && m.target.classList.contains('active')){
         requestAnimationFrame(()=>setTimeout(drawGraph,50));
       }
     });
