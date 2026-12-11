@@ -568,7 +568,32 @@
 
 
         /* ============ TOURNAMENT TABS (EXACT MATCH TO TOURNAMENTS.HTML) ============ */
-        .tabs.has-trn-tabs .tab { flex: 0 0 auto; padding: 10px 14px; }
+        .tabs.has-trn-tabs {
+            gap: 4px;
+            padding: 5px;
+            overflow-x: visible;
+        }
+        .tabs.has-trn-tabs .tab {
+            flex: 1 0 auto;
+            min-width: 0;
+            padding: 9px 8px;
+            font-size: 11.5px;
+        }
+        @media (max-width: 560px) {
+            .tabs.has-trn-tabs {
+                flex-wrap: wrap;
+                border-radius: 18px;
+                gap: 5px;
+                padding: 6px;
+            }
+            .tabs.has-trn-tabs .tab {
+                flex: 1 0 auto;
+                min-width: 21%;
+                padding: 8px 6px;
+                font-size: 10.5px;
+                border-radius: 12px;
+            }
+        }
         .tab.trn-road-tab.active {
             background: linear-gradient(90deg, #CA962F, #F9D55F);
             color: #1c1303;
@@ -824,10 +849,10 @@
             <div class="tab" id="tabBtn-stats" onclick="switchTab('stats',this)">Stats</div>
             <div class="tab" id="tabBtn-lineup" onclick="switchTab('lineup',this)">Lineup</div>
             <div class="tab" id="tabBtn-graph" onclick="switchTab('graph',this)">Graph</div>
-            <div class="tab" id="tabBtn-details" onclick="switchTab('details',this)">Info</div>
             <div class="tab" id="tabBtn-trn-table" style="display:none" onclick="switchTab('trn-table',this)">Table</div>
             <div class="tab trn-road-tab" id="tabBtn-trn-road" style="display:none" onclick="switchTab('trn-road',this)">Road to Final</div>
             <div class="tab" id="tabBtn-trn-fixtures" style="display:none" onclick="switchTab('trn-fixtures',this)">Fixtures</div>
+            <div class="tab" id="tabBtn-details" onclick="switchTab('details',this)">Info</div>
         </div>
         <div class="tab-content active" id="tab-commentary"><div class="commentary-panel"><div class="log-stream" id="uiTimelineLogs"></div></div></div>
         <div class="tab-content" id="tab-stats">
@@ -2557,7 +2582,7 @@ function renderBasicModeData(data, leftColor, rightColor, matchOverFlag){
 }
 
 const graphObserver = new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{ if(e.isIntersecting) requestAnimationFrame(()=>drawGraph()); requestAnimationFrame(()=>drawGraph()); });
+  entries.forEach(e=>{ if(e.isIntersecting) requestAnimationFrame(()=>drawGraph()); });
 }, {threshold:0.15});
 
 // ============================================================
