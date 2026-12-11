@@ -565,6 +565,161 @@
         .ad-anchor-close:hover{background:rgba(255,255,255,0.18)}
 
         @media(max-width:480px){.live-wrapper{padding-left:12px;padding-right:12px}.team-score{font-size:54px}.main-timer{font-size:38px}.raid-timer-ring{width:56px;height:56px}.raid-timer-inner{width:46px;height:46px;font-size:20px}.info-grid{grid-template-columns:1fr}.tab{font-size:11px;padding:9px 6px}.stat-row-inner{grid-template-columns:1fr 1fr;gap:8px 6px}.mini-stat{gap:4px}.mini-stat .stat-icon-wrap{width:18px;height:18px;font-size:8px}.mini-stat-value{font-size:12px}.mini-stat-label{font-size:8px}.graph-canvas-wrap{height:260px}.log-row{grid-template-columns:38px 1fr auto;gap:10px;padding:10px 8px}.log-icon-circle{width:38px;height:38px;padding:5px}.mat-dot-jersey{font-size:8px}.mat-dot{width:12px;height:12px}.mat-dot-cell{gap:3px;min-width:18px}.team-mat{gap:7px}.mat-divider-img{width:18px;height:28px}.player-card-head{grid-template-columns:40px minmax(0,1fr) auto auto auto;gap:8px}.player-avatar-wrap{width:40px;height:40px}.player-main-name{font-size:13px}.player-pts{font-size:16px}.event-flash{font-size:11.5px;padding:10px 16px;top:80px}}
+
+
+        /* ============ TOURNAMENT TABS (EXACT MATCH TO TOURNAMENTS.HTML) ============ */
+        .tabs.has-trn-tabs .tab { flex: 0 0 auto; padding: 10px 14px; }
+        .tab.trn-road-tab.active {
+            background: linear-gradient(90deg, #CA962F, #F9D55F);
+            color: #1c1303;
+            box-shadow: 0 4px 18px rgba(249, 213, 95, 0.35);
+        }
+        .glass-panel {
+            background: rgba(13, 17, 40, 0.85);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow: var(--shadow-soft);
+        }
+        .trn-tab-footer-link {
+            margin-top: 14px;
+            text-align: center;
+        }
+        .trn-tab-footer-link a {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12px; font-weight: 800; color: var(--neon-cyan);
+            padding: 8px 16px; border-radius: 50px;
+            background: rgba(0, 255, 255, 0.08);
+            border: 1px solid rgba(0, 255, 255, 0.28);
+            transition: var(--transition-fast);
+        }
+        .trn-tab-footer-link a:hover { color: var(--neon-green); border-color: var(--neon-green); }
+
+        /* Road to Final Bracket (Exact tournaments.html Design) */
+        .bracket-shell {
+            position: relative; border-radius: 22px; padding: 20px 16px;
+            background: radial-gradient(circle at 50% 45%, #0e224a 0%, #071129 60%, #030712 100%);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), inset 0 0 36px rgba(0, 229, 255, 0.08);
+            overflow-x: auto;
+        }
+        .bracket-shell::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background-image: linear-gradient(rgba(56,189,248,0.06) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(56,189,248,0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .bracket-header { position: relative; z-index: 2; text-align: center; margin-bottom: 18px; }
+        .bracket-header h3 { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase; color: #fff; }
+        .bracket-header p { font-size: 0.76rem; color: var(--neon-cyan); font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; margin-top: 3px; }
+        .bracket-swipe-hint { position: relative; z-index: 2; text-align: center; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 12px; }
+        .bracket-stage-grid {
+            position: relative; z-index: 2;
+            display: flex; align-items: stretch; justify-content: flex-start; gap: 16px;
+            min-width: 760px; padding-bottom: 4px;
+        }
+        .b-col { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-width: 165px; }
+        .b-col-title { text-align: center; font-size: 0.72rem; font-weight: 900; letter-spacing: 1.1px; text-transform: uppercase; color: var(--neon-cyan); margin-bottom: 4px; }
+        .b-match-card {
+            background: rgba(8, 18, 44, 0.92); border: 1px solid rgba(99, 102, 241, 0.45);
+            border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+        .b-match-card.final-card {
+            border-color: #FFD700;
+            background: radial-gradient(circle at 50% 0%, rgba(255, 215, 0, 0.16), rgba(8, 16, 40, 0.95) 75%);
+            box-shadow: 0 0 28px rgba(255, 215, 0, 0.22);
+        }
+        .b-match-meta { display: flex; justify-content: space-between; font-size: 0.66rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+        .b-slot {
+            display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04); border-left: 4px solid #475569;
+            font-size: 0.8rem; font-weight: 700; color: #fff;
+        }
+        .b-slot.winner { background: rgba(255, 215, 0, 0.14); border: 1px solid rgba(255, 215, 0, 0.55); border-left-width: 4px; color: #FFFBEB; }
+        .b-slot.placeholder { color: #94A3B8; font-style: italic; }
+        .b-slot-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .b-slot-score { font-weight: 900; color: var(--gold); min-width: 24px; text-align: right; }
+        .b-center-col { flex: 0 0 215px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        .b-trophy-box {
+            width: 78px; height: 78px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.28), rgba(0, 229, 255, 0.08) 65%, transparent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.2rem; color: #E2E8F0; border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .b-trophy-box.crowned { color: #FFD700; border-color: rgba(255, 215, 0, 0.6); box-shadow: 0 0 36px rgba(255, 215, 0, 0.35); }
+        .b-champ-banner { width: 100%; text-align: center; padding: 10px 12px; border-radius: 12px; background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.45); }
+        .b-champ-banner small { display: block; font-size: 0.66rem; color: #FDE047; font-weight: 800; letter-spacing: 1.2px; }
+        .b-champ-banner strong { font-size: 0.95rem; color: #fff; }
+        .b-pool-mini { background: rgba(8, 18, 44, 0.9); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 5px; }
+        .b-pool-mini-title { font-size: 0.72rem; font-weight: 900; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; text-align: center; }
+
+        /* Fixtures & Sub-Tabs (Exact tournaments.html Design) */
+        .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .sub-tab-btn {
+            padding: 8px 16px; border-radius: 50px; font-size: 0.82rem; font-weight: 800;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+            color: var(--text-secondary); cursor: pointer; transition: var(--transition-fast);
+        }
+        .sub-tab-btn.active { background: var(--neon-cyan); color: #050a18; border-color: transparent; }
+        .sub-tab-btn.active.green { background: #22C55E; color: #05180c; }
+        .matches-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .fx-card {
+            background: rgba(16, 20, 48, 0.88); border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+            transition: var(--transition-fast);
+        }
+        .fx-card.done { border-color: rgba(34, 197, 94, 0.45); background: rgba(12, 34, 28, 0.72); }
+        .fx-card.paused { border-color: rgba(245, 158, 11, 0.65); background: rgba(42, 28, 10, 0.72); }
+        .fx-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .fx-stage { font-size: 0.72rem; font-weight: 800; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 0.5px; }
+        .fx-badge { font-size: 0.66rem; font-weight: 900; padding: 3px 10px; border-radius: 50px; text-transform: uppercase; }
+        .fx-badge.done { background: #16A34A; color: #fff; }
+        .fx-badge.paused { background: #F59E0B; color: #111; }
+        .fx-badge.upcoming { background: rgba(255, 255, 255, 0.12); color: #fff; }
+        .fx-badge.waiting { background: #475569; color: #e2e8f0; }
+        .fx-teams-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .fx-side { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .fx-side.right { justify-content: flex-end; text-align: right; }
+        .fx-swatch { width: 5px; height: 24px; border-radius: 3px; flex-shrink: 0; }
+        .fx-tname { font-weight: 800; font-size: 0.9rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fx-score-box {
+            flex-shrink: 0; padding: 5px 11px; border-radius: 10px;
+            background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 900; font-size: 0.95rem; color: var(--gold); letter-spacing: 0.5px;
+        }
+
+        /* Points Table (Exact tournaments.html Design) */
+        .pkl-legend { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 12px; }
+        .table-scroll-wrap {
+            max-height: 440px; overflow-y: auto; overflow-x: auto;
+            border-radius: 14px; border: 1px solid rgba(99, 102, 241, 0.35);
+            background: rgba(10, 12, 34, 0.85);
+        }
+        table.pts-table { width: 100%; border-collapse: collapse; min-width: 480px; }
+        table.pts-table thead th {
+            position: sticky; top: 0; z-index: 5;
+            background: #232066; color: #E2E8F0;
+            font-size: 0.74rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+            padding: 12px 10px; text-align: center; border-bottom: 2px solid rgba(0, 255, 255, 0.35);
+        }
+        table.pts-table thead th:nth-child(2) { text-align: left; }
+        table.pts-table tbody tr { border-bottom: 1px solid rgba(255, 255, 255, 0.06); transition: background 0.2s; }
+        table.pts-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+        table.pts-table tbody tr.qual-row { background: rgba(16, 185, 129, 0.12); }
+        table.pts-table tbody td { padding: 11px 10px; text-align: center; font-size: 0.86rem; font-weight: 600; color: #fff; }
+        table.pts-table tbody td:nth-child(2) { text-align: left; font-weight: 800; }
+        table.pts-table tbody td.pts-cell { color: var(--gold); font-weight: 900; font-size: 0.96rem; }
+        .tbl-team-cell { display: flex; align-items: center; gap: 8px; }
+        .tbl-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+        .qual-tag { font-size: 0.64rem; padding: 2px 6px; border-radius: 4px; background: rgba(34, 197, 94, 0.25); color: #4ADE80; font-weight: 800; margin-left: 4px; }
+
+        /* Loading / Empty Box */
+        .state-box { text-align: center; padding: 40px 16px; color: var(--text-secondary); }
+        .state-box i { font-size: 2rem; color: var(--neon-cyan); margin-bottom: 10px; display: block; opacity: 0.8; }
+        .state-box h3 { color: #fff; font-size: 1.05rem; margin-bottom: 6px; }
+        .spinner { width: 34px; height: 34px; border: 3px solid rgba(0, 255, 255, 0.18); border-top-color: var(--neon-cyan); border-radius: 50%; margin: 0 auto 12px; animation: trnSpin 0.85s linear infinite; }
+        @keyframes trnSpin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -664,12 +819,15 @@
             <div class="quick-stat-team left-stat" style="--team-accent:var(--left-team-color)"><div class="stat-row-inner"><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/card.png" data-fa="fa-solid fa-hand"></span></div><span class="mini-stat-value" id="uiLeftFouls">0</span><span class="mini-stat-label">Fouls</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/timeout.png" data-fa="fa-solid fa-stopwatch"></span></div><span class="mini-stat-value" id="uiLeftTimeouts">0</span><span class="mini-stat-label">Time-Out</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/substitution.png" data-fa="fa-solid fa-right-left"></span></div><span class="mini-stat-value" id="uiLeftSubs">0</span><span class="mini-stat-label">Subs</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/empty.png" data-fa="fa-regular fa-circle-xmark"></span></div><span class="mini-stat-value" id="uiLeftEmptyRaidCount">0</span><span class="mini-stat-label">Empty</span></div></div></div>
             <div class="quick-stat-team right-stat" style="--team-accent:var(--right-team-color)"><div class="stat-row-inner"><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/timeout.png" data-fa="fa-solid fa-stopwatch"></span></div><span class="mini-stat-value" id="uiRightTimeouts">0</span><span class="mini-stat-label">Time-Out</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/card.png" data-fa="fa-solid fa-hand"></span></div><span class="mini-stat-value" id="uiRightFouls">0</span><span class="mini-stat-label">Fouls</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/empty.png" data-fa="fa-regular fa-circle-xmark"></span></div><span class="mini-stat-value" id="uiRightEmptyRaidCount">0</span><span class="mini-stat-label">Empty</span></div><div class="mini-stat"><div class="stat-icon-wrap"><span class="png-tint" data-src="/images/substitution.png" data-fa="fa-solid fa-right-left"></span></div><span class="mini-stat-value" id="uiRightSubs">0</span><span class="mini-stat-label">Subs</span></div></div></div>
         </div>
-        <div class="tabs">
+        <div class="tabs" id="mainTabsBar">
             <div class="tab active" id="tabBtn-commentary" onclick="switchTab('commentary',this)">Live</div>
             <div class="tab" id="tabBtn-stats" onclick="switchTab('stats',this)">Stats</div>
             <div class="tab" id="tabBtn-lineup" onclick="switchTab('lineup',this)">Lineup</div>
             <div class="tab" id="tabBtn-graph" onclick="switchTab('graph',this)">Graph</div>
             <div class="tab" id="tabBtn-details" onclick="switchTab('details',this)">Info</div>
+            <div class="tab" id="tabBtn-trn-table" style="display:none" onclick="switchTab('trn-table',this)">Table</div>
+            <div class="tab trn-road-tab" id="tabBtn-trn-road" style="display:none" onclick="switchTab('trn-road',this)">Road to Final</div>
+            <div class="tab" id="tabBtn-trn-fixtures" style="display:none" onclick="switchTab('trn-fixtures',this)">Fixtures</div>
         </div>
         <div class="tab-content active" id="tab-commentary"><div class="commentary-panel"><div class="log-stream" id="uiTimelineLogs"></div></div></div>
         <div class="tab-content" id="tab-stats">
@@ -752,6 +910,9 @@
                 </div>
             </div>
         </div>
+        <div class="tab-content" id="tab-trn-table"></div>
+        <div class="tab-content" id="tab-trn-road"></div>
+        <div class="tab-content" id="tab-trn-fixtures"></div>
     </div>
 
     <!-- ============ FOOTER (EXACT 5-COLUMN MATCH TO TOURNAMENTS.HTML & MATCHES.HTML) ============ -->
@@ -2490,7 +2651,7 @@ function processMatchData(data) {
     const isBasicPayload = !data.state_json && (data.is_basic_mode === true || data.leftActive !== undefined || data.leftScore !== undefined);
     if (isBasicPayload) window.isBasicModeActive = true;
 
-    // Tournament Link Pill (when match belongs to a KabaddiOne Tournament)
+    // Tournament Link Pill + Tournament Tabs (Points Table, Road to Final, Fixtures)
     const trnPill = document.getElementById('uiTournamentPill');
     const trnLabel = document.getElementById('uiTournamentLabel');
     if (trnPill && trnLabel && data.tournament_name) {
@@ -2499,6 +2660,9 @@ function processMatchData(data) {
             trnPill.href = `/tournaments.html?id=${encodeURIComponent(data.tournament_id)}`;
         }
         trnPill.classList.add('visible');
+    }
+    if (data.tournament_id && String(data.tournament_id).trim()) {
+        enableTournamentTabsForMatch(String(data.tournament_id).trim());
     }
 
     const halfStatusRaw   = String(data.half_status || '').trim();
@@ -2840,6 +3004,446 @@ document.addEventListener('DOMContentLoaded', () => {
 
   startLiveScoreboard();
 });
+
+// ============================================================
+// EMBEDDED TOURNAMENT TABS (TABLE, ROAD TO FINAL, FIXTURES)
+// Read-only GET from public_tournaments (exact tournaments.html engine)
+// ============================================================
+const TOURNAMENT_WORKER_URL = 'https://kabaddione-tournaments.art-gauravkumar.workers.dev';
+const TRN_TEAM_COLORS = [
+    '#228B22', '#1976D2', '#FF0000', '#FBC02D', '#792CA2',
+    '#E64A19', '#303F9F', '#19CCA2', '#AFB42B', '#880E4F',
+    '#2FA4D7', '#8D6E63', '#525252', '#007979', '#320A6B',
+    '#978F66', '#FF62BB', '#C08552', '#00BCD4', '#954848'
+];
+const TRN_KO_STAGES = new Set(['Round of 16', 'Quarter Final', 'Semi Final', 'Final']);
+
+const embeddedTrnState = {
+    id: '',
+    data: null,
+    activeFixturesSubTab: 'upcoming',
+    activeTableGroup: null,
+    timer: null,
+    loading: false
+};
+
+function trnEsc(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function trnSafeParse(val, fallback) {
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'string' && val.trim()) {
+        try { return JSON.parse(val); } catch (_) { return fallback; }
+    }
+    return fallback;
+}
+
+function trnTeamColorHex(colorIndex) {
+    const idx = Number(colorIndex) || 0;
+    return TRN_TEAM_COLORS[((idx % TRN_TEAM_COLORS.length) + TRN_TEAM_COLORS.length) % TRN_TEAM_COLORS.length];
+}
+
+function normalizeEmbeddedTournament(id, raw) {
+    const fixtures = trnSafeParse(raw.fixtures, []);
+    const pointsTable = trnSafeParse(raw.pointsTable, []);
+    let teams = trnSafeParse(raw.teams, []);
+
+    if (teams.length === 0 && pointsTable.length > 0) {
+        teams = pointsTable.map((r, i) => ({
+            id: r.teamId || ('tm_' + i),
+            name: r.teamName || 'Team',
+            colorIndex: r.colorIndex !== undefined ? r.colorIndex : (i % TRN_TEAM_COLORS.length),
+            groupName: r.groupName || '',
+            players: []
+        }));
+    }
+
+    const colorById = {};
+    const colorByName = {};
+    teams.forEach(tm => {
+        const hex = trnTeamColorHex(tm.colorIndex);
+        if (tm.id) colorById[tm.id] = hex;
+        if (tm.name) colorByName[tm.name.trim().toUpperCase()] = hex;
+    });
+
+    const groups = [...new Set(
+        teams.map(t => t.groupName).filter(Boolean)
+            .concat(pointsTable.map(r => r.groupName).filter(Boolean))
+    )].sort();
+
+    return {
+        id: raw.id || id,
+        name: raw.name || 'Kabaddi Tournament',
+        location: raw.location || '',
+        format: raw.format || 'Round Robin',
+        groupCount: Number(raw.groupCount) || groups.length || 1,
+        teams,
+        groups,
+        fixtures,
+        pointsTable,
+        colorById,
+        colorByName
+    };
+}
+
+function trnGetTeamHex(t, teamId, teamName) {
+    if (teamId && t.colorById[teamId]) return t.colorById[teamId];
+    if (teamName) {
+        const key = teamName.trim().toUpperCase();
+        if (t.colorByName[key]) return t.colorByName[key];
+    }
+    return null;
+}
+
+function trnGetGroupStandings(t, groupName) {
+    const rows = groupName
+        ? t.pointsTable.filter(r => (r.groupName || 'Group A') === groupName)
+        : [...t.pointsTable];
+    return rows.sort((a, b) =>
+        (b.points - a.points) ||
+        ((b.pointsFor - b.pointsAgainst) - (a.pointsFor - a.pointsAgainst)) ||
+        (b.pointsFor - a.pointsFor) ||
+        String(a.teamName || '').localeCompare(String(b.teamName || ''))
+    );
+}
+
+function trnHubFooterHtml(t) {
+    return `<div class="trn-tab-footer-link">
+        <a href="/tournaments.html?id=${encodeURIComponent(t.id)}">
+            <i class="fa-solid fa-trophy"></i> Open Full ${trnEsc(t.name)} Hub <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>`;
+}
+
+function renderEmbeddedTableTab(t) {
+    const el = document.getElementById('tab-trn-table');
+    if (!el) return;
+
+    const isLeague = t.format === 'League' && t.groups.length > 0;
+    if (isLeague && (!embeddedTrnState.activeTableGroup || !t.groups.includes(embeddedTrnState.activeTableGroup))) {
+        embeddedTrnState.activeTableGroup = t.groups[0];
+    }
+    const rows = trnGetGroupStandings(t, isLeague ? embeddedTrnState.activeTableGroup : null);
+    const qualCutoff = (t.format === 'Round Robin' && rows.length >= 4) ? 4 : 2;
+
+    el.innerHTML = `
+        <div class="glass-panel">
+            ${isLeague ? `
+                <div class="sub-tabs">
+                    ${t.groups.map(g => `<button class="sub-tab-btn ${g === embeddedTrnState.activeTableGroup ? 'active' : ''}" data-trn-grp="${trnEsc(g)}">${trnEsc(g)}</button>`).join('')}
+                </div>` : ''}
+            <div class="pkl-legend">
+                <span><strong>Win:</strong> 5 pts</span>
+                <span><strong>Tie:</strong> 3 pts</span>
+                <span><strong>Loss ≤7:</strong> 1 pt</span>
+                <span><strong>Loss &gt;7:</strong> 0 pt</span>
+            </div>
+            ${rows.length === 0 ? `<div class="state-box"><h3>No Standings Yet</h3></div>` : `
+                <div class="table-scroll-wrap">
+                    <table class="pts-table">
+                        <thead>
+                            <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>SD</th><th>PTS</th></tr>
+                        </thead>
+                        <tbody>
+                            ${rows.map((r, i) => {
+                                const sd = (Number(r.pointsFor) || 0) - (Number(r.pointsAgainst) || 0);
+                                const sdStr = sd > 0 ? `+${sd}` : `${sd}`;
+                                const isQual = i < qualCutoff && Number(r.played) > 0;
+                                const hex = trnGetTeamHex(t, r.teamId, r.teamName) || '#38BDF8';
+                                return `
+                                <tr class="${isQual ? 'qual-row' : ''}">
+                                    <td>${i + 1}</td>
+                                    <td>
+                                        <div class="tbl-team-cell">
+                                            <span class="tbl-color-dot" style="background:${hex};color:${hex}"></span>
+                                            <span>${trnEsc(r.teamName)}</span>
+                                            ${isQual ? '<span class="qual-tag">Q</span>' : ''}
+                                        </div>
+                                    </td>
+                                    <td>${r.played || 0}</td>
+                                    <td>${r.won || 0}</td>
+                                    <td>${r.lost || 0}</td>
+                                    <td>${r.tied || 0}</td>
+                                    <td>${sdStr}</td>
+                                    <td class="pts-cell">${r.points || 0}</td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>`}
+            ${trnHubFooterHtml(t)}
+        </div>`;
+
+    el.querySelectorAll('.sub-tab-btn[data-trn-grp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            embeddedTrnState.activeTableGroup = btn.getAttribute('data-trn-grp');
+            renderEmbeddedTableTab(t);
+        });
+    });
+}
+
+function renderEmbeddedRoadTab(t) {
+    const el = document.getElementById('tab-trn-road');
+    if (!el) return;
+
+    const poolMatches = t.fixtures.filter(f => !TRN_KO_STAGES.has(f.stage));
+    const allPoolDone = poolMatches.length > 0 && poolMatches.every(f => f.status === 'COMPLETED' || f.status === 'BYE');
+    const finalFx = t.fixtures.find(f => f.stage === 'Final');
+    const isCrowned = !!(finalFx && finalFx.status === 'COMPLETED' && finalFx.winnerTeamId);
+    const champName = isCrowned ? (finalFx.winnerTeamId === finalFx.teamAId ? finalFx.teamAName : finalFx.teamBName) : 'TBD';
+
+    function renderSlot(name, score, teamId, isWinner, isPlaceholder) {
+        const hex = !isPlaceholder ? trnGetTeamHex(t, teamId, name) : null;
+        const borderStyle = isWinner ? '#FFD700' : (hex || '#475569');
+        const bgStyle = hex && !isWinner ? `background: linear-gradient(90deg, ${hex}33, rgba(255,255,255,0.03));` : '';
+        return `<div class="b-slot ${isWinner ? 'winner' : ''} ${isPlaceholder ? 'placeholder' : ''}" style="border-left-color:${borderStyle};${bgStyle}">
+            <span class="b-slot-name">${trnEsc(name)}</span>
+            ${score !== '' ? `<span class="b-slot-score">${trnEsc(score)}</span>` : ''}
+        </div>`;
+    }
+
+    function renderMatchBox(fx, fallbackA, fallbackB, locked, isFinal) {
+        const aSeeded = !locked && fx && fx.teamAId;
+        const bSeeded = !locked && fx && fx.teamBId;
+        const showScore = !locked && fx && (fx.status === 'COMPLETED' || fx.status === 'PAUSED');
+        const aWon = aSeeded && fx.status === 'COMPLETED' && fx.winnerTeamId === fx.teamAId;
+        const bWon = bSeeded && fx.status === 'COMPLETED' && fx.winnerTeamId === fx.teamBId;
+
+        return `<div class="b-match-card ${isFinal ? 'final-card' : ''}">
+            <div class="b-match-meta">
+                <span>${fx ? `M#${fx.matchNumber} · ${trnEsc(fx.stage)}` : (isFinal ? 'GRAND FINAL' : 'PLAYOFF')}</span>
+                <span>${!locked && fx && fx.status === 'COMPLETED' ? 'FINAL ✓' : (!locked && fx && fx.status === 'PAUSED' ? 'PAUSED' : 'LOCKED')}</span>
+            </div>
+            ${renderSlot(aSeeded ? fx.teamAName : (fx && fx.teamAName && fx.teamAName !== 'TBD' ? fx.teamAName : fallbackA), showScore ? fx.scoreA : '', aSeeded ? fx.teamAId : '', aWon, !aSeeded)}
+            ${renderSlot(bSeeded ? fx.teamBName : (fx && fx.teamBName && fx.teamBName !== 'TBD' ? fx.teamBName : fallbackB), showScore ? fx.scoreB : '', bSeeded ? fx.teamBId : '', bWon, !bSeeded)}
+        </div>`;
+    }
+
+    let stagesHtml = '';
+    if (t.format === 'Round Robin') {
+        const standings = trnGetGroupStandings(t, null);
+        const sfs = t.fixtures.filter(f => f.stage === 'Semi Final').sort((a, b) => a.matchNumber - b.matchNumber);
+        const tableCol = `
+            <div class="b-col" style="flex:1.4;">
+                <div class="b-col-title">ROUND ROBIN POOL (${poolMatches.filter(m => m.status === 'COMPLETED').length}/${poolMatches.length} PLAYED)</div>
+                <div class="b-pool-mini">
+                    ${standings.length === 0 ? '<div class="b-slot placeholder">Add teams to see pool</div>' : standings.map((r, i) =>
+                        renderSlot(`#${i + 1} ${r.teamName}`, `${r.points}P`, r.teamId, allPoolDone && i < (standings.length >= 4 ? 4 : 2), false)
+                    ).join('')}
+                </div>
+            </div>`;
+        const sfCol = standings.length >= 4 || sfs.length >= 2 ? `
+            <div class="b-col">
+                <div class="b-col-title">TOP 4 SEMI-FINALS</div>
+                ${renderMatchBox(sfs[0], 'Rank #1', 'Rank #4', !allPoolDone, false)}
+                ${renderMatchBox(sfs[1], 'Rank #2', 'Rank #3', !allPoolDone, false)}
+            </div>` : '';
+        const centerCol = `
+            <div class="b-center-col">
+                <div class="b-col-title" style="color:var(--gold)">GRAND FINAL</div>
+                <div class="b-trophy-box ${isCrowned ? 'crowned' : ''}"><i class="fa-solid fa-trophy"></i></div>
+                <div style="width:100%">${renderMatchBox(finalFx, sfs.length >= 2 ? 'Winner SF 1' : 'Rank #1', sfs.length >= 2 ? 'Winner SF 2' : 'Rank #2', !allPoolDone, true)}</div>
+                <div class="b-champ-banner"><small>CHAMPION</small><strong>${trnEsc(champName.toUpperCase())}</strong></div>
+            </div>`;
+        stagesHtml = tableCol + sfCol + centerCol;
+    } else if (t.format === 'Knockout') {
+        const roundsMap = {};
+        t.fixtures.forEach(fx => {
+            if (finalFx && fx.id === finalFx.id) return;
+            if (!roundsMap[fx.roundNumber]) roundsMap[fx.roundNumber] = [];
+            roundsMap[fx.roundNumber].push(fx);
+        });
+        const roundKeys = Object.keys(roundsMap).map(Number).sort((a, b) => a - b);
+        const leftCols = [], rightCols = [];
+        roundKeys.forEach(rk => {
+            const list = roundsMap[rk].sort((a, b) => a.matchNumber - b.matchNumber);
+            const half = Math.ceil(list.length / 2);
+            const stageLbl = list[0]?.stage || `Round ${rk}`;
+            leftCols.push(`<div class="b-col"><div class="b-col-title">${trnEsc(stageLbl)}</div>${list.slice(0, half).map(fx => renderMatchBox(fx, 'TBD', 'TBD', false, false)).join('')}</div>`);
+            rightCols.unshift(`<div class="b-col"><div class="b-col-title">${trnEsc(stageLbl)}</div>${list.slice(half).map(fx => renderMatchBox(fx, 'TBD', 'TBD', false, false)).join('')}</div>`);
+        });
+        const centerCol = `
+            <div class="b-center-col">
+                <div class="b-col-title" style="color:var(--gold)">GRAND FINAL</div>
+                <div class="b-trophy-box ${isCrowned ? 'crowned' : ''}"><i class="fa-solid fa-trophy"></i></div>
+                <div style="width:100%">${renderMatchBox(finalFx, 'Finalist 1', 'Finalist 2', false, true)}</div>
+                <div class="b-champ-banner"><small>CHAMPION</small><strong>${trnEsc(champName.toUpperCase())}</strong></div>
+            </div>`;
+        stagesHtml = leftCols.join('') + centerCol + rightCols.join('');
+    } else {
+        const groups = t.groups.length >= 2 ? t.groups : ['Group A', 'Group B'];
+        const half = Math.ceil(groups.length / 2);
+        const r16 = t.fixtures.filter(f => f.stage === 'Round of 16').sort((a, b) => a.matchNumber - b.matchNumber);
+        const qfs = t.fixtures.filter(f => f.stage === 'Quarter Final').sort((a, b) => a.matchNumber - b.matchNumber);
+        const sfs = t.fixtures.filter(f => f.stage === 'Semi Final').sort((a, b) => a.matchNumber - b.matchNumber);
+
+        const renderGroupsCol = gList => `
+            <div class="b-col">
+                <div class="b-col-title">GROUPS</div>
+                ${gList.map(g => {
+                    const rows = trnGetGroupStandings(t, g);
+                    return `<div class="b-pool-mini">
+                        <div class="b-pool-mini-title">${trnEsc(g)}</div>
+                        ${rows.length === 0 ? '<div class="b-slot placeholder">No teams</div>' : rows.map((r, i) =>
+                            renderSlot(r.teamName, `${r.points}P`, r.teamId, allPoolDone && i < 2, false)
+                        ).join('')}
+                    </div>`;
+                }).join('')}
+            </div>`;
+
+        const leftR16Col = r16.length >= 8 ? `<div class="b-col"><div class="b-col-title">ROUND OF 16</div>${r16.slice(0, 4).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone, false)).join('')}</div>` : '';
+        const rightR16Col = r16.length >= 8 ? `<div class="b-col"><div class="b-col-title">ROUND OF 16</div>${r16.slice(4, 8).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone, false)).join('')}</div>` : '';
+        const leftQfCol = qfs.length >= 4 ? `<div class="b-col"><div class="b-col-title">QUARTER FINALS</div>${qfs.slice(0, 2).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone, false)).join('')}</div>` : '';
+        const rightQfCol = qfs.length >= 4 ? `<div class="b-col"><div class="b-col-title">QUARTER FINALS</div>${qfs.slice(2, 4).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone, false)).join('')}</div>` : '';
+        const leftSfCol = `<div class="b-col"><div class="b-col-title">SEMI FINAL 1</div>${renderMatchBox(sfs[0], 'Qualifier 1', 'Qualifier 2', !allPoolDone, false)}</div>`;
+        const rightSfCol = `<div class="b-col"><div class="b-col-title">SEMI FINAL 2</div>${renderMatchBox(sfs[1], 'Qualifier 3', 'Qualifier 4', !allPoolDone, false)}</div>`;
+        const centerCol = `
+            <div class="b-center-col">
+                <div class="b-col-title" style="color:var(--gold)">GRAND FINAL</div>
+                <div class="b-trophy-box ${isCrowned ? 'crowned' : ''}"><i class="fa-solid fa-trophy"></i></div>
+                <div style="width:100%">${renderMatchBox(finalFx, 'Winner SF 1', 'Winner SF 2', !allPoolDone, true)}</div>
+                <div class="b-champ-banner"><small>CHAMPION</small><strong>${trnEsc(champName.toUpperCase())}</strong></div>
+            </div>`;
+        stagesHtml = renderGroupsCol(groups.slice(0, half)) + leftR16Col + leftQfCol + leftSfCol + centerCol + rightSfCol + rightQfCol + rightR16Col + renderGroupsCol(groups.slice(half));
+    }
+
+    el.innerHTML = `
+        <div class="bracket-shell">
+            <div class="bracket-header">
+                <h3>Road to the Final</h3>
+                <p>${trnEsc(t.format)}${t.format === 'League' ? ` · ${t.groupCount} Groups` : ''}${!allPoolDone && t.format !== 'Knockout' ? ' · Playoff slots unlock after pool stage completes' : ''}</p>
+            </div>
+            <div class="bracket-swipe-hint"><i class="fa-solid fa-arrows-left-right"></i> Scroll horizontally to explore full bracket</div>
+            <div class="bracket-stage-grid">${stagesHtml}</div>
+        </div>
+        ${trnHubFooterHtml(t)}`;
+}
+
+function renderEmbeddedFixturesTab(t) {
+    const el = document.getElementById('tab-trn-fixtures');
+    if (!el) return;
+
+    const upcoming = t.fixtures
+        .filter(f => f.status !== 'COMPLETED' && f.status !== 'BYE')
+        .sort((a, b) => {
+            const rank = f => f.status === 'PAUSED' ? 0 : (f.teamAId && f.teamBId ? 1 : 2);
+            return rank(a) - rank(b) || a.matchNumber - b.matchNumber;
+        });
+    const results = t.fixtures
+        .filter(f => f.status === 'COMPLETED' || f.status === 'BYE')
+        .sort((a, b) => b.matchNumber - a.matchNumber);
+
+    const list = embeddedTrnState.activeFixturesSubTab === 'results' ? results : upcoming;
+
+    el.innerHTML = `
+        <div class="glass-panel">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn ${embeddedTrnState.activeFixturesSubTab === 'upcoming' ? 'active' : ''}" data-trn-sub="upcoming">Upcoming (${upcoming.length})</button>
+                <button class="sub-tab-btn green ${embeddedTrnState.activeFixturesSubTab === 'results' ? 'active' : ''}" data-trn-sub="results">Results (${results.length})</button>
+            </div>
+            ${list.length === 0 ? `
+                <div class="state-box">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <h3>${embeddedTrnState.activeFixturesSubTab === 'results' ? 'No Completed Matches Yet' : 'All Matches Completed!'}</h3>
+                    <p>${embeddedTrnState.activeFixturesSubTab === 'results' ? 'Finished match scores will appear here automatically.' : 'Switch to Results to view every final score.'}</p>
+                </div>` : `
+                <div class="matches-grid">${list.map(fx => {
+                    const isDone = fx.status === 'COMPLETED';
+                    const isPaused = fx.status === 'PAUSED';
+                    const isBye = fx.status === 'BYE';
+                    const ready = fx.teamAId && fx.teamBId;
+                    const badgeCls = isDone ? 'done' : isPaused ? 'paused' : (ready ? 'upcoming' : 'waiting');
+                    const badgeTxt = isDone ? 'DONE ✓' : isPaused ? '⏸ PAUSED' : isBye ? 'BYE' : (ready ? 'UPCOMING' : 'WAITING');
+                    const hexA = trnGetTeamHex(t, fx.teamAId, fx.teamAName) || '#475569';
+                    const hexB = trnGetTeamHex(t, fx.teamBId, fx.teamBName) || '#475569';
+                    const scoreTxt = (isDone || isPaused) ? `${fx.scoreA} - ${fx.scoreB}` : 'VS';
+
+                    return `
+                    <div class="fx-card ${isDone ? 'done' : ''} ${isPaused ? 'paused' : ''}">
+                        <div class="fx-top">
+                            <span class="fx-stage">Match #${fx.matchNumber} · ${trnEsc(fx.stage)}${fx.groupName ? ` · ${trnEsc(fx.groupName)}` : ''}</span>
+                            <span class="fx-badge ${badgeCls}">${badgeTxt}</span>
+                        </div>
+                        <div class="fx-teams-row">
+                            <div class="fx-side">
+                                <span class="fx-swatch" style="background:${hexA}"></span>
+                                <span class="fx-tname">${trnEsc(fx.teamAName)}</span>
+                            </div>
+                            <div class="fx-score-box">${scoreTxt}</div>
+                            <div class="fx-side right">
+                                <span class="fx-tname">${trnEsc(fx.teamBName)}</span>
+                                <span class="fx-swatch" style="background:${hexB}"></span>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('')}</div>`}
+            ${trnHubFooterHtml(t)}
+        </div>`;
+
+    el.querySelectorAll('.sub-tab-btn[data-trn-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            embeddedTrnState.activeFixturesSubTab = btn.getAttribute('data-trn-sub');
+            renderEmbeddedFixturesTab(t);
+        });
+    });
+}
+
+async function refreshEmbeddedTournament() {
+    if (!embeddedTrnState.id) return;
+    try {
+        const res = await fetch(`${TOURNAMENT_WORKER_URL}?id=${encodeURIComponent(embeddedTrnState.id)}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const payload = await res.json();
+        if (!payload || typeof payload !== 'object' || payload.error) return;
+
+        // Handles both single-tournament (?id=) responses and full public_tournaments map responses
+        const raw = (payload[embeddedTrnState.id] && typeof payload[embeddedTrnState.id] === 'object')
+            ? payload[embeddedTrnState.id]
+            : ((payload.id || payload.name || payload.fixtures || payload.pointsTable) ? payload : null);
+        if (!raw) return;
+
+        embeddedTrnState.data = normalizeEmbeddedTournament(embeddedTrnState.id, raw);
+        renderEmbeddedTableTab(embeddedTrnState.data);
+        renderEmbeddedRoadTab(embeddedTrnState.data);
+        renderEmbeddedFixturesTab(embeddedTrnState.data);
+    } catch (err) {
+        window.__kabaddiLog('WARN', 'Tournament tab fetch failed', err.message);
+        if (!embeddedTrnState.data) {
+            const errHtml = '<div class="glass-panel state-box"><i class="fa-solid fa-triangle-exclamation"></i><h3>Unable to Load Tournament Data</h3><p>Please try again in a moment.</p></div>';
+            ['tab-trn-table', 'tab-trn-road', 'tab-trn-fixtures'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = errHtml;
+            });
+        }
+    }
+}
+
+function enableTournamentTabsForMatch(tournamentId) {
+    if (!tournamentId || embeddedTrnState.id === tournamentId) return;
+    embeddedTrnState.id = tournamentId;
+
+    const tabsBar = document.getElementById('mainTabsBar');
+    if (tabsBar) tabsBar.classList.add('has-trn-tabs');
+
+    ['tabBtn-trn-table', 'tabBtn-trn-road', 'tabBtn-trn-fixtures'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.style.display = '';
+    });
+
+    const loadingHtml = '<div class="glass-panel state-box"><div class="spinner"></div><h3>Loading Tournament Data...</h3></div>';
+    ['tab-trn-table', 'tab-trn-road', 'tab-trn-fixtures'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = loadingHtml;
+    });
+
+    refreshEmbeddedTournament();
+    clearInterval(embeddedTrnState.timer);
+    embeddedTrnState.timer = setInterval(refreshEmbeddedTournament, 30000);
+}
 
 const PRESENCE_DB_URL = "https://kabaddi-presence-db-default-rtdb.asia-southeast1.firebasedatabase.app";
 
