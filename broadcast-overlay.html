@@ -2181,15 +2181,34 @@
         }
 
         /* ============================================================
-           VIEW A: ROAD TO THE FINAL BRACKET
+           VIEW A: ROAD TO THE FINAL BRACKET (MOBILE-READABLE BROADCAST)
            ============================================================ */
+        #tournament-hub-overlay.view-road .trn-content { padding-top: 8px; }
+        #tournament-hub-overlay.view-road .trn-header-wrap { margin-bottom: 10px; }
+        #tournament-hub-overlay.view-road .trn-header-box { height: 62px; font-size: 34px; }
+        #tournament-hub-overlay.view-road .trn-header-slash { height: 60px; }
+        #tournament-hub-overlay.view-road .trn-glass-card {
+            width: 1820px;
+            height: 780px;
+        }
+        #tournament-hub-overlay.view-road .trn-notch-wrap { margin-bottom: 8px; }
+        #tournament-hub-overlay.view-road .trn-notch-border { width: 880px; height: 70px; }
+        #tournament-hub-overlay.view-road .trn-notch-title { font-size: 28px; }
+        #tournament-hub-overlay.view-road .trn-notch-pill { font-size: 15px; padding: 4px 36px; }
+        #tournament-hub-overlay.view-road .trn-body { padding: 8px 22px 18px; }
+
         #tournament-hub-overlay .trn-bracket-stage {
             display: flex;
             align-items: stretch;
             justify-content: center;
-            gap: 14px;
+            gap: 16px;
             width: 100%;
             height: 100%;
+            animation: trnSlideFade 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes trnSlideFade {
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
         }
         #tournament-hub-overlay .trn-b-col {
             flex: 1;
@@ -2197,77 +2216,88 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 10px;
+            gap: 16px;
         }
         #tournament-hub-overlay .trn-b-col-title {
             text-align: center;
-            font-size: 13px;
+            font-size: 17px;
             font-weight: 800;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.6px;
             text-transform: uppercase;
             color: #7DD3FC;
-            margin-bottom: 2px;
+            margin-bottom: 4px;
             white-space: nowrap;
         }
         #tournament-hub-overlay .trn-b-card,
         #tournament-hub-overlay .trn-b-pool {
-            background: linear-gradient(180deg, rgba(24, 34, 60, 0.88) 0%, rgba(11, 16, 34, 0.94) 100%);
-            border: 1.5px solid rgba(255, 255, 255, 0.16);
-            border-radius: 12px;
-            padding: 9px 10px;
+            background: linear-gradient(180deg, rgba(24, 34, 60, 0.90) 0%, rgba(11, 16, 34, 0.96) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            padding: 13px 14px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.50);
+            gap: 8px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
         }
         #tournament-hub-overlay .trn-b-card.final-card {
-            border: 2px solid #FBBF24;
-            background: linear-gradient(180deg, rgba(58, 42, 16, 0.88) 0%, rgba(16, 18, 36, 0.96) 100%);
-            box-shadow: 0 0 28px rgba(251, 191, 36, 0.30), 0 10px 24px rgba(0, 0, 0, 0.65);
+            border: 2.5px solid #FBBF24;
+            background: linear-gradient(180deg, rgba(58, 42, 16, 0.90) 0%, rgba(16, 18, 36, 0.97) 100%);
+            box-shadow: 0 0 32px rgba(251, 191, 36, 0.34), 0 12px 26px rgba(0, 0, 0, 0.65);
         }
         #tournament-hub-overlay .trn-b-meta {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 10.5px;
-            font-weight: 700;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 800;
             color: #94A3B8;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.7px;
             text-transform: uppercase;
+            white-space: nowrap;
         }
+        #tournament-hub-overlay .trn-b-meta .meta-live {
+            color: #FCA5A5;
+            background: rgba(220, 38, 38, 0.28);
+            border: 1px solid rgba(248, 113, 113, 0.65);
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+        #tournament-hub-overlay .trn-b-meta .meta-done { color: #4ADE80; }
         #tournament-hub-overlay .trn-b-pool-title {
             text-align: center;
-            font-size: 12.5px;
+            font-size: 17px;
             font-weight: 800;
             color: #38BDF8;
-            letter-spacing: 1px;
+            letter-spacing: 1.4px;
             text-transform: uppercase;
-            padding-bottom: 4px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            padding-bottom: 6px;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
         }
         #tournament-hub-overlay .trn-b-slot {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            padding: 7px 10px;
-            border-radius: 7px;
-            background: rgba(255, 255, 255, 0.05);
-            border-left: 4px solid #64748B;
-            font-size: 14px;
-            font-weight: 700;
+            gap: 10px;
+            padding: 11px 13px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.06);
+            border-left: 5px solid #64748B;
+            font-size: 20px;
+            font-weight: 800;
             color: #FFFFFF;
         }
         #tournament-hub-overlay .trn-b-slot.winner {
-            background: rgba(251, 191, 36, 0.16);
-            border: 1px solid rgba(251, 191, 36, 0.65);
-            border-left-width: 4px;
+            background: rgba(251, 191, 36, 0.18);
+            border: 1.5px solid rgba(251, 191, 36, 0.70);
+            border-left-width: 5px;
             color: #FEF3C7;
         }
         #tournament-hub-overlay .trn-b-slot.placeholder {
             color: #94A3B8;
             font-style: italic;
-            font-weight: 600;
+            font-weight: 700;
+            font-size: 17px;
         }
         #tournament-hub-overlay .trn-b-slot-name {
             flex: 1;
@@ -2278,70 +2308,107 @@
             text-transform: uppercase;
         }
         #tournament-hub-overlay .trn-b-slot-score {
-            font-weight: 800;
+            font-weight: 900;
             color: #FDE047;
             font-variant-numeric: tabular-nums;
             flex-shrink: 0;
         }
         #tournament-hub-overlay .trn-b-center {
-            flex: 0 0 280px;
+            flex: 0 0 340px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 14px;
         }
         #tournament-hub-overlay .trn-b-trophy {
-            width: 84px;
-            height: 84px;
+            width: 96px;
+            height: 96px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(251, 191, 36, 0.30) 0%, rgba(56, 189, 248, 0.10) 65%, transparent 100%);
-            border: 2px solid rgba(255, 255, 255, 0.20);
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.34) 0%, rgba(56, 189, 248, 0.12) 65%, transparent 100%);
+            border: 2px solid rgba(255, 255, 255, 0.24);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 40px;
+            font-size: 46px;
             color: #E2E8F0;
         }
         #tournament-hub-overlay .trn-b-trophy.crowned {
             color: #FDE047;
             border-color: #FBBF24;
-            box-shadow: 0 0 34px rgba(251, 191, 36, 0.55);
+            box-shadow: 0 0 36px rgba(251, 191, 36, 0.60);
         }
         #tournament-hub-overlay .trn-b-champ {
             width: 100%;
             text-align: center;
-            padding: 10px 14px;
-            border-radius: 10px;
-            background: linear-gradient(180deg, rgba(251, 191, 36, 0.22) 0%, rgba(161, 98, 7, 0.18) 100%);
-            border: 1.5px solid rgba(251, 191, 36, 0.65);
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(251, 191, 36, 0.24) 0%, rgba(161, 98, 7, 0.20) 100%);
+            border: 1.5px solid rgba(251, 191, 36, 0.70);
         }
         #tournament-hub-overlay .trn-b-champ small {
             display: block;
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 800;
-            letter-spacing: 1.8px;
+            letter-spacing: 2px;
             color: #FDE047;
             text-transform: uppercase;
         }
         #tournament-hub-overlay .trn-b-champ strong {
             display: block;
-            font-size: 20px;
-            font-weight: 800;
+            font-size: 26px;
+            font-weight: 900;
             color: #FFFFFF;
             text-transform: uppercase;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            margin-top: 2px;
+            margin-top: 3px;
         }
-        /* Compact scaling when League has 5-8 groups / R16 + QF */
-        #tournament-hub-overlay .trn-bracket-stage.is-dense { gap: 8px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-center { flex: 0 0 215px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-card,
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-pool { padding: 6px 7px; gap: 4px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-slot { padding: 4px 7px; font-size: 11.5px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-col-title { font-size: 11px; }
+
+        /* 7-column dense mode (e.g. 32-team R16 knockout slide) — still mobile-readable */
+        #tournament-hub-overlay .trn-bracket-stage.is-dense { gap: 10px; }
+        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-col { gap: 9px; }
+        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-center { flex: 0 0 260px; }
+        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-card { padding: 8px 10px; gap: 5px; }
+        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-meta { font-size: 11.5px; }
+        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-slot { padding: 7px 9px; font-size: 16px; }
+        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-slot.placeholder { font-size: 14px; }
+        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-col-title { font-size: 14px; }
+
+        /* Group Qualifiers Slide (2x2 for 4 groups, 4x2 for 5-8 groups) */
+        #tournament-hub-overlay .trn-road-groups-grid {
+            display: grid;
+            gap: 18px;
+            width: 100%;
+            height: 100%;
+            align-items: stretch;
+            animation: trnSlideFade 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #tournament-hub-overlay .trn-road-groups-grid.rg-2x2 {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+        }
+        #tournament-hub-overlay .trn-road-groups-grid.rg-4x2 {
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 14px;
+        }
+        #tournament-hub-overlay .trn-road-groups-grid .trn-b-pool {
+            padding: 14px 18px;
+            justify-content: space-between;
+        }
+        #tournament-hub-overlay .trn-road-groups-grid .trn-b-pool-title {
+            font-size: 20px;
+            padding-bottom: 8px;
+        }
+        #tournament-hub-overlay .trn-road-groups-grid .trn-b-slot {
+            font-size: 21px;
+            padding: 10px 14px;
+        }
+        #tournament-hub-overlay .trn-road-groups-grid.rg-4x2 .trn-b-pool { padding: 10px 12px; gap: 6px; }
+        #tournament-hub-overlay .trn-road-groups-grid.rg-4x2 .trn-b-pool-title { font-size: 16px; padding-bottom: 5px; }
+        #tournament-hub-overlay .trn-road-groups-grid.rg-4x2 .trn-b-slot { font-size: 16.5px; padding: 7px 10px; }
 
         /* ============================================================
            VIEW B: POINTS TABLE
@@ -2620,31 +2687,50 @@
             letter-spacing: 1px;
             text-shadow: 0 0 12px rgba(253, 224, 71, 0.55);
         }
+        #tournament-hub-overlay .trn-fx-row.is-ongoing {
+            filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.35)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+        }
         #tournament-hub-overlay .trn-fx-status-box {
-            width: 185px;
+            width: 245px;
             flex-shrink: 0;
             margin-left: -14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding-left: 14px;
+            gap: 8px;
+            padding: 0 16px 0 28px;
             clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 800;
-            letter-spacing: 1.2px;
+            letter-spacing: 1px;
             text-transform: uppercase;
+            white-space: nowrap;
             color: #FFFFFF;
             background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
             border-right: 4px solid #64748B;
+        }
+        #tournament-hub-overlay .trn-fx-status-box.ongoing {
+            background: linear-gradient(180deg, #EF4444 0%, #991B1B 100%);
+            border-right-color: #FCA5A5;
+            color: #FFFFFF;
         }
         #tournament-hub-overlay .trn-fx-status-box.next-up {
             background: linear-gradient(180deg, #16A34A 0%, #14532D 100%);
             border-right-color: #4ADE80;
             color: #FFFFFF;
         }
-        #tournament-hub-overlay .trn-fx-status-box.paused {
-            background: linear-gradient(180deg, #D97706 0%, #78350F 100%);
-            border-right-color: #FDE047;
+        #tournament-hub-overlay .trn-live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 0 10px #FFFFFF;
+            flex-shrink: 0;
+            animation: trnLivePulse 1.1s ease-in-out infinite;
+        }
+        @keyframes trnLivePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.35; transform: scale(1.3); }
         }
 
         /* ============================================================
@@ -6869,6 +6955,8 @@ function syncRaidAudio(clock) {
             document.querySelectorAll('.fs-overlay, .mi-overlay:not(#match-intro-overlay)').forEach(el => {
                 el.classList.remove('show');
             });
+            if (typeof stopTrnRoadRotation === 'function') stopTrnRoadRotation();
+            if (typeof trnCache !== 'undefined') trnCache.lastRenderSig = '';
             const formEl = document.getElementById('s7-formation');
             if (formEl) formEl.classList.remove('s7-animate-in');
             updateMainStageVisibility();
@@ -7527,13 +7615,94 @@ function syncRaidAudio(clock) {
             }
         }
 
+        const trnRoadState = {
+            tournamentId: '',
+            slideIndex: 0,
+            slideCount: 1,
+            timer: null
+        };
+
+        function stopTrnRoadRotation() {
+            if (trnRoadState.timer) {
+                clearInterval(trnRoadState.timer);
+                trnRoadState.timer = null;
+            }
+            trnRoadState.tournamentId = '';
+            trnRoadState.slideIndex = 0;
+            trnRoadState.slideCount = 1;
+        }
+
+        function trnShortStage(stage) {
+            const s = String(stage || '').trim();
+            const sl = s.toLowerCase();
+            if (sl.includes('round of 16')) return 'R16';
+            if (sl.includes('quarter'))     return 'QF';
+            if (sl.includes('semi'))        return 'SF';
+            if (sl === 'final')             return 'FINAL';
+            return s.toUpperCase();
+        }
+
+        function trnIsLiveFixture(fx) {
+            if (!fx) return false;
+            const d = window.latestMatchData || {};
+            const liveTeamAId = String(d.team_a_id || '').trim();
+            const liveTeamBId = String(d.team_b_id || '').trim();
+            if (liveTeamAId && liveTeamBId) {
+                if ((fx.teamAId === liveTeamAId && fx.teamBId === liveTeamBId) ||
+                    (fx.teamAId === liveTeamBId && fx.teamBId === liveTeamAId)) {
+                    return true;
+                }
+            }
+            const lName = String(d.left_name || '').trim().toUpperCase();
+            const rName = String(d.right_name || '').trim().toUpperCase();
+            const aName = String(fx.teamAName || '').trim().toUpperCase();
+            const bName = String(fx.teamBName || '').trim().toUpperCase();
+            if (aName && bName && lName && rName) {
+                if ((aName === lName && bName === rName) || (aName === rName && bName === lName)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function trnGetLiveScoreForFixture(fx) {
+            const d = window.latestMatchData || {};
+            const lScore = parseInt(d.left_score !== undefined ? d.left_score : d.leftScore, 10);
+            const rScore = parseInt(d.right_score !== undefined ? d.right_score : d.rightScore, 10);
+            if (isNaN(lScore) || isNaN(rScore)) return null;
+
+            const lName = String(d.left_name || '').trim().toUpperCase();
+            const rName = String(d.right_name || '').trim().toUpperCase();
+            const aName = String(fx.teamAName || '').trim().toUpperCase();
+            const bName = String(fx.teamBName || '').trim().toUpperCase();
+
+            if (aName && bName) {
+                if (aName === lName && bName === rName) return { a: lScore, b: rScore };
+                if (aName === rName && bName === lName) return { a: rScore, b: lScore };
+            }
+            const halfStr = String(d.half_status || '').toLowerCase();
+            const is2nd = halfStr.includes('2nd') || halfStr.includes('second') || Number(d.currentHalf) === 2;
+            return is2nd ? { a: rScore, b: lScore } : { a: lScore, b: rScore };
+        }
+
         function paintTournamentView(viewType, t, requestedGroup) {
-            const notchEl = document.getElementById('trn-notch-title');
-            const subEl   = document.getElementById('trn-notch-sub');
-            const bodyEl  = document.getElementById('trn-body');
+            const overlayEl = document.getElementById('tournament-hub-overlay');
+            const notchEl   = document.getElementById('trn-notch-title');
+            const subEl     = document.getElementById('trn-notch-sub');
+            const bodyEl    = document.getElementById('trn-body');
             if (!bodyEl) return;
 
-            const sig = `${t.id}|${viewType}|${requestedGroup}|${t.fixtures.length}|${t.pointsTable.length}|${trnCache.fetchedAt}`;
+            if (overlayEl) {
+                overlayEl.classList.toggle('view-road', viewType === 'road');
+            }
+            if (viewType !== 'road') {
+                stopTrnRoadRotation();
+            }
+
+            const d = window.latestMatchData || {};
+            const liveScoreSig = `${d.left_score ?? d.leftScore ?? ''}-${d.right_score ?? d.rightScore ?? ''}`;
+            const slideSig = viewType === 'road' ? trnRoadState.slideIndex : 0;
+            const sig = `${t.id}|${viewType}|${requestedGroup}|${slideSig}|${t.fixtures.length}|${t.pointsTable.length}|${trnCache.fetchedAt}|${liveScoreSig}`;
             if (trnCache.lastRenderSig === sig) return;
             trnCache.lastRenderSig = sig;
 
@@ -7543,14 +7712,44 @@ function syncRaidAudio(clock) {
             if (t.location) subParts.push(t.location.toUpperCase());
 
             if (viewType === 'road') {
-                if (subEl) subEl.textContent = subParts.join('  •  ');
-                bodyEl.innerHTML = buildTrnRoadHtml(t);
+                const roadResult = buildTrnRoadSlides(t);
+                const totalSlides = roadResult.slides.length;
+                trnRoadState.slideCount = totalSlides;
+
+                if (trnRoadState.tournamentId !== t.id) {
+                    stopTrnRoadRotation();
+                    trnRoadState.tournamentId = t.id;
+                    trnRoadState.slideCount = totalSlides;
+                    trnRoadState.slideIndex = 0;
+                }
+                if (trnRoadState.slideIndex >= totalSlides) trnRoadState.slideIndex = 0;
+
+                const activeSlide = roadResult.slides[trnRoadState.slideIndex];
+                if (subEl) {
+                    subEl.textContent = totalSlides > 1
+                        ? `${activeSlide.subLabel}  •  SLIDE ${trnRoadState.slideIndex + 1}/${totalSlides}`
+                        : subParts.join('  •  ');
+                }
+                bodyEl.innerHTML = activeSlide.html;
+
+                if (totalSlides > 1 && !trnRoadState.timer) {
+                    trnRoadState.timer = setInterval(() => {
+                        const ov = document.getElementById('tournament-hub-overlay');
+                        if (!ov || !ov.classList.contains('show') || !ov.classList.contains('view-road') || !trnCache.data) {
+                            stopTrnRoadRotation();
+                            return;
+                        }
+                        trnRoadState.slideIndex = (trnRoadState.slideIndex + 1) % trnRoadState.slideCount;
+                        trnCache.lastRenderSig = '';
+                        paintTournamentView('road', trnCache.data, requestedGroup);
+                    }, 8000);
+                }
             } else if (viewType === 'table') {
                 const grpLabel = (requestedGroup && t.groups.includes(requestedGroup)) ? requestedGroup.toUpperCase() : subParts.join('  •  ');
                 if (subEl) subEl.textContent = grpLabel;
                 bodyEl.innerHTML = buildTrnTableHtml(t, requestedGroup);
             } else if (viewType === 'matches') {
-                if (subEl) subEl.textContent = 'NEXT 5 FIXTURES  •  ' + t.format.toUpperCase();
+                if (subEl) subEl.textContent = 'LIVE & UPCOMING FIXTURES  •  ' + t.format.toUpperCase();
                 bodyEl.innerHTML = buildTrnUpcomingHtml(t);
             } else if (viewType === 'groups') {
                 if (subEl) subEl.textContent = `${t.groups.length || 1} ${t.groups.length > 1 ? 'GROUPS' : 'POOL'}  •  ${t.teams.length} TEAMS`;
@@ -7564,8 +7763,8 @@ function syncRaidAudio(clock) {
             }
         }
 
-        // --- BUILDER 1: ROAD TO THE FINAL ---
-        function buildTrnRoadHtml(t) {
+        // --- BUILDER 1: ROAD TO THE FINAL (SMART MOBILE-READABLE SLIDES) ---
+        function buildTrnRoadSlides(t) {
             const poolMatches = t.fixtures.filter(f => !TRN_KNOCKOUT_STAGES.has(f.stage));
             const allPoolDone = poolMatches.length > 0 && poolMatches.every(f => f.status === 'COMPLETED' || f.status === 'BYE');
             const finalFx     = t.fixtures.find(f => f.stage === 'Final');
@@ -7575,7 +7774,7 @@ function syncRaidAudio(clock) {
             const renderSlot = (name, score, teamId, isWinner, isPlaceholder) => {
                 const hex = !isPlaceholder ? trnGetTeamHex(t, teamId, name) : null;
                 const borderStyle = isWinner ? '#FBBF24' : (hex || '#64748B');
-                const bgStyle = hex && !isWinner ? `background: linear-gradient(90deg, ${hex}38, rgba(255,255,255,0.04));` : '';
+                const bgStyle = hex && !isWinner ? `background: linear-gradient(90deg, ${hex}3D, rgba(255,255,255,0.05));` : '';
                 return `
                     <div class="trn-b-slot ${isWinner ? 'winner' : ''} ${isPlaceholder ? 'placeholder' : ''}" style="border-left-color:${borderStyle};${bgStyle}">
                         <span class="trn-b-slot-name">${escapeHtml(name)}</span>
@@ -7586,19 +7785,33 @@ function syncRaidAudio(clock) {
             const renderMatchBox = (fx, fallbackA, fallbackB, locked, isFinal = false) => {
                 const aSeeded = !locked && fx && fx.teamAId;
                 const bSeeded = !locked && fx && fx.teamBId;
-                const showScore = !locked && fx && (fx.status === 'COMPLETED' || fx.status === 'PAUSED');
+                const isLive  = !locked && fx && fx.status !== 'COMPLETED' && (trnIsLiveFixture(fx) || fx.status === 'PAUSED');
+                const liveSc  = isLive && trnIsLiveFixture(fx) ? trnGetLiveScoreForFixture(fx) : null;
+                const showScore = !locked && fx && (fx.status === 'COMPLETED' || isLive);
+                const scoreAVal = liveSc ? liveSc.a : (fx ? fx.scoreA : '');
+                const scoreBVal = liveSc ? liveSc.b : (fx ? fx.scoreB : '');
                 const aWon = aSeeded && fx.status === 'COMPLETED' && fx.winnerTeamId === fx.teamAId;
                 const bWon = bSeeded && fx.status === 'COMPLETED' && fx.winnerTeamId === fx.teamBId;
-                const statusTxt = !locked && fx && fx.status === 'COMPLETED' ? 'FINAL ✓' : (!locked && fx && fx.status === 'PAUSED' ? 'PAUSED' : (aSeeded && bSeeded ? 'UPCOMING' : 'LOCKED'));
+
+                let statusHtml = '<span>LOCKED</span>';
+                if (!locked && fx && fx.status === 'COMPLETED') {
+                    statusHtml = '<span class="meta-done">FINAL ✓</span>';
+                } else if (isLive) {
+                    statusHtml = '<span class="meta-live">● ON GOING</span>';
+                } else if (aSeeded && bSeeded) {
+                    statusHtml = '<span>UPCOMING</span>';
+                }
+
+                const matchTitle = fx ? `M#${fx.matchNumber} · ${trnShortStage(fx.stage)}` : (isFinal ? 'GRAND FINAL' : 'PLAYOFF');
 
                 return `
                     <div class="trn-b-card ${isFinal ? 'final-card' : ''}">
                         <div class="trn-b-meta">
-                            <span>${fx ? `M#${fx.matchNumber} · ${escapeHtml(fx.stage)}` : (isFinal ? 'GRAND FINAL' : 'PLAYOFF')}</span>
-                            <span>${statusTxt}</span>
+                            <span>${escapeHtml(matchTitle)}</span>
+                            ${statusHtml}
                         </div>
-                        ${renderSlot(aSeeded ? fx.teamAName : (fx && fx.teamAName && fx.teamAName !== 'TBD' ? fx.teamAName : fallbackA), showScore ? fx.scoreA : '', aSeeded ? fx.teamAId : '', aWon, !aSeeded)}
-                        ${renderSlot(bSeeded ? fx.teamBName : (fx && fx.teamBName && fx.teamBName !== 'TBD' ? fx.teamBName : fallbackB), showScore ? fx.scoreB : '', bSeeded ? fx.teamBId : '', bWon, !bSeeded)}
+                        ${renderSlot(aSeeded ? fx.teamAName : (fx && fx.teamAName && fx.teamAName !== 'TBD' ? fx.teamAName : fallbackA), showScore ? scoreAVal : '', aSeeded ? fx.teamAId : '', aWon, !aSeeded)}
+                        ${renderSlot(bSeeded ? fx.teamBName : (fx && fx.teamBName && fx.teamBName !== 'TBD' ? fx.teamBName : fallbackB), showScore ? scoreBVal : '', bSeeded ? fx.teamBId : '', bWon, !bSeeded)}
                     </div>`;
             };
 
@@ -7610,9 +7823,7 @@ function syncRaidAudio(clock) {
                     <div class="trn-b-champ"><small>CHAMPION</small><strong>${escapeHtml(champName)}</strong></div>
                 </div>`;
 
-            let stagesHtml = '';
-            let colCount = 3;
-
+            // 1. ROUND ROBIN
             if (t.format === 'Round Robin') {
                 const standings = trnGetGroupStandings(t, null);
                 const sfs = t.fixtures.filter(f => f.stage === 'Semi Final').sort((a, b) => a.matchNumber - b.matchNumber);
@@ -7631,9 +7842,16 @@ function syncRaidAudio(clock) {
                         ${renderMatchBox(sfs[0], 'Rank #1', 'Rank #4', !allPoolDone)}
                         ${renderMatchBox(sfs[1], 'Rank #2', 'Rank #3', !allPoolDone)}
                     </div>` : '';
-                stagesHtml = poolCol + sfCol + centerCol;
-                colCount = sfCol ? 3 : 2;
-            } else if (t.format === 'Knockout') {
+                return {
+                    slides: [{
+                        subLabel: 'ROUND ROBIN TO FINAL',
+                        html: `<div class="trn-bracket-stage">${poolCol}${sfCol}${centerCol}</div>`
+                    }]
+                };
+            }
+
+            // 2. DIRECT KNOCKOUT
+            if (t.format === 'Knockout') {
                 const roundsMap = {};
                 t.fixtures.forEach(fx => {
                     if (finalFx && fx.id === finalFx.id) return;
@@ -7649,45 +7867,78 @@ function syncRaidAudio(clock) {
                     leftCols.push(`<div class="trn-b-col"><div class="trn-b-col-title">${escapeHtml(lbl)}</div>${list.slice(0, half).map(fx => renderMatchBox(fx, 'TBD', 'TBD', false)).join('')}</div>`);
                     rightCols.unshift(`<div class="trn-b-col"><div class="trn-b-col-title">${escapeHtml(lbl)}</div>${list.slice(half).map(fx => renderMatchBox(fx, 'TBD', 'TBD', false)).join('')}</div>`);
                 });
-                stagesHtml = leftCols.join('') + centerCol + rightCols.join('');
-                colCount = leftCols.length + rightCols.length + 1;
-            } else {
-                const groups = t.groups.length >= 2 ? t.groups : ['Group A', 'Group B'];
-                const half = Math.ceil(groups.length / 2);
-                const leftGroups  = groups.slice(0, half);
-                const rightGroups = groups.slice(half);
-                const r16 = t.fixtures.filter(f => f.stage === 'Round of 16').sort((a, b) => a.matchNumber - b.matchNumber);
-                const qfs = t.fixtures.filter(f => f.stage === 'Quarter Final').sort((a, b) => a.matchNumber - b.matchNumber);
-                const sfs = t.fixtures.filter(f => f.stage === 'Semi Final').sort((a, b) => a.matchNumber - b.matchNumber);
 
-                const renderGroupsCol = (gList) => `
-                    <div class="trn-b-col">
-                        <div class="trn-b-col-title">GROUPS</div>
-                        ${gList.map(g => {
-                            const rows = trnGetGroupStandings(t, g);
-                            return `<div class="trn-b-pool">
-                                <div class="trn-b-pool-title">${escapeHtml(g)}</div>
-                                ${rows.length === 0 ? '<div class="trn-b-slot placeholder">No teams</div>' : rows.slice(0, 4).map((r, i) =>
-                                    renderSlot(r.teamName, `${r.points || 0}P`, r.teamId, allPoolDone && i < 2, false)
-                                ).join('')}
-                            </div>`;
-                        }).join('')}
-                    </div>`;
-
-                const leftR16  = r16.length >= 8 ? `<div class="trn-b-col"><div class="trn-b-col-title">ROUND OF 16</div>${r16.slice(0, 4).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
-                const rightR16 = r16.length >= 8 ? `<div class="trn-b-col"><div class="trn-b-col-title">ROUND OF 16</div>${r16.slice(4, 8).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
-                const leftQf   = qfs.length >= 4 ? `<div class="trn-b-col"><div class="trn-b-col-title">QUARTER FINALS</div>${qfs.slice(0, 2).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
-                const rightQf  = qfs.length >= 4 ? `<div class="trn-b-col"><div class="trn-b-col-title">QUARTER FINALS</div>${qfs.slice(2, 4).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
-                const leftSf   = `<div class="trn-b-col"><div class="trn-b-col-title">SEMI FINAL 1</div>${renderMatchBox(sfs[0], 'Qualifier 1', 'Qualifier 2', !allPoolDone)}</div>`;
-                const rightSf  = `<div class="trn-b-col"><div class="trn-b-col-title">SEMI FINAL 2</div>${renderMatchBox(sfs[1], 'Qualifier 3', 'Qualifier 4', !allPoolDone)}</div>`;
-
-                stagesHtml = renderGroupsCol(leftGroups) + leftR16 + leftQf + leftSf + centerCol + rightSf + rightQf + rightR16 + renderGroupsCol(rightGroups);
-                colCount = 5 + (leftQf ? 2 : 0) + (leftR16 ? 2 : 0);
+                // 16+ teams (3+ rounds before final): split Left Bracket & Right Bracket into 2 large mobile-readable slides
+                if (roundKeys.length >= 3) {
+                    return {
+                        slides: [
+                            {
+                                subLabel: 'KNOCKOUT  •  LEFT HALF TO FINAL',
+                                html: `<div class="trn-bracket-stage">${leftCols.join('')}${centerCol}</div>`
+                            },
+                            {
+                                subLabel: 'KNOCKOUT  •  RIGHT HALF TO FINAL',
+                                html: `<div class="trn-bracket-stage">${centerCol}${rightCols.join('')}</div>`
+                            }
+                        ]
+                    };
+                }
+                return {
+                    slides: [{
+                        subLabel: 'KNOCKOUT BRACKET',
+                        html: `<div class="trn-bracket-stage">${leftCols.join('')}${centerCol}${rightCols.join('')}</div>`
+                    }]
+                };
             }
 
-            return `<div class="trn-bracket-stage ${colCount >= 6 ? 'is-dense' : ''}">${stagesHtml}</div>`;
-        }
+            // 3. LEAGUE FORMAT (2 GROUPS = 1 BIG SCREEN | 4+ GROUPS / 16+ TEAMS = 2 LARGE MOBILE-READABLE SLIDES)
+            const groups = t.groups.length >= 2 ? t.groups : ['Group A', 'Group B'];
+            const r16 = t.fixtures.filter(f => f.stage === 'Round of 16').sort((a, b) => a.matchNumber - b.matchNumber);
+            const qfs = t.fixtures.filter(f => f.stage === 'Quarter Final').sort((a, b) => a.matchNumber - b.matchNumber);
+            const sfs = t.fixtures.filter(f => f.stage === 'Semi Final').sort((a, b) => a.matchNumber - b.matchNumber);
 
+            const renderSingleGroupCard = (g, maxRows = 4) => {
+                const rows = trnGetGroupStandings(t, g);
+                return `
+                    <div class="trn-b-pool">
+                        <div class="trn-b-pool-title">${escapeHtml(g)}</div>
+                        ${rows.length === 0 ? '<div class="trn-b-slot placeholder">No teams</div>' : rows.slice(0, maxRows).map((r, i) =>
+                            renderSlot(r.teamName, `${r.points || 0}P`, r.teamId, allPoolDone && i < 2, false)
+                        ).join('')}
+                    </div>`;
+            };
+
+            const leftR16  = r16.length >= 8 ? `<div class="trn-b-col"><div class="trn-b-col-title">ROUND OF 16</div>${r16.slice(0, 4).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
+            const rightR16 = r16.length >= 8 ? `<div class="trn-b-col"><div class="trn-b-col-title">ROUND OF 16</div>${r16.slice(4, 8).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
+            const leftQf   = qfs.length >= 4 ? `<div class="trn-b-col"><div class="trn-b-col-title">QUARTER FINALS</div>${qfs.slice(0, 2).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
+            const rightQf  = qfs.length >= 4 ? `<div class="trn-b-col"><div class="trn-b-col-title">QUARTER FINALS</div>${qfs.slice(2, 4).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
+            const leftSf   = `<div class="trn-b-col"><div class="trn-b-col-title">SEMI FINAL 1</div>${renderMatchBox(sfs[0], 'Qualifier 1', 'Qualifier 2', !allPoolDone)}</div>`;
+            const rightSf  = `<div class="trn-b-col"><div class="trn-b-col-title">SEMI FINAL 2</div>${renderMatchBox(sfs[1], 'Qualifier 3', 'Qualifier 4', !allPoolDone)}</div>`;
+
+            // 16+ teams (4+ groups or QF/R16 present): Slide 1 = Large Knockout Tree, Slide 2 = Large Group Standings Grid
+            if (groups.length >= 4 || qfs.length >= 4 || r16.length >= 8) {
+                const koColCount = 3 + (leftQf ? 2 : 0) + (leftR16 ? 2 : 0);
+                const knockoutSlideHtml = `<div class="trn-bracket-stage ${koColCount >= 7 ? 'is-dense' : ''}">${leftR16}${leftQf}${leftSf}${centerCol}${rightSf}${rightQf}${rightR16}</div>`;
+                const gridClass = groups.length > 4 ? 'rg-4x2' : 'rg-2x2';
+                const groupSlideHtml = `<div class="trn-road-groups-grid ${gridClass}">${groups.slice(0, 8).map(g => renderSingleGroupCard(g, 4)).join('')}</div>`;
+                return {
+                    slides: [
+                        { subLabel: `KNOCKOUT BRACKET  •  ${t.location ? t.location.toUpperCase() : 'PLAYOFFS'}`, html: knockoutSlideHtml },
+                        { subLabel: `GROUP QUALIFIERS  •  ${groups.length} GROUPS`, html: groupSlideHtml }
+                    ]
+                };
+            }
+
+            // 2-Group League (≤ 8 teams): fits cleanly on 1 spacious screen at full font size
+            const leftGrpCol  = `<div class="trn-b-col">${renderSingleGroupCard(groups[0], 5)}</div>`;
+            const rightGrpCol = `<div class="trn-b-col">${renderSingleGroupCard(groups[1], 5)}</div>`;
+            return {
+                slides: [{
+                    subLabel: 'LEAGUE ROAD TO FINAL',
+                    html: `<div class="trn-bracket-stage">${leftGrpCol}${leftSf}${centerCol}${rightSf}${rightGrpCol}</div>`
+                }]
+            };
+        }
         // --- BUILDER 2: POINTS TABLE ---
         function buildTrnTableHtml(t, requestedGroup) {
             if (!t.pointsTable || t.pointsTable.length === 0) {
@@ -7767,11 +8018,17 @@ function syncRaidAudio(clock) {
         }
 
         // --- BUILDER 3: UPCOMING 5 NEXT MATCHES ---
+        // --- BUILDER 3: UPCOMING 5 NEXT MATCHES ---
         function buildTrnUpcomingHtml(t) {
             const upcoming = t.fixtures
                 .filter(f => f.status !== 'COMPLETED' && f.status !== 'BYE')
                 .sort((a, b) => {
-                    const rank = f => f.status === 'PAUSED' ? 0 : (f.teamAId && f.teamBId ? 1 : 2);
+                    const rank = f => {
+                        if (trnIsLiveFixture(f)) return 0;
+                        if (f.status === 'PAUSED') return 1;
+                        if (f.teamAId && f.teamBId) return 2;
+                        return 3;
+                    };
                     return rank(a) - rank(b) || (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0);
                 })
                 .slice(0, 5);
@@ -7785,15 +8042,29 @@ function syncRaidAudio(clock) {
                     ${upcoming.map((fx, idx) => {
                         const hexA = trnGetTeamHex(t, fx.teamAId, fx.teamAName) || '#22C55E';
                         const hexB = trnGetTeamHex(t, fx.teamBId, fx.teamBName) || '#0EA5E9';
-                        const isPaused = fx.status === 'PAUSED';
                         const ready = !!(fx.teamAId && fx.teamBId);
-                        const statusClass = isPaused ? 'paused' : (idx === 0 && ready ? 'next-up' : '');
-                        const statusLabel = isPaused ? 'PAUSED' : (idx === 0 && ready ? 'NEXT UP' : (ready ? 'UPCOMING' : 'TBD'));
-                        const vsContent = isPaused ? `${fx.scoreA || 0} - ${fx.scoreB || 0}` : 'VS';
+                        const isOngoing = (idx === 0);
+                        const isComingUpNext = (idx === 1 && ready);
+
+                        const statusClass = isOngoing ? 'ongoing' : (isComingUpNext ? 'next-up' : '');
+                        const statusHtml = isOngoing
+                            ? '<span class="trn-live-dot"></span>ON GOING'
+                            : (isComingUpNext ? 'COMING UP NEXT' : (ready ? 'UPCOMING' : 'TBD'));
+
+                        let vsContent = 'VS';
+                        if (isOngoing) {
+                            const liveSc = trnIsLiveFixture(fx) ? trnGetLiveScoreForFixture(fx) : null;
+                            if (liveSc) {
+                                vsContent = `${liveSc.a} - ${liveSc.b}`;
+                            } else {
+                                vsContent = `${fx.scoreA || 0} - ${fx.scoreB || 0}`;
+                            }
+                        }
+
                         const stageText = `${fx.stage || 'MATCH'}${fx.groupName ? ' · ' + fx.groupName : ''}`;
 
                         return `
-                            <div class="trn-fx-row">
+                            <div class="trn-fx-row ${isOngoing ? 'is-ongoing' : ''}">
                                 <div class="trn-fx-meta-box">
                                     <div class="trn-fx-num">MATCH #${fx.matchNumber || (idx + 1)}</div>
                                     <div class="trn-fx-stage">${escapeHtml(stageText)}</div>
@@ -7811,12 +8082,11 @@ function syncRaidAudio(clock) {
                                         <div class="trn-fx-tname">${escapeHtml(fx.teamBName || 'TBD')}</div>
                                     </div>
                                 </div>
-                                <div class="trn-fx-status-box ${statusClass}">${statusLabel}</div>
+                                <div class="trn-fx-status-box ${statusClass}">${statusHtml}</div>
                             </div>`;
                     }).join('')}
                 </div>`;
         }
-
         // --- BUILDER 4: GROUPS ---
         function buildTrnGroupsHtml(t) {
             if (t.format !== 'League' || t.groups.length === 0) {
