@@ -5138,13 +5138,22 @@ function syncRaidAudio(clock) {
             return Number.isFinite(n) ? Math.max(0, n) : 0;
         }
 
+        function getTossData(data, state) {
+            const d = data || {};
+            const s = state || window.latestMatchState || {};
+            const winner = String(d.toss_winner || d.tossWinner || s.tossWinner || s.toss_winner || '').trim();
+            const choice = String(d.toss_choice || d.tossChoice || s.tossChoice || s.toss_choice || '').trim();
+            return { winner, choice };
+        }
+
         function renderTossScreen(data) {
             const winnerTextEl = document.getElementById('toss-winner-text');
             const choiceTextEl = document.getElementById('toss-choice-text');
             const accentLeftEl = document.getElementById('toss-accent-left');
 
-            const tossWinner = (data.toss_winner || '').trim().toUpperCase();
-            const tossChoice = (data.toss_choice || '').trim().toUpperCase();
+            const tInfo = getTossData(data, window.latestMatchState);
+            const tossWinner = tInfo.winner.toUpperCase();
+            const tossChoice = tInfo.choice.toUpperCase();
             const leftName = (data.left_name || 'TEAM A').trim().toUpperCase();
             const rightName = (data.right_name || 'TEAM B').trim().toUpperCase();
 
@@ -5185,7 +5194,7 @@ function syncRaidAudio(clock) {
             const delta = timestamp - preMatchCycle.lastTickTime;
             preMatchCycle.lastTickTime = timestamp;
 
-            if (!matchIntroState.suspendedForOverlay) {
+            if (!matchIntroState.suspendedForOverlay && Date.now() >= tossResultLockUntil) {
                 preMatchCycle.timeRemaining -= delta;
             }
 
@@ -5225,29 +5234,56 @@ function syncRaidAudio(clock) {
         function hideTossScreen() {
             const overlay = document.getElementById('toss-result-overlay');
             if (!overlay || !overlay.classList.contains('show')) return;
-            
+
             overlay.classList.remove('show');
             overlay.classList.add('exit');
             updateMainStageVisibility();
-            
-            // Kill the rotation safely when the screen goes away
-            if (promoCycleInterval) { 
-                clearInterval(promoCycleInterval); 
-                promoCycleInterval = null; 
+
+            if (promoCycleInterval) {
+                clearInterval(promoCycleInterval);
+                promoCycleInterval = null;
             }
         }
 
         function tossHasData(data) {
-            if (!data) return false;
-            const winner = String(data.toss_winner || '').trim();
-            const choice = String(data.toss_choice || '').trim();
-            return winner.length > 0 && choice.length > 0;
+            const tInfo = getTossData(data, window.latestMatchState);
+            return tInfo.winner.length > 0 && tInfo.choice.length > 0;
         }
 
         let promoCycleInterval = null;
         let showingPromo = false;
         let lastHadTossResult = false;
         let remoteTossGraceTimer = null;
+        let tossResultLockUntil = 0;
+
+        function forceShowTossResultNow(data) {
+            const tossOverlay = document.getElementById('toss-result-overlay');
+            const miOverlay   = document.getElementById('match-intro-overlay');
+
+            // Force-close Team Intro even if its state flag was out of sync
+            matchIntroState.active = false;
+            matchIntroState.suspendedForOverlay = false;
+            if (miOverlay) miOverlay.classList.remove('show', 'exit');
+
+            tossResultLockUntil = Date.now() + 20000;
+            updateTossScreenContent(data, 'cycle', true);
+
+            if (tossOverlay) {
+                tossOverlay.classList.remove('exit');
+                if (!tossOverlay.classList.contains('show')) {
+                    void tossOverlay.offsetWidth;
+                    tossOverlay.classList.add('show');
+                }
+            }
+            updateMainStageVisibility();
+
+            preMatchCycle.active        = true;
+            preMatchCycle.currentState  = 'toss';
+            preMatchCycle.timeRemaining = 120000;
+            preMatchCycle.lastTickTime  = performance.now();
+            if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
+            preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+        }
 
         function updateTossScreenContent(data, mode, forceShowToss = false) {
             const winnerBox  = document.getElementById('toss-winner-box');
@@ -5340,7 +5376,6 @@ function syncRaidAudio(clock) {
                         showingPromo = !showingPromo;
                     };
 
-                    // Show Toss Result cleanly for 15s before rotating to App Promo
                     promoCycleInterval = setInterval(rotateBanners, hasData ? 15000 : 10000);
                 }
             }
@@ -5371,6 +5406,7 @@ function syncRaidAudio(clock) {
                 remoteTossActive = false;
                 remoteTossConfirmed = false;
                 remoteTossSavedCycle = null;
+                tossResultLockUntil = 0;
                 if (tossOverlay && tossOverlay.classList.contains('show')) hideTossScreen();
                 return;
             }
@@ -5378,7 +5414,7 @@ function syncRaidAudio(clock) {
             const justCompletedToss = hasData && !lastHadTossResult;
             if (hasData) lastHadTossResult = true;
 
-            // CASE 1: Toss Result just arrived (even if app cleared overlay_screen = "" slightly earlier!)
+            // CASE 1: Toss Result just arrived (whether overlay_screen is still "toss" or already "")
             if (justCompletedToss) {
                 if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
                 if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
@@ -5392,24 +5428,7 @@ function syncRaidAudio(clock) {
                     return;
                 }
 
-                // Immediately show Toss Result & prevent Team Intro from hijacking the screen
-                matchIntroState.suspendedForOverlay = false;
-                if (matchIntroState.active) hideMatchIntro();
-                updateTossScreenContent(data, 'cycle', true);
-
-                if (tossOverlay && !tossOverlay.classList.contains('show')) {
-                    tossOverlay.classList.remove('exit');
-                    void tossOverlay.offsetWidth;
-                    tossOverlay.classList.add('show');
-                    updateMainStageVisibility();
-                }
-
-                preMatchCycle.active        = true;
-                preMatchCycle.currentState  = 'toss';
-                preMatchCycle.timeRemaining = 120000;
-                preMatchCycle.lastTickTime  = performance.now();
-                if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
-                preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+                forceShowTossResultNow(data);
                 return;
             }
 
@@ -5472,28 +5491,12 @@ function syncRaidAudio(clock) {
                 remoteTossActive = false;
                 remoteTossConfirmed = false;
                 remoteTossSavedCycle = null;
-                matchIntroState.suspendedForOverlay = false;
-
-                if (matchIntroState.active) hideMatchIntro();
-                updateTossScreenContent(data, 'cycle', true);
-                if (tossOverlay && !tossOverlay.classList.contains('show')) {
-                    tossOverlay.classList.remove('exit');
-                    void tossOverlay.offsetWidth;
-                    tossOverlay.classList.add('show');
-                    updateMainStageVisibility();
-                }
-
-                preMatchCycle.active        = true;
-                preMatchCycle.currentState  = 'toss';
-                preMatchCycle.timeRemaining = 120000;
-                preMatchCycle.lastTickTime  = performance.now();
-                if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
-                preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+                forceShowTossResultNow(data);
                 return;
             }
 
-            // CASE 5: overlay_screen cleared to "" BEFORE toss_winner/toss_choice synced from app.
-            // Hold the Toss overlay for 1800ms so we never flash Team Intro while Toss Result is arriving!
+            // CASE 5: overlay_screen cleared to "" slightly before toss_winner/toss_choice finished syncing.
+            // Hold the Toss overlay for 4000ms so we never jump back to Team Intro while Toss Result is arriving!
             if (!remoteTossGraceTimer) {
                 remoteTossGraceTimer = setTimeout(() => {
                     remoteTossGraceTimer = null;
@@ -5509,22 +5512,8 @@ function syncRaidAudio(clock) {
                     }
 
                     if (tossHasData(latest)) {
-                        matchIntroState.suspendedForOverlay = false;
-                        if (matchIntroState.active) hideMatchIntro();
-                        updateTossScreenContent(latest, 'cycle', true);
-                        if (tossOverlay && !tossOverlay.classList.contains('show')) {
-                            tossOverlay.classList.remove('exit');
-                            void tossOverlay.offsetWidth;
-                            tossOverlay.classList.add('show');
-                            updateMainStageVisibility();
-                        }
-                        preMatchCycle.active        = true;
-                        preMatchCycle.currentState  = 'toss';
-                        preMatchCycle.timeRemaining = 120000;
-                        preMatchCycle.lastTickTime  = performance.now();
-                        if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
-                        preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
                         remoteTossSavedCycle = null;
+                        forceShowTossResultNow(latest);
                         return;
                     }
 
@@ -5560,10 +5549,11 @@ function syncRaidAudio(clock) {
                     }
                     if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
                     preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
-                }, 1800);
+                }, 4000);
             }
         }
 
+        
         function ppSetText(id, value) {
             const el = document.getElementById(id);
             if (el) el.textContent = String(value);
@@ -5717,7 +5707,10 @@ function syncRaidAudio(clock) {
         let firstHalfLeftName = '';
         let firstHalfRightName = '';
         let scoreTimelineByTeam = []; // [{ absMinute, scores: { [TEAM_UPPER]: score } }]
-        let dodSuccessByTeam = {};    // { [TEAM_UPPER]: count }
+        let dodSuccessByTeam = {};     // { [TEAM_UPPER]: count }
+        let superRaidsByTeam = {};     // { [TEAM_UPPER]: count }
+        let superTacklesByTeam = {};   // { [TEAM_UPPER]: count }
+        let allOutsByTeam = {};        // { [TEAM_UPPER]: count }
         let activeDodRaidInfo = { teamName: '', isLeft: null };
 
         let dynamicBannerQueue = [];
@@ -5756,6 +5749,7 @@ function syncRaidAudio(clock) {
                 document.getElementById('epic-overlay')?.classList.contains('visible') ||
                 document.getElementById('epic-overlay-allout')?.classList.contains('visible');
             const fsDomVisible =
+                document.body.classList.contains('mi-active') ||
                 document.querySelector('.fs-overlay.show') !== null ||
                 document.querySelector('.mi-overlay.show') !== null ||
                 document.querySelector('.toss-overlay.show') !== null;
@@ -5785,21 +5779,15 @@ function syncRaidAudio(clock) {
             try { rightRoster = JSON.parse(st.rightRosterJson || '[]'); } catch (_) {}
 
             if (statType === 'all_outs') {
-                let lAO = Math.floor((parseInt(st.leftAllOutPoints) || 0) / 2);
-                let rAO = Math.floor((parseInt(st.rightAllOutPoints) || 0) / 2);
-                if (lAO === 0 && rAO === 0 && logs.length > 0) {
-                    logs.forEach(log => {
-                        const t = String(log.type || '').toUpperCase();
-                        const tl = String(log.title || '').toLowerCase();
-                        if (t === 'ALL_OUT' || tl.includes('all out') || tl.includes('ऑल आउट') || tl.includes('ऑलआउट')) {
-                            // Victim is log.isLeftTeam -> beneficiary is the opposite side
-                            const victimSide = resolveLogCurrentSide(log, d, st);
-                            if (victimSide === 'left') rAO++;
-                            else if (victimSide === 'right') lAO++;
-                        }
-                    });
-                }
-                return { title: 'ALL OUTS', left: lAO, right: rAO };
+                const lAO = Math.floor((parseInt(st.leftAllOutPoints) || 0) / 2);
+                const rAO = Math.floor((parseInt(st.rightAllOutPoints) || 0) / 2);
+                const liveL = allOutsByTeam[curLName] || 0;
+                const liveR = allOutsByTeam[curRName] || 0;
+                return {
+                    title: 'ALL OUTS',
+                    left: Math.max(lAO, liveL),
+                    right: Math.max(rAO, liveR)
+                };
             }
 
             if (statType === 'super_tackles') {
@@ -5817,8 +5805,8 @@ function syncRaidAudio(clock) {
                 });
                 return {
                     title: 'SUCCESSFUL SUPER TACKLES',
-                    left: Math.max(rLeft, lLog),
-                    right: Math.max(rRight, rLog)
+                    left: Math.max(rLeft, lLog, superTacklesByTeam[curLName] || 0),
+                    right: Math.max(rRight, rLog, superTacklesByTeam[curRName] || 0)
                 };
             }
 
@@ -5838,8 +5826,8 @@ function syncRaidAudio(clock) {
                 });
                 return {
                     title: 'SUCCESSFUL SUPER RAIDS',
-                    left: Math.max(rLeft, lLog),
-                    right: Math.max(rRight, rLog)
+                    left: Math.max(rLeft, lLog, superRaidsByTeam[curLName] || 0),
+                    right: Math.max(rRight, rLog, superRaidsByTeam[curRName] || 0)
                 };
             }
 
@@ -7411,76 +7399,270 @@ function syncRaidAudio(clock) {
         }
 
         // ==========================================
-        // EVENT TIMELINE
+        // EVENT TIMELINE (ORDERED EPICS + ACCURATE ALL-OUT POINTS + DYNAMIC STATS)
         // ==========================================
         window.recentScoreQueue = [];
         window.isRecentScoreActive = false;
+        let lastTimelineLeftScore = -1;
+        let lastTimelineRightScore = -1;
+        let lastTimelineLeftAOPts = -1;
+        let lastTimelineRightAOPts = -1;
+        let lastTimelineLeftName = '';
+        let lastTimelineRightName = '';
+        let lastLeftEmptyRaids = 0;
+        let lastRightEmptyRaids = 0;
 
-        function handleEventTimeline(state) {
+        function handleEventTimeline(state, data) {
             if (!state.logsJson) return;
             try {
                 const logs = JSON.parse(state.logsJson);
-                if (logs.length === 0) return;
+                const d = data || window.latestMatchData || {};
+                const curLScore  = parseInt(d.left_score !== undefined ? d.left_score : state.leftScore) || 0;
+                const curRScore  = parseInt(d.right_score !== undefined ? d.right_score : state.rightScore) || 0;
+                const curLAOPts  = parseInt(state.leftAllOutPoints)  || 0;
+                const curRAOPts  = parseInt(state.rightAllOutPoints) || 0;
+                const curLName   = String(d.left_name  || 'TEAM A').trim().toUpperCase();
+                const curRName   = String(d.right_name || 'TEAM B').trim().toUpperCase();
+                const curLEmpty  = parseInt(state.leftEmptyRaids)  || 0;
+                const curREmpty  = parseInt(state.rightEmptyRaids) || 0;
+
+                // Protect deltas across Half-Time team swap
+                if (lastTimelineLeftName && lastTimelineRightName && lastTimelineLeftName !== lastTimelineRightName &&
+                    curLName === lastTimelineRightName && curRName === lastTimelineLeftName) {
+                    [lastTimelineLeftScore, lastTimelineRightScore] = [lastTimelineRightScore, lastTimelineLeftScore];
+                    [lastTimelineLeftAOPts, lastTimelineRightAOPts] = [lastTimelineRightAOPts, lastTimelineLeftAOPts];
+                    [lastLeftEmptyRaids, lastRightEmptyRaids] = [lastRightEmptyRaids, lastLeftEmptyRaids];
+                }
+                lastTimelineLeftName = curLName;
+                lastTimelineRightName = curRName;
 
                 if (!initialLoadDone) {
                     logs.forEach(log => seenLogKeys.add(getLogKey(log)));
+                    lastTimelineLeftScore  = curLScore;
+                    lastTimelineRightScore = curRScore;
+                    lastTimelineLeftAOPts  = curLAOPts;
+                    lastTimelineRightAOPts = curRAOPts;
+                    lastLeftEmptyRaids     = curLEmpty;
+                    lastRightEmptyRaids    = curREmpty;
                     initialLoadDone = true;
                     return;
                 }
 
-                let batchScore = { left: null, right: null };
-                let hasNewScores = false;
-
+                const newLogs = [];
                 for (const log of logs) {
                     const key = getLogKey(log);
                     if (seenLogKeys.has(key)) continue;
                     seenLogKeys.add(key);
+                    newLogs.push(log);
+                }
 
+                if (newLogs.length === 0) {
+                    lastTimelineLeftScore  = curLScore;
+                    lastTimelineRightScore = curRScore;
+                    lastTimelineLeftAOPts  = curLAOPts;
+                    lastTimelineRightAOPts = curRAOPts;
+                    lastLeftEmptyRaids     = curLEmpty;
+                    lastRightEmptyRaids    = curREmpty;
+                    return;
+                }
+
+                const deltaL   = lastTimelineLeftScore  >= 0 ? (curLScore - lastTimelineLeftScore)  : 0;
+                const deltaR   = lastTimelineRightScore >= 0 ? (curRScore - lastTimelineRightScore) : 0;
+                const aoDeltaL = lastTimelineLeftAOPts  >= 0 ? Math.max(0, curLAOPts - lastTimelineLeftAOPts) : 0;
+                const aoDeltaR = lastTimelineRightAOPts >= 0 ? Math.max(0, curRAOPts - lastTimelineRightAOPts) : 0;
+
+                const prevLEmpty = lastLeftEmptyRaids;
+                const prevREmpty = lastRightEmptyRaids;
+
+                lastTimelineLeftScore  = curLScore;
+                lastTimelineRightScore = curRScore;
+                lastTimelineLeftAOPts  = curLAOPts;
+                lastTimelineRightAOPts = curRAOPts;
+                lastLeftEmptyRaids     = curLEmpty;
+                lastRightEmptyRaids    = curREmpty;
+
+                const batchEpics = [];
+                const batchDynamicBanners = [];
+                const allOutLogs = [];
+                let batchPtsL = 0;
+                let batchPtsR = 0;
+                let emptyLeft = false;
+                let emptyRight = false;
+                let batchHadRaidOutcome = false;
+
+                for (const log of newLogs) {
                     const title = (log.title || '').toLowerCase();
                     const type  = (log.type || '').toUpperCase();
                     const desc  = (log.desc || '').toLowerCase();
                     const pts   = parseInt(log.points) || 0;
 
-                    // 1. Epic Animations & Overlays
-                    if (type === 'ALL_OUT' || title.includes("all out") || title.includes("ऑल आउट") || title.includes("ऑलआउट")) {
-                        playEpicAnimation('all_out');
+                    const isAllOut =
+                        type === 'ALL_OUT' ||
+                        title.includes('all out') ||
+                        title.includes('ऑल आउट') ||
+                        title.includes('ऑलआउट');
+                    const isSuperTackle =
+                        type === 'SUPER_TACKLE' ||
+                        title.includes('super tackle') ||
+                        title.includes('सुपर टैकल') ||
+                        title.includes('सुपरटैकल');
+                    const isSuperRaid =
+                        !isAllOut && (
+                            title.includes('super raid') ||
+                            title.includes('सुपर रेड') ||
+                            title.includes('सुपररेड') ||
+                            (type === 'RAID' && pts >= 3)
+                        );
+                    const isEmptyRaid =
+                        type === 'EMPTY_RAID' ||
+                        title.includes('empty') ||
+                        title.includes('एम्प्टी') ||
+                        desc.includes('empty') ||
+                        desc.includes('एम्प्टी');
+                    const isTackle =
+                        isSuperTackle ||
+                        type === 'TACKLE' ||
+                        title.includes('tackle') ||
+                        title.includes('टैकल');
+                    const isRaid =
+                        isSuperRaid ||
+                        type === 'RAID' ||
+                        title.includes('raid') ||
+                        title.includes('रेड');
+
+                    // 1. Collect Epic Animations & Dynamic Stat Banners (independent checks so combined logs work too)
+                    if (isSuperRaid) {
+                        if (!batchEpics.includes('super_raid')) batchEpics.push('super_raid');
+                        if (!batchDynamicBanners.includes('super_raids')) batchDynamicBanners.push('super_raids');
+                        const tName = log.isLeftTeam === true ? curLName : (log.isLeftTeam === false ? curRName : '');
+                        if (tName) superRaidsByTeam[tName] = (superRaidsByTeam[tName] || 0) + 1;
                     }
-                    else if (type === 'SUPER_TACKLE' || title.includes("super tackle") || title.includes("सुपर टैकल") || title.includes("सुपरटैकल")) {
-                        playEpicAnimation('super_tackle');
+                    if (isSuperTackle) {
+                        if (!batchEpics.includes('super_tackle')) batchEpics.push('super_tackle');
+                        if (!batchDynamicBanners.includes('super_tackles')) batchDynamicBanners.push('super_tackles');
+                        const tName = log.isLeftTeam === true ? curLName : (log.isLeftTeam === false ? curRName : '');
+                        if (tName) superTacklesByTeam[tName] = (superTacklesByTeam[tName] || 0) + 1;
                     }
-                    else if (title.includes("super raid") || title.includes("सुपर रेड") || title.includes("सुपररेड") || (type === "RAID" && pts >= 3)) {
-                        playEpicAnimation('super_raid');
+                    if (isAllOut) {
+                        if (!batchEpics.includes('all_out')) batchEpics.push('all_out');
+                        if (!batchDynamicBanners.includes('all_outs')) batchDynamicBanners.push('all_outs');
+                        allOutLogs.push(log);
                     }
-                    else if (title.includes("substitution") || title.includes("सब्स्टीट्यूशन")) {
-                        triggerSubstitutionGraphic(log.desc || '', log.isLeftTeam);
-                    }
-                    else if (isCardEvent(log)) {
-                        triggerCardBanner(log);
+                    if (!isAllOut && !isSuperTackle && !isSuperRaid) {
+                        if (title.includes('substitution') || title.includes('सब्स्टीट्यूशन')) {
+                            triggerSubstitutionGraphic(log.desc || '', log.isLeftTeam);
+                        } else if (isCardEvent(log)) {
+                            triggerCardBanner(log);
+                        }
                     }
 
-                    // 2. Extract Recent Point Data (Strictly checking for actual points or explicit Empty Raid)
-                    let rText = null;
-                    if (pts > 0) {
-                        rText = `+${pts} POINT${pts > 1 ? 'S' : ''}`;
-                    } else if (
-                        type === 'EMPTY_RAID' || 
-                        title.includes('empty') || 
-                        title.includes('एम्प्टी') || 
-                        desc.includes('empty') || 
-                        desc.includes('एम्प्टी')
-                    ) {
-                        rText = 'EMPTY RAID';
+                    // 2. Detect Successful Do-or-Die Raid (works with OR without the 30s raid clock running)
+                    const mentionsDod =
+                        title.includes('do-or-die') || title.includes('do or die') || title.includes('dod') || title.includes('डू-ऑर-डाई') ||
+                        desc.includes('do-or-die')  || desc.includes('do or die')  || desc.includes('dod')  || desc.includes('डू-ऑर-डाई');
+
+                    if (isRaid && !isEmptyRaid && !isTackle && !isAllOut && pts > 0) {
+                        batchHadRaidOutcome = true;
+                        const raidIsLeft = (log.isLeftTeam === true);
+                        const raidTeamName = raidIsLeft ? curLName : (log.isLeftTeam === false ? curRName : '');
+                        const matchesTrackedDod =
+                            (activeDodRaidInfo.teamName && raidTeamName && activeDodRaidInfo.teamName === raidTeamName) ||
+                            (raidIsLeft && prevLEmpty >= 2) ||
+                            (log.isLeftTeam === false && prevREmpty >= 2);
+
+                        if (mentionsDod || matchesTrackedDod) {
+                            if (raidTeamName) {
+                                dodSuccessByTeam[raidTeamName] = (dodSuccessByTeam[raidTeamName] || 0) + 1;
+                            }
+                            if (!batchDynamicBanners.includes('dod_success')) {
+                                batchDynamicBanners.push('dod_success');
+                            }
+                            activeDodRaidInfo = { teamName: '', isLeft: null };
+                        }
+                    } else if (isTackle || isEmptyRaid) {
+                        batchHadRaidOutcome = true;
                     }
 
-                    if (rText) {
-                        if (log.isLeftTeam === true) { batchScore.left = rText; hasNewScores = true; } 
-                        else if (log.isLeftTeam === false) { batchScore.right = rText; hasNewScores = true; }
+                    // 3. Accumulate Non-All-Out Points & Empty Raid Flags
+                    if (!isAllOut) {
+                        if (pts > 0) {
+                            if (log.isLeftTeam === true) batchPtsL += pts;
+                            else if (log.isLeftTeam === false) batchPtsR += pts;
+                        } else if (isEmptyRaid) {
+                            if (log.isLeftTeam === true) emptyLeft = true;
+                            else if (log.isLeftTeam === false) emptyRight = true;
+                        }
                     }
                 }
 
-                if (hasNewScores) {
+                // Clear active Do-or-Die tracker once that raid finishes
+                if (batchHadRaidOutcome && activeDodRaidInfo.teamName) {
+                    if ((activeDodRaidInfo.isLeft === true && curLEmpty < 2) ||
+                        (activeDodRaidInfo.isLeft === false && curREmpty < 2)) {
+                        activeDodRaidInfo = { teamName: '', isLeft: null };
+                    }
+                }
+
+                // 4. Credit ALL_OUT (+2) STRICTLY to the Scoring Team (NEVER to the All-Out victim!)
+                for (const aoLog of allOutLogs) {
+                    const aoPts = parseInt(aoLog.points) || 2;
+                    let creditedSide = null;
+
+                    if (aoDeltaL > 0 && aoDeltaR === 0) {
+                        creditedSide = 'left';
+                    } else if (aoDeltaR > 0 && aoDeltaL === 0) {
+                        creditedSide = 'right';
+                    } else if (deltaL > 0 && deltaR <= 0) {
+                        creditedSide = 'left';
+                    } else if (deltaR > 0 && deltaL <= 0) {
+                        creditedSide = 'right';
+                    } else if (deltaL - batchPtsL >= aoPts && deltaR - batchPtsR < aoPts) {
+                        creditedSide = 'left';
+                    } else if (deltaR - batchPtsR >= aoPts && deltaL - batchPtsL < aoPts) {
+                        creditedSide = 'right';
+                    } else if (aoLog.isLeftTeam === true) {
+                        // Fallback: aoLog.isLeftTeam is the victim -> credit opposite side
+                        creditedSide = 'right';
+                    } else if (aoLog.isLeftTeam === false) {
+                        creditedSide = 'left';
+                    }
+
+                    if (creditedSide === 'left') {
+                        batchPtsL += aoPts;
+                        allOutsByTeam[curLName] = (allOutsByTeam[curLName] || 0) + 1;
+                    } else if (creditedSide === 'right') {
+                        batchPtsR += aoPts;
+                        allOutsByTeam[curRName] = (allOutsByTeam[curRName] || 0) + 1;
+                    }
+                }
+
+                // Safety clamp against real scoreboard deltas: a team with 0 points gained can NEVER flash "+N POINTS"
+                if (deltaL > 0 || deltaR > 0) {
+                    if (deltaL <= 0) batchPtsL = 0;
+                    if (deltaR <= 0) batchPtsR = 0;
+                }
+
+                const batchScore = {
+                    left:  batchPtsL > 0 ? `+${batchPtsL} POINT${batchPtsL > 1 ? 'S' : ''}` : (emptyLeft  ? 'EMPTY RAID' : null),
+                    right: batchPtsR > 0 ? `+${batchPtsR} POINT${batchPtsR > 1 ? 'S' : ''}` : (emptyRight ? 'EMPTY RAID' : null)
+                };
+                if (batchScore.left || batchScore.right) {
                     window.recentScoreQueue.push(batchScore);
                 }
+
+                // 5. Enqueue Epics in Strict Order: SUPER RAID / SUPER TACKLE first, ALL OUT second!
+                if (batchEpics.length > 0) {
+                    const epicPriority = { super_raid: 1, super_tackle: 1, all_out: 2 };
+                    batchEpics.sort((a, b) => (epicPriority[a] || 9) - (epicPriority[b] || 9));
+                    batchEpics.forEach(ev => queueEpicAnimation(ev));
+                }
+
+                // 6. Enqueue Dynamic Stat Count Banners (guarded until all epics & overlays finish)
+                const bannerPriority = { super_raids: 1, super_tackles: 1, dod_success: 2, all_outs: 3 };
+                batchDynamicBanners
+                    .sort((a, b) => (bannerPriority[a] || 9) - (bannerPriority[b] || 9))
+                    .forEach(type => enqueueDynamicBanner({ type, durationMs: 6500 }));
+
             } catch (e) {
                 window.__kabaddiLog('WARN', 'Logs JSON parse error', e);
             }
@@ -8274,7 +8456,8 @@ function syncRaidAudio(clock) {
             if (!data) return;
             if (remoteTossActive || remoteTossGraceTimer) return;
             const overlayScreen = String(data.overlay_screen || '').trim().toLowerCase();
-            const overlayOpen = overlayScreen.length > 0 && overlayScreen !== 'none' && overlayScreen !== 'null';
+            const overlayOpen = overlayScreen.length > 0 && overlayScreen !== 'none' && overlayScreen !== 'null' && overlayScreen !== 'toss';
+            if (!overlayOpen && Date.now() < tossResultLockUntil) return;
             const notStarted = miIsMatchNotStarted(data, state);
 
             if (!notStarted) {
