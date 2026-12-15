@@ -3608,10 +3608,10 @@
 
         
 
-        .l5-banner { display: flex; align-items: center; justify-content: center; gap: 18px; height: 42px; padding: 0 30px; margin-bottom: 5px; background: linear-gradient(to bottom, #FFFFFF, #D0D0D0); border: 2px solid rgba(255,255,255,0.15); box-shadow: 0 8px 25px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.1); opacity: 0; transform: translateY(20px); transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; z-index: 5; clip-path: polygon(10% 0,90% 0, 100% 100%, 0 100%); }
+        .l5-banner { display: flex; align-items: center; justify-content: center; gap: 18px; height: 42px; padding: 0 32px; margin-bottom: 5px; background: linear-gradient(to bottom, #FFFFFF, #D0D0D0); border: 2px solid rgba(255,255,255,0.15); box-shadow: 0 8px 25px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.1); opacity: 0; transform: translateY(20px); transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; z-index: 5; clip-path: polygon(26px 0, calc(100% - 26px) 0, 100% 100%, 0 100%); pointer-events: none; }
         .l5-banner.show { opacity: 1; transform: translateY(0); }
-        .l5-text { font-family: 'Mukta', sans-serif; font-size: 17px; font-weight: 700; color: #000; letter-spacing: 1px; }
-        .l5-pts { font-family: 'Teko', sans-serif; font-size: 32px; font-weight: 700; line-height: 1; color: #FFF; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+        .l5-text { font-family: 'Mukta', sans-serif; font-size: 17px; font-weight: 800; color: #000; letter-spacing: 1.1px; white-space: nowrap; text-transform: uppercase; }
+        .l5-pts { font-family: 'Teko', sans-serif; font-size: 32px; font-weight: 700; line-height: 1; color: #FFF; text-shadow: 0 2px 6px rgba(0,0,0,0.8); min-width: 28px; text-align: center; }
 
         .raid-event-popup { position: absolute; bottom: calc(100% + 50px); left: calc(50% - 625px); width: 1250px; height: 42px; display: flex; align-items: stretch; gap: 0; z-index: 22; opacity: 0; transform: translateY(30px) scale(0.98); transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), translate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; }
         .raid-event-popup.show { opacity: 1; transform: translateY(0) scale(1); background: rgba(0,0,0,0.7); }
@@ -4061,7 +4061,7 @@
 
         <div id="l5-banner" class="l5-banner">
             <div class="l5-pts" id="l5-left-pts" style="clip-path: polygon(0% 0,100% 0, 100% 100%, 50% 100%); margin-left: -112px; padding: 10px 20px 10px 130px;">0</div>
-            <div class="l5-text">LAST 5 MINUTES</div>
+            <div class="l5-text" id="l5-title">LAST 5 MINUTES</div>
             <div class="l5-pts" id="l5-right-pts" style="clip-path: polygon(0 0,100% 0, 100% 100%, 0 100%); padding: 10px 130px 10px 20px; margin-right: -112px;">0</div>
         </div>
 
@@ -5246,13 +5246,15 @@ function syncRaidAudio(clock) {
 
         let promoCycleInterval = null;
         let showingPromo = false;
+        let lastHadTossResult = false;
+        let remoteTossGraceTimer = null;
 
-        function updateTossScreenContent(data, mode) {
+        function updateTossScreenContent(data, mode, forceShowToss = false) {
             const winnerBox  = document.getElementById('toss-winner-box');
             const coinGif    = document.getElementById('toss-coin-gif');
             const choiceText = document.getElementById('toss-choice-text');
             const subText    = document.getElementById('toss-sub-text');
-            
+
             const tossContent  = document.getElementById('toss-main-content');
             const promoContent = document.getElementById('app-promo-content');
 
@@ -5261,16 +5263,14 @@ function syncRaidAudio(clock) {
 
             // 1. UPDATE TEXT & CONTENT BASED ON CURRENT TOSS STATE
             if (hasData) {
-                // --- Toss Completed ---
                 if (winnerBox) winnerBox.classList.remove('hidden');
                 if (coinGif)   coinGif.classList.remove('show');
                 renderTossScreen(data);
                 if (subText) subText.innerText = 'MATCH WILL START SOON...';
-                window._tossCoinPlayed = false; 
+                window._tossCoinPlayed = false;
             } else if (isTossHappening) {
-                // --- Toss Happening Now ---
                 if (winnerBox) winnerBox.classList.add('hidden');
-                
+
                 if (!window._tossCoinPlayed) {
                     playEventSound('toss_coin');
                     window._tossCoinPlayed = true;
@@ -5289,10 +5289,9 @@ function syncRaidAudio(clock) {
                 if (choiceText) choiceText.innerText = 'TOSS TIME NOW';
                 if (subText)    subText.innerText    = 'TOSS IS HAPPENING RIGHT NOW';
             } else {
-                // --- Toss Pending ---
                 if (winnerBox) winnerBox.classList.add('hidden');
                 window._tossCoinPlayed = false;
-                
+
                 if (coinGif)    coinGif.classList.remove('show');
                 if (choiceText) choiceText.innerText = 'TOSS COMING UP NEXT';
                 if (subText)    subText.innerText    = 'TOSS WILL HAPPEN VERY SOON...';
@@ -5300,37 +5299,37 @@ function syncRaidAudio(clock) {
 
             // 2. MANAGE THE ROTATION LOOP
             if (isTossHappening) {
-                // 🚨 TOSS IS HAPPENING: Force screen to Toss, hide Promo, pause rotation
-                if (promoCycleInterval) { 
-                    clearInterval(promoCycleInterval); 
-                    promoCycleInterval = null; 
+                if (promoCycleInterval) {
+                    clearInterval(promoCycleInterval);
+                    promoCycleInterval = null;
                 }
-                
                 showingPromo = false;
                 promoContent.style.opacity = '0';
                 promoContent.style.display = 'none';
                 tossContent.style.display = 'flex';
                 setTimeout(() => tossContent.style.opacity = '1', 50);
-
             } else {
-                // 🔄 START OR MAINTAIN ROTATION (For Pending or Result)
+                if (forceShowToss && promoCycleInterval) {
+                    clearInterval(promoCycleInterval);
+                    promoCycleInterval = null;
+                }
+
                 if (!promoCycleInterval) {
-                    // Setup initial visibility if it was killed
                     showingPromo = false;
-                    tossContent.style.display = 'flex'; tossContent.style.opacity = '1';
-                    promoContent.style.display = 'none'; promoContent.style.opacity = '0';
+                    tossContent.style.display = 'flex';
+                    tossContent.style.opacity = '1';
+                    promoContent.style.display = 'none';
+                    promoContent.style.opacity = '0';
 
                     const rotateBanners = () => {
                         if (showingPromo) {
-                            // Hide Promo, Show Toss
                             promoContent.style.opacity = '0';
                             setTimeout(() => {
                                 promoContent.style.display = 'none';
                                 tossContent.style.display = 'flex';
                                 setTimeout(() => tossContent.style.opacity = '1', 50);
-                            }, 400); // Wait for CSS transition
+                            }, 400);
                         } else {
-                            // Hide Toss, Show Promo
                             tossContent.style.opacity = '0';
                             setTimeout(() => {
                                 tossContent.style.display = 'none';
@@ -5341,8 +5340,8 @@ function syncRaidAudio(clock) {
                         showingPromo = !showingPromo;
                     };
 
-                    // Cycle every 10 seconds uninterrupted
-                    promoCycleInterval = setInterval(rotateBanners, 10000);
+                    // Show Toss Result cleanly for 15s before rotating to App Promo
+                    promoCycleInterval = setInterval(rotateBanners, hasData ? 15000 : 10000);
                 }
             }
         }
@@ -5352,24 +5351,72 @@ function syncRaidAudio(clock) {
 
             const overlayScreen = String(data.overlay_screen || '').trim().toLowerCase();
             const isTossScreen  = overlayScreen === 'toss';
+            const isOtherOverlay = (
+                overlayScreen === 'starting7' ||
+                overlayScreen === 'team_stats' ||
+                overlayScreen === 'player_performance' ||
+                !!resolveTournamentScreenView(overlayScreen)
+            );
             const hasData       = tossHasData(data);
             const tossOverlay   = document.getElementById('toss-result-overlay');
+            const matchStarted  = !miIsMatchNotStarted(data, window.latestMatchState || null);
 
-            const matchStarted = !miIsMatchNotStarted(data, null);
+            if (!hasData) {
+                lastHadTossResult = false;
+            }
 
             if (matchStarted) {
-                if (remoteTossActive) {
-                    remoteTossActive = false;
-                    remoteTossConfirmed = false;
-                    remoteTossSavedCycle = null;
-                    if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
-                    if (tossOverlay && tossOverlay.classList.contains('show')) hideTossScreen();
-                }
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
+                if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
+                remoteTossActive = false;
+                remoteTossConfirmed = false;
+                remoteTossSavedCycle = null;
+                if (tossOverlay && tossOverlay.classList.contains('show')) hideTossScreen();
                 return;
             }
 
+            const justCompletedToss = hasData && !lastHadTossResult;
+            if (hasData) lastHadTossResult = true;
+
+            // CASE 1: Toss Result just arrived (even if app cleared overlay_screen = "" slightly earlier!)
+            if (justCompletedToss) {
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
+                if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
+                remoteTossActive = false;
+                remoteTossConfirmed = false;
+                remoteTossSavedCycle = null;
+
+                if (isOtherOverlay) {
+                    updateTossScreenContent(data, 'cycle', true);
+                    hideTossScreen();
+                    return;
+                }
+
+                // Immediately show Toss Result & prevent Team Intro from hijacking the screen
+                matchIntroState.suspendedForOverlay = false;
+                if (matchIntroState.active) hideMatchIntro();
+                updateTossScreenContent(data, 'cycle', true);
+
+                if (tossOverlay && !tossOverlay.classList.contains('show')) {
+                    tossOverlay.classList.remove('exit');
+                    void tossOverlay.offsetWidth;
+                    tossOverlay.classList.add('show');
+                    updateMainStageVisibility();
+                }
+
+                preMatchCycle.active        = true;
+                preMatchCycle.currentState  = 'toss';
+                preMatchCycle.timeRemaining = 120000;
+                preMatchCycle.lastTickTime  = performance.now();
+                if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
+                preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+                return;
+            }
+
+            // CASE 2: App is actively on the Toss dialog ("TOSS TIME NOW")
             if (isTossScreen) {
                 lastRemoteTossData = data;
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
 
                 if (!remoteTossActive) {
                     remoteTossActive = true;
@@ -5406,25 +5453,29 @@ function syncRaidAudio(clock) {
 
             if (!remoteTossActive) return;
 
-            remoteTossActive = false;
-            remoteTossConfirmed = false;
             if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
 
-            if (overlayScreen === 'starting7' || overlayScreen === 'team_stats' || overlayScreen === 'player_performance' || !!resolveTournamentScreenView(overlayScreen)) {
-                if (hasData) updateTossScreenContent(data, 'cycle');
-                hideTossScreen();
+            // CASE 3: User switched to another overlay (Starting 7 / Stats / Tournament)
+            if (isOtherOverlay) {
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
+                remoteTossActive = false;
+                remoteTossConfirmed = false;
                 remoteTossSavedCycle = null;
+                if (hasData) updateTossScreenContent(data, 'cycle', true);
+                hideTossScreen();
                 return;
             }
 
-            if (matchIntroState.matchStarted) {
-                hideTossScreen();
-                remoteTossSavedCycle = null;
-                return;
-            }
-
+            // CASE 4: Toss dialog closed and toss result is already present
             if (hasData) {
-                updateTossScreenContent(data, 'cycle');
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
+                remoteTossActive = false;
+                remoteTossConfirmed = false;
+                remoteTossSavedCycle = null;
+                matchIntroState.suspendedForOverlay = false;
+
+                if (matchIntroState.active) hideMatchIntro();
+                updateTossScreenContent(data, 'cycle', true);
                 if (tossOverlay && !tossOverlay.classList.contains('show')) {
                     tossOverlay.classList.remove('exit');
                     void tossOverlay.offsetWidth;
@@ -5438,39 +5489,78 @@ function syncRaidAudio(clock) {
                 preMatchCycle.lastTickTime  = performance.now();
                 if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
                 preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
-            } else {
-                updateTossScreenContent(data, 'cycle');
+                return;
+            }
 
-                const saved = remoteTossSavedCycle;
-                remoteTossSavedCycle = null;
+            // CASE 5: overlay_screen cleared to "" BEFORE toss_winner/toss_choice synced from app.
+            // Hold the Toss overlay for 1800ms so we never flash Team Intro while Toss Result is arriving!
+            if (!remoteTossGraceTimer) {
+                remoteTossGraceTimer = setTimeout(() => {
+                    remoteTossGraceTimer = null;
+                    if (!remoteTossActive) return;
+                    remoteTossActive = false;
+                    remoteTossConfirmed = false;
 
-                preMatchCycle.active       = true;
-                preMatchCycle.lastTickTime = performance.now();
-
-                if (saved && saved.currentState === 'toss') {
-                    preMatchCycle.currentState  = 'toss';
-                    preMatchCycle.timeRemaining = Math.max(5000, saved.timeRemaining);
-                    if (tossOverlay && !tossOverlay.classList.contains('show')) {
-                        tossOverlay.classList.remove('exit');
-                        void tossOverlay.offsetWidth;
-                        tossOverlay.classList.add('show');
-                        updateMainStageVisibility();
+                    const latest = window.latestMatchData || data;
+                    if (!latest || !miIsMatchNotStarted(latest, window.latestMatchState || null)) {
+                        hideTossScreen();
+                        remoteTossSavedCycle = null;
+                        return;
                     }
-                } else {
-                    preMatchCycle.currentState  = 'intro';
-                    preMatchCycle.timeRemaining = Math.max(5000, saved ? saved.timeRemaining : 10000);
-                    hideTossScreen();
-                    const mi = document.getElementById('match-intro-overlay');
-                    if (mi) {
-                        mi.classList.remove('exit', 'show');
-                        void mi.offsetWidth;
-                        mi.classList.add('show');
-                        matchIntroState.active = true;
-                        updateMainStageVisibility();
+
+                    if (tossHasData(latest)) {
+                        matchIntroState.suspendedForOverlay = false;
+                        if (matchIntroState.active) hideMatchIntro();
+                        updateTossScreenContent(latest, 'cycle', true);
+                        if (tossOverlay && !tossOverlay.classList.contains('show')) {
+                            tossOverlay.classList.remove('exit');
+                            void tossOverlay.offsetWidth;
+                            tossOverlay.classList.add('show');
+                            updateMainStageVisibility();
+                        }
+                        preMatchCycle.active        = true;
+                        preMatchCycle.currentState  = 'toss';
+                        preMatchCycle.timeRemaining = 120000;
+                        preMatchCycle.lastTickTime  = performance.now();
+                        if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
+                        preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+                        remoteTossSavedCycle = null;
+                        return;
                     }
-                }
-                if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
-                preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+
+                    // User genuinely cancelled the Toss dialog — restore previous pre-match cycle
+                    updateTossScreenContent(latest, 'cycle');
+                    const saved = remoteTossSavedCycle;
+                    remoteTossSavedCycle = null;
+
+                    preMatchCycle.active       = true;
+                    preMatchCycle.lastTickTime = performance.now();
+
+                    if (saved && saved.currentState === 'toss') {
+                        preMatchCycle.currentState  = 'toss';
+                        preMatchCycle.timeRemaining = Math.max(5000, saved.timeRemaining);
+                        if (tossOverlay && !tossOverlay.classList.contains('show')) {
+                            tossOverlay.classList.remove('exit');
+                            void tossOverlay.offsetWidth;
+                            tossOverlay.classList.add('show');
+                            updateMainStageVisibility();
+                        }
+                    } else {
+                        preMatchCycle.currentState  = 'intro';
+                        preMatchCycle.timeRemaining = Math.max(5000, saved ? saved.timeRemaining : 10000);
+                        hideTossScreen();
+                        const mi = document.getElementById('match-intro-overlay');
+                        if (mi) {
+                            mi.classList.remove('exit', 'show');
+                            void mi.offsetWidth;
+                            mi.classList.add('show');
+                            matchIntroState.active = true;
+                            updateMainStageVisibility();
+                        }
+                    }
+                    if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
+                    preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+                }, 1800);
             }
         }
 
@@ -5619,20 +5709,272 @@ function syncRaidAudio(clock) {
         }
 
         // ==========================================
-        // 🚨 LAST 5 MINUTES ENGINE
+        // ==========================================
+        // 🚨 MULTI-DYNAMIC STATS BANNER & LAST 5 MINUTES ENGINE
         // ==========================================
         let lastProcessedL5Clock = null;
         let lastKnownHalfNum = 1;
-        let pendingL5Data = null; // <-- ADD THIS
+        let firstHalfLeftName = '';
+        let firstHalfRightName = '';
+        let scoreTimelineByTeam = []; // [{ absMinute, scores: { [TEAM_UPPER]: score } }]
+        let dodSuccessByTeam = {};    // { [TEAM_UPPER]: count }
+        let activeDodRaidInfo = { teamName: '', isLeft: null };
 
-                        
-        
+        let dynamicBannerQueue = [];
+        let dynamicBannerActive = false;
+        let dynamicBannerHideTimer = null;
+
+        function isSidesCurrentlySwapped(data, state) {
+            const curL = String((data && data.left_name) || '').trim().toUpperCase();
+            const curR = String((data && data.right_name) || '').trim().toUpperCase();
+            if (firstHalfLeftName && firstHalfRightName && firstHalfLeftName !== firstHalfRightName) {
+                if (curL === firstHalfRightName && curR === firstHalfLeftName) return true;
+                if (curL === firstHalfLeftName && curR === firstHalfRightName) return false;
+            }
+            if (state && (state.isSwapped === true || state.sidesSwapped === true)) return true;
+            const halfStr = String((data && data.half_status) || '').toLowerCase();
+            return halfStr.includes('2nd') || halfStr.includes('second') || Number(data && data.currentHalf) === 2;
+        }
+
+        function resolveLogCurrentSide(log, data, state) {
+            if (!log || typeof log.isLeftTeam !== 'boolean') return null;
+            const timeStr = String(log.timeStr || '').toLowerCase();
+            const logIs2nd = timeStr.includes('2nd') || timeStr.includes('second');
+            const swapped = isSidesCurrentlySwapped(data, state);
+            const effectiveLeft = (!logIs2nd && swapped) ? !log.isLeftTeam : log.isLeftTeam;
+            return effectiveLeft ? 'left' : 'right';
+        }
+
+        function isAnyFullscreenOrEpicBusy() {
+            const d = window.latestMatchData || {};
+            const activeOverlayScreen = String(d.overlay_screen || '').trim().toLowerCase();
+            const hasRemoteOverlay =
+                activeOverlayScreen.length > 0 &&
+                activeOverlayScreen !== 'none' &&
+                activeOverlayScreen !== 'null';
+            const epicDomVisible =
+                document.getElementById('epic-overlay')?.classList.contains('visible') ||
+                document.getElementById('epic-overlay-allout')?.classList.contains('visible');
+            const fsDomVisible =
+                document.querySelector('.fs-overlay.show') !== null ||
+                document.querySelector('.mi-overlay.show') !== null ||
+                document.querySelector('.toss-overlay.show') !== null;
+
+            return (
+                epicIsPlaying ||
+                epicQueue.length > 0 ||
+                epicDomVisible ||
+                Date.now() < epicCooldownUntil ||
+                hasRemoteOverlay ||
+                fsDomVisible ||
+                matchIntroState.active ||
+                remoteTossActive ||
+                remoteTossGraceTimer !== null
+            );
+        }
+
+        function computeDynamicStatPair(statType, data, state) {
+            const d = data || window.latestMatchData || {};
+            const st = state || window.latestMatchState || {};
+            const curLName = String(d.left_name || 'TEAM A').trim().toUpperCase();
+            const curRName = String(d.right_name || 'TEAM B').trim().toUpperCase();
+
+            let logs = [], leftRoster = [], rightRoster = [];
+            try { logs = JSON.parse(st.logsJson || '[]'); } catch (_) {}
+            try { leftRoster = JSON.parse(st.leftRosterJson || '[]'); } catch (_) {}
+            try { rightRoster = JSON.parse(st.rightRosterJson || '[]'); } catch (_) {}
+
+            if (statType === 'all_outs') {
+                let lAO = Math.floor((parseInt(st.leftAllOutPoints) || 0) / 2);
+                let rAO = Math.floor((parseInt(st.rightAllOutPoints) || 0) / 2);
+                if (lAO === 0 && rAO === 0 && logs.length > 0) {
+                    logs.forEach(log => {
+                        const t = String(log.type || '').toUpperCase();
+                        const tl = String(log.title || '').toLowerCase();
+                        if (t === 'ALL_OUT' || tl.includes('all out') || tl.includes('ऑल आउट') || tl.includes('ऑलआउट')) {
+                            // Victim is log.isLeftTeam -> beneficiary is the opposite side
+                            const victimSide = resolveLogCurrentSide(log, d, st);
+                            if (victimSide === 'left') rAO++;
+                            else if (victimSide === 'right') lAO++;
+                        }
+                    });
+                }
+                return { title: 'ALL OUTS', left: lAO, right: rAO };
+            }
+
+            if (statType === 'super_tackles') {
+                const rLeft  = leftRoster.reduce((sum, p) => sum + (parseInt(p && p.superTackles) || 0), 0);
+                const rRight = rightRoster.reduce((sum, p) => sum + (parseInt(p && p.superTackles) || 0), 0);
+                let lLog = 0, rLog = 0;
+                logs.forEach(log => {
+                    const t = String(log.type || '').toUpperCase();
+                    const tl = String(log.title || '').toLowerCase();
+                    if (t === 'SUPER_TACKLE' || tl.includes('super tackle') || tl.includes('सुपर टैकल') || tl.includes('सुपरटैकल')) {
+                        const side = resolveLogCurrentSide(log, d, st);
+                        if (side === 'left') lLog++;
+                        else if (side === 'right') rLog++;
+                    }
+                });
+                return {
+                    title: 'SUCCESSFUL SUPER TACKLES',
+                    left: Math.max(rLeft, lLog),
+                    right: Math.max(rRight, rLog)
+                };
+            }
+
+            if (statType === 'super_raids') {
+                const rLeft  = leftRoster.reduce((sum, p) => sum + (parseInt(p && p.superRaids) || 0), 0);
+                const rRight = rightRoster.reduce((sum, p) => sum + (parseInt(p && p.superRaids) || 0), 0);
+                let lLog = 0, rLog = 0;
+                logs.forEach(log => {
+                    const t = String(log.type || '').toUpperCase();
+                    const tl = String(log.title || '').toLowerCase();
+                    const pts = parseInt(log.points) || 0;
+                    if (tl.includes('super raid') || tl.includes('सुपर रेड') || tl.includes('सुपररेड') || (t === 'RAID' && pts >= 3)) {
+                        const side = resolveLogCurrentSide(log, d, st);
+                        if (side === 'left') lLog++;
+                        else if (side === 'right') rLog++;
+                    }
+                });
+                return {
+                    title: 'SUCCESSFUL SUPER RAIDS',
+                    left: Math.max(rLeft, lLog),
+                    right: Math.max(rRight, rLog)
+                };
+            }
+
+            if (statType === 'dod_success') {
+                const liveL = dodSuccessByTeam[curLName] || 0;
+                const liveR = dodSuccessByTeam[curRName] || 0;
+                let lLog = 0, rLog = 0;
+                logs.forEach(log => {
+                    const t = String(log.type || '').toUpperCase();
+                    const tl = String(log.title || '').toLowerCase();
+                    const dl = String(log.desc || '').toLowerCase();
+                    const pts = parseInt(log.points) || 0;
+                    const mentionsDod =
+                        tl.includes('do-or-die') || tl.includes('do or die') || tl.includes('dod') || tl.includes('डू-ऑर-डाई') ||
+                        dl.includes('do-or-die') || dl.includes('do or die') || dl.includes('dod') || dl.includes('डू-ऑर-डाई');
+                    const isTackle = t.includes('TACKLE') || tl.includes('tackle') || tl.includes('टैकल');
+                    if (mentionsDod && pts > 0 && !isTackle) {
+                        const side = resolveLogCurrentSide(log, d, st);
+                        if (side === 'left') lLog++;
+                        else if (side === 'right') rLog++;
+                    }
+                });
+                return {
+                    title: 'DO-OR-DIE SUCCESSFUL RAIDS',
+                    left: Math.max(liveL, lLog),
+                    right: Math.max(liveR, rLog)
+                };
+            }
+
+            return null;
+        }
+
+        function enqueueDynamicBanner(item) {
+            if (!item || !item.type) return;
+            // Deduplicate identical event stat banners already waiting in queue
+            const idx = dynamicBannerQueue.findIndex(q => q.type === item.type);
+            if (idx !== -1) {
+                dynamicBannerQueue[idx] = item;
+            } else {
+                dynamicBannerQueue.push(item);
+            }
+        }
+
+        function hideDynamicBannerImmediate() {
+            if (dynamicBannerHideTimer) {
+                clearTimeout(dynamicBannerHideTimer);
+                dynamicBannerHideTimer = null;
+            }
+            const banner = document.getElementById('l5-banner');
+            if (banner) banner.classList.remove('show');
+            const rp = document.getElementById('center-popup');
+            if (rp) rp.classList.remove('l5-active');
+            dynamicBannerActive = false;
+        }
+
+        function renderDynamicBannerNow(item) {
+            const d = window.latestMatchData || {};
+            const st = window.latestMatchState || {};
+            const curLName = String(d.left_name || 'TEAM A').trim().toUpperCase();
+            const curRName = String(d.right_name || 'TEAM B').trim().toUpperCase();
+
+            let title = item.title || 'LAST 5 MINUTES';
+            let leftVal = 0;
+            let rightVal = 0;
+
+            if (item.type === 'last_5_min') {
+                // Team-name mapping guarantees correct Left/Right placement even after Half-Time swap!
+                leftVal  = (item.teamValues && item.teamValues[curLName] !== undefined) ? item.teamValues[curLName] : (item.fallbackLeft || 0);
+                rightVal = (item.teamValues && item.teamValues[curRName] !== undefined) ? item.teamValues[curRName] : (item.fallbackRight || 0);
+            } else {
+                const pair = computeDynamicStatPair(item.type, d, st);
+                if (!pair) return;
+                title = pair.title;
+                leftVal = pair.left;
+                rightVal = pair.right;
+            }
+
+            const banner = document.getElementById('l5-banner');
+            const titleEl = document.getElementById('l5-title');
+            const pL = document.getElementById('l5-left-pts');
+            const pR = document.getElementById('l5-right-pts');
+            if (!banner || !pL || !pR) return;
+
+            dynamicBannerActive = true;
+            if (titleEl) titleEl.innerText = title;
+            pL.innerText = leftVal;
+            pR.innerText = rightVal;
+
+            const lc = d.left_color || currentLeftColor || '#228B22';
+            const rc = d.right_color || currentRightColor || '#FF62BB';
+            pL.style.background = `linear-gradient(to right, ${darkenColor(lc, 60)}, ${lc})`;
+            pR.style.background = `linear-gradient(to left, ${darkenColor(rc, 60)}, ${rc})`;
+            pL.style.color = '#FFFFFF';
+            pR.style.color = '#FFFFFF';
+
+            banner.classList.add('show');
+            const raidPopup = document.getElementById('center-popup');
+            if (raidPopup) raidPopup.classList.add('l5-active');
+
+            if (dynamicBannerHideTimer) clearTimeout(dynamicBannerHideTimer);
+            const holdMs = item.durationMs || 6500;
+            dynamicBannerHideTimer = setTimeout(() => {
+                banner.classList.remove('show');
+                const rp = document.getElementById('center-popup');
+                if (rp) rp.classList.remove('l5-active');
+                dynamicBannerHideTimer = setTimeout(() => {
+                    dynamicBannerActive = false;
+                    dynamicBannerHideTimer = null;
+                }, 450);
+            }, holdMs);
+        }
+
         function handleLast5MinutesUpdate(data, existingState) {
             if (!data || !data.match_duration_mins) return;
 
             const breakTitle = (data.break_clock_title || '').trim();
             const breakTime  = (data.break_clock_time  || '').trim();
             const hasBreak   = breakTitle.length > 0 && breakTime.length > 0 && breakTime !== '00:00';
+
+            const halfMins = parseInt(data.match_duration_mins) || 20;
+            const halfStatus = (data.half_status || '').toLowerCase();
+
+            let currentHalfNum;
+            if (halfStatus.includes('1st') || halfStatus.includes('first')) currentHalfNum = 1;
+            else if (halfStatus.includes('2nd') || halfStatus.includes('second')) currentHalfNum = 2;
+            else if (halfStatus.includes('over') || halfStatus.includes('full')) currentHalfNum = 2;
+            else currentHalfNum = lastKnownHalfNum;
+            lastKnownHalfNum = currentHalfNum;
+
+            const curLName = String(data.left_name || 'TEAM A').trim().toUpperCase();
+            const curRName = String(data.right_name || 'TEAM B').trim().toUpperCase();
+            if (currentHalfNum === 1 && !firstHalfLeftName && curLName && curRName) {
+                firstHalfLeftName = curLName;
+                firstHalfRightName = curRName;
+            }
 
             const currentClock = (data.main_clock || '').trim();
             if (!currentClock || !currentClock.includes(':')) return;
@@ -5654,116 +5996,114 @@ function syncRaidAudio(clock) {
             if (!state && data.state_json) {
                 try { state = JSON.parse(data.state_json); } catch (e) { return; }
             }
-            if (!state || !state.logsJson) return;
-
-            const halfMins = parseInt(data.match_duration_mins) || 20;
-            const halfStatus = (data.half_status || '').toLowerCase();
-
-            let currentHalfNum;
-            if (halfStatus.includes('1st') || halfStatus.includes('first')) currentHalfNum = 1;
-            else if (halfStatus.includes('2nd') || halfStatus.includes('second')) currentHalfNum = 2;
-            else if (halfStatus.includes('over') || halfStatus.includes('full')) currentHalfNum = 2;
-            else currentHalfNum = lastKnownHalfNum;
-            lastKnownHalfNum = currentHalfNum;
 
             let minsLeft = halfMins;
             if (data.main_clock && data.main_clock.includes(':')) {
                 const p = data.main_clock.split(':');
                 minsLeft = (parseInt(p[0]) || 0) + ((parseInt(p[1]) || 0) / 60);
             }
-            const elapsed  = halfMins - minsLeft;
+            const elapsed  = Math.max(0, halfMins - minsLeft);
             const absMinute = (currentHalfNum === 1) ? elapsed : (halfMins + elapsed);
-            const bucket = Math.floor(absMinute / 5);
 
-            // IF WE HAVE A PENDING BANNER AND THE BREAK IS OVER, SHOW IT NOW
-            if (pendingL5Data) {
-                if (!hasBreak) {
-                    showLast5MinBanner(...pendingL5Data);
-                    pendingL5Data = null;
-                }
-                return; // Do not process new ones while one is pending
+            const curLScore = parseInt(data.left_score) || 0;
+            const curRScore = parseInt(data.right_score) || 0;
+
+            // Record swap-proof score timeline keyed by team name
+            const snapScores = {};
+            snapScores[curLName] = curLScore;
+            snapScores[curRName] = curRScore;
+            const prevSnap = scoreTimelineByTeam[scoreTimelineByTeam.length - 1];
+            if (!prevSnap || absMinute >= prevSnap.absMinute) {
+                scoreTimelineByTeam.push({ absMinute, scores: snapScores });
+                if (scoreTimelineByTeam.length > 600) scoreTimelineByTeam.shift();
             }
 
-            // Trigger when we enter a new 5-minute bucket
+            const bucket = Math.floor(absMinute / 5);
+
+            // Trigger when entering a new 5-minute bucket
             if (bucket > lastL5TriggerBucket && bucket > 0 && absMinute < (halfMins * 2)) {
                 lastL5TriggerBucket = bucket;
                 let logs = [];
-                try { logs = JSON.parse(state.logsJson); } catch (e) { return; }
-                
-                const args = [
-                    absMinute, 
-                    parseInt(data.left_score) || 0, 
-                    parseInt(data.right_score) || 0, 
-                    halfMins, 
-                    logs, 
-                    data.left_color, 
-                    data.right_color
-                ];
-
-                // IF BREAK IS ACTIVE OR IT'S THE EXACT HALF TIME MARK (20 MINS), QUEUE IT
-                if (hasBreak || (currentHalfNum === 1 && absMinute >= halfMins - 0.1)) {
-                    pendingL5Data = args;
-                } else {
-                    showLast5MinBanner(...args);
+                if (state && state.logsJson) {
+                    try { logs = JSON.parse(state.logsJson); } catch (_) {}
                 }
-            }
-        }
 
-        
-        function showLast5MinBanner(absMinute, currentL, currentR, halfMins, logs, leftColor, rightColor) {
-            const targetMin = absMinute - 5;
-            let pastL = 0, pastR = 0;
+                const targetMin = absMinute - 5;
+                let pastL = 0, pastR = 0;
+                let usedTimeline = false;
 
-            if (targetMin > 0 && logs && logs.length > 0) {
-                const sorted = [...logs].sort((a, b) => parseInt(a.id) - parseInt(b.id));
-                for (const log of sorted) {
-                    const timeStr = log.timeStr || '';
-                    const is2nd = timeStr.toLowerCase().includes('2nd') || timeStr.toLowerCase().includes('second');
-                    const mMatch = timeStr.match(/(\d+)\s*'/);
-                    const minInHalf = mMatch ? parseInt(mMatch[1]) : 0;
-                    const logAbsMinute = is2nd ? (halfMins + minInHalf) : minInHalf;
-                    if (logAbsMinute > targetMin) break;
-                    if (log.scoreStr) {
-                        const parts = log.scoreStr.replace(/Score:\s*/i, '').trim().split('-').map(s => parseInt(s.trim()));
-                        if (parts.length === 2 && !isNaN(parts[0])) {
-                            pastL = parts[0];
-                            pastR = parts[1];
+                // 1. Primary: Team-name-keyed live timeline (100% Half-Time swap proof)
+                if (targetMin > 0 && scoreTimelineByTeam.length > 0 && scoreTimelineByTeam[0].absMinute <= targetMin + 0.25) {
+                    let chosen = null;
+                    for (const snap of scoreTimelineByTeam) {
+                        if (snap.absMinute > targetMin) break;
+                        chosen = snap;
+                    }
+                    if (chosen && chosen.scores[curLName] !== undefined && chosen.scores[curRName] !== undefined) {
+                        pastL = chosen.scores[curLName];
+                        pastR = chosen.scores[curRName];
+                        usedTimeline = true;
+                    }
+                }
+
+                // 2. Fallback: Match logs (with Half-Time swap alignment if overlay was reloaded mid-match)
+                if (!usedTimeline && targetMin > 0 && logs && logs.length > 0) {
+                    const sorted = [...logs].sort((a, b) => parseInt(a.id) - parseInt(b.id));
+                    const swapped = isSidesCurrentlySwapped(data, state);
+
+                    // Auto-detect whether 2nd-half log scoreStr is stored as (currentL, currentR) or fixed (TeamA, TeamB)
+                    let secondHalfLogsNeedSwap = false;
+                    if (swapped) {
+                        const last2nd = [...sorted].reverse().find(l => {
+                            const ts = String(l.timeStr || '').toLowerCase();
+                            return (ts.includes('2nd') || ts.includes('second')) && l.scoreStr;
+                        });
+                        if (last2nd) {
+                            const p = last2nd.scoreStr.replace(/Score:\s*/i, '').trim().split('-').map(s => parseInt(s.trim()));
+                            if (p.length === 2 && !isNaN(p[0]) && !isNaN(p[1])) {
+                                const directErr  = Math.abs(p[0] - curLScore) + Math.abs(p[1] - curRScore);
+                                const swappedErr = Math.abs(p[1] - curLScore) + Math.abs(p[0] - curRScore);
+                                secondHalfLogsNeedSwap = (swappedErr < directErr);
+                            }
+                        }
+                    }
+
+                    for (const log of sorted) {
+                        const timeStr = log.timeStr || '';
+                        const is2nd = timeStr.toLowerCase().includes('2nd') || timeStr.toLowerCase().includes('second');
+                        const mMatch = timeStr.match(/(\d+)\s*'/);
+                        const minInHalf = mMatch ? parseInt(mMatch[1]) : 0;
+                        const logAbsMinute = is2nd ? (halfMins + minInHalf) : minInHalf;
+                        if (logAbsMinute > targetMin) break;
+                        if (log.scoreStr) {
+                            const parts = log.scoreStr.replace(/Score:\s*/i, '').trim().split('-').map(s => parseInt(s.trim()));
+                            if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                                const flip = swapped && (!is2nd || secondHalfLogsNeedSwap);
+                                pastL = flip ? parts[1] : parts[0];
+                                pastR = flip ? parts[0] : parts[1];
+                            }
                         }
                     }
                 }
-            }
 
-            const diffL = Math.max(0, currentL - pastL);
-            const diffR = Math.max(0, currentR - pastR);
+                const diffL = Math.max(0, curLScore - pastL);
+                const diffR = Math.max(0, curRScore - pastR);
 
-            const banner = document.getElementById('l5-banner');
-            const pL = document.getElementById('l5-left-pts');
-            const pR = document.getElementById('l5-right-pts');
+                const teamValues = {};
+                teamValues[curLName] = diffL;
+                teamValues[curRName] = diffR;
 
-            if (banner && pL && pR) {
-                pL.innerText = diffL;
-                pR.innerText = diffR;
-
-                const lc = leftColor || currentLeftColor || '#228B22';
-                const rc = rightColor || currentRightColor || '#FF62BB';
-                pL.style.background = `linear-gradient(to right, ${darkenColor(lc, 60)}, ${lc})`;
-                pR.style.background = `linear-gradient(to left, ${darkenColor(rc, 60)}, ${rc})`;
-                pL.style.color = '#FFFFFF';
-                pR.style.color = '#FFFFFF';
-
-                banner.classList.add('show');
-
-                const raidPopup = document.getElementById('center-popup');
-                if (raidPopup) raidPopup.classList.add('l5-active');
-
-                setTimeout(() => {
-                    banner.classList.remove('show');
-                    const rp = document.getElementById('center-popup');
-                    if (rp) rp.classList.remove('l5-active');
-                }, 10000);
+                enqueueDynamicBanner({
+                    type: 'last_5_min',
+                    title: 'LAST 5 MINUTES',
+                    teamValues,
+                    fallbackLeft: diffL,
+                    fallbackRight: diffR,
+                    waitForBreakEnd: hasBreak || (currentHalfNum === 1 && absMinute >= halfMins - 0.1),
+                    durationMs: 9000
+                });
             }
         }
-
         // ==========================================
         // 🚨 SUSPENSION TIMERS (SMART LOCAL TICKING)
         // ==========================================
@@ -6048,92 +6388,101 @@ function syncRaidAudio(clock) {
         }
 
         // ==========================================
-        // SUPER 10 / HIGH FIVE CELEBRATION (SMART QUEUE)
+        // SUPER 10 / HIGH FIVE CELEBRATION + DYNAMIC BANNER MONITOR
         // ==========================================
-        
-        // This monitor runs completely independently of Firebase.
-        // It checks twice a second. If a celebration is queued, it waits 
-        // patiently for all animations, epics, and overlays to clear before firing.
-        // This monitor runs completely independently of Firebase.
-        // This monitor runs completely independently of Firebase.
-        setInterval(() => {
-            // 1. Is there ANY overlay, intro, toss, or epic animation playing?
-            const isOverlayActive = document.querySelector('.fs-overlay.show') !== null || 
-                                    document.querySelector('.mi-overlay.show') !== null || 
-                                    document.querySelector('.toss-overlay.show') !== null ||
-                                    matchIntroState.active || 
-                                    remoteTossActive;
-                                    
-            const isBlocked = epicIsPlaying || isOverlayActive;
+        let pendingCelebrations = [];
 
-            // 2. High Priority: Super 10 / High Five Celebrations
-            if (pendingCelebration && !isCelebrationActive && !isBlocked) {
+        setInterval(() => {
+            const busy = isAnyFullscreenOrEpicBusy();
+
+            // If a fullscreen overlay or epic opens while dynamic banner is visible, hide it cleanly
+            if (busy && dynamicBannerActive) {
+                hideDynamicBannerImmediate();
+            }
+
+            // 1. High Priority: Super 10 / High Five Celebrations (strictly blocked during any epic/fullscreen/recent-score)
+            if (pendingCelebrations.length > 0 && !isCelebrationActive && !window.isRecentScoreActive && !busy) {
                 const state = window.latestMatchState;
                 const data = window.latestMatchData;
                 if (state && data) {
+                    const nextCel = pendingCelebrations[0];
+                    // Re-resolve current side in case teams swapped at Half-Time while queued
+                    const curLName = String(data.left_name || '').trim().toUpperCase();
+                    const curRName = String(data.right_name || '').trim().toUpperCase();
+                    let resolvedSide = nextCel.side;
+                    if (nextCel.teamName) {
+                        if (nextCel.teamName === curLName) resolvedSide = 'left';
+                        else if (nextCel.teamName === curRName) resolvedSide = 'right';
+                    }
+
                     const raidActive = state.raidTimerRunning === true || (!isNaN(parseInt(data.raid_clock)) && parseInt(data.raid_clock) > 0 && parseInt(data.raid_clock) < 30);
                     let currentRaidIsLeft = true;
                     const raw = state.currentRaidTeamIsLeft !== undefined ? state.currentRaidTeamIsLeft : state.currentRaidTeamsLeft;
                     if (raw === false || raw === 0 || raw === '0' || raw === 'false') currentRaidIsLeft = false;
 
-                    const isPlayerTeamRaiding = (pendingCelebration.side === 'left' && raidActive && currentRaidIsLeft) || 
-                                                (pendingCelebration.side === 'right' && raidActive && !currentRaidIsLeft);
+                    const isPlayerTeamRaiding = (resolvedSide === 'left' && raidActive && currentRaidIsLeft) ||
+                                                (resolvedSide === 'right' && raidActive && !currentRaidIsLeft);
 
                     if (!isPlayerTeamRaiding) {
-                        triggerCelebration(pendingCelebration.side, pendingCelebration.player, pendingCelebration.text);
-                        pendingCelebration = null;
-                        return; // Halt here to let celebration play
+                        pendingCelebrations.shift();
+                        triggerCelebration(resolvedSide, nextCel.player, nextCel.text);
+                        return;
                     }
                 }
             }
 
-            // 3. Medium Priority: Recent Raid Score (+Points / Empty)
-            if (window.recentScoreQueue && window.recentScoreQueue.length > 0 && !window.isRecentScoreActive && !isBlocked && !isCelebrationActive) {
-                const scoreData = window.recentScoreQueue.shift(); 
+            // 2. Medium Priority: Recent Raid Score (+Points / Empty)
+            if (window.recentScoreQueue && window.recentScoreQueue.length > 0 && !window.isRecentScoreActive && !busy && !isCelebrationActive) {
+                const scoreData = window.recentScoreQueue.shift();
                 playRecentScoreAnimation(scoreData.left, scoreData.right);
             }
 
-        }, 500);
+            // 3. Dynamic Stat Banner (Last 5 Min, Super Raids, Super Tackles, All Outs, Do-or-Die Success)
+            if (dynamicBannerQueue.length > 0 && !dynamicBannerActive && !busy && !lastMatchOver) {
+                const d = window.latestMatchData || {};
+                const breakTitle = (d.break_clock_title || '').trim();
+                const breakTime  = (d.break_clock_time  || '').trim();
+                const hasBreak   = breakTitle.length > 0 && breakTime.length > 0 && breakTime !== '00:00';
+
+                const nextItem = dynamicBannerQueue[0];
+                if (nextItem.waitForBreakEnd && hasBreak) {
+                    return; // Wait until half-time / timeout break finishes
+                }
+                dynamicBannerQueue.shift();
+                renderDynamicBannerNow(nextItem);
+            }
+        }, 400);
 
         function checkCelebrations(state, data) {
             if (!state) return;
-            
-            // If a celebration is currently active or one is already in the waiting room, stop scanning.
-            if (isCelebrationActive || pendingCelebration) return;
 
             let leftRoster = [], rightRoster = [];
-            try { leftRoster = JSON.parse(state.leftRosterJson || '[]'); } catch(e){}
-            try { rightRoster = JSON.parse(state.rightRosterJson || '[]'); } catch(e){}
+            try { leftRoster = JSON.parse(state.leftRosterJson || '[]'); } catch (e) {}
+            try { rightRoster = JSON.parse(state.rightRosterJson || '[]'); } catch (e) {}
 
-            // Scan for New Celebrations
-            const scanTeam = (roster, side) => {
+            const leftTeamName  = String((data && data.left_name)  || '').trim().toUpperCase();
+            const rightTeamName = String((data && data.right_name) || '').trim().toUpperCase();
+
+            const scanTeam = (roster, side, teamName) => {
                 for (const p of roster) {
                     if (!p) continue;
                     const raidPts = parseInt(p.raidPoints) || 0;
                     const tacklePts = parseInt(p.tacklePoints) || 0;
                     const id = String(p.id);
-                    
-                    let text = '';
+
                     if (raidPts >= 10 && !celebratedPlayers.has(id + '_raid')) {
                         celebratedPlayers.add(id + '_raid');
-                        text = 'SUPER 10';
-                    } else if (tacklePts >= 5 && !celebratedPlayers.has(id + '_tackle')) {
-                        celebratedPlayers.add(id + '_tackle');
-                        text = 'HIGH FIVE';
+                        pendingCelebrations.push({ side, teamName, player: p, text: 'SUPER 10' });
                     }
-
-                    if (text) {
-                        // Immediately place it in the queue. 
-                        // The setInterval monitor above will handle perfectly timing the release.
-                        pendingCelebration = { side, player: p, text };
-                        return true; 
+                    if (tacklePts >= 5 && !celebratedPlayers.has(id + '_tackle')) {
+                        celebratedPlayers.add(id + '_tackle');
+                        pendingCelebrations.push({ side, teamName, player: p, text: 'HIGH FIVE' });
                     }
                 }
-                return false;
             };
 
-            if (scanTeam(leftRoster, 'left')) return;
-            if (scanTeam(rightRoster, 'right')) return;
+            scanTeam(leftRoster, 'left', leftTeamName);
+            scanTeam(rightRoster, 'right', rightTeamName);
         }
 
         
@@ -6297,7 +6646,7 @@ function syncRaidAudio(clock) {
                         handleDoOrDie(state, data.raid_clock);
                         handleRaiderNameRotation(state, data, leftColor, rightColor);
                         updateRaidEventPopup(state, data);
-                        handleEventTimeline(state);
+                        handleEventTimeline(state, data);
                     }
                 }
                 const leftName  = data.left_name  || "TEAM A";
@@ -6325,7 +6674,7 @@ function syncRaidAudio(clock) {
                 const leftScore  = data.left_score  || 0;
                 const rightScore = data.right_score || 0;
 
-                if (epicIsPlaying) {
+                if (epicIsPlaying || epicQueue.length > 0) {
                     window.pendingLeftScore  = leftScore;
                     window.pendingRightScore = rightScore;
                 } else {
@@ -6888,6 +7237,14 @@ function syncRaidAudio(clock) {
             const leftDOD  = raidActive && actualLeftRaid  && leftEmpty  >= 2;
             const rightDOD = raidActive && !actualLeftRaid && rightEmpty >= 2;
 
+            // Remember which team is currently attempting a Do-or-Die raid
+            const dNow = window.latestMatchData || {};
+            if (leftDOD) {
+                activeDodRaidInfo = { teamName: String(dNow.left_name || 'TEAM A').trim().toUpperCase(), isLeft: true };
+            } else if (rightDOD) {
+                activeDodRaidInfo = { teamName: String(dNow.right_name || 'TEAM B').trim().toUpperCase(), isLeft: false };
+            }
+
             if (leftDOD) {
                 dodLeftBanner.classList.add('show');
                 leftBar.classList.add('dod-active');
@@ -7225,6 +7582,8 @@ function syncRaidAudio(clock) {
         // ==========================================
         let epicAnimationTimeoutIds = [];
         let epicIsPlaying = false;
+        let epicQueue = [];
+        let epicCooldownUntil = 0;
 
         function createEpicParticles(container) {
             if (!container) return;
@@ -7252,35 +7611,75 @@ function syncRaidAudio(clock) {
             }
         }
 
+        function queueEpicAnimation(eventType) {
+            if (!eventType) return;
+            epicQueue.push(eventType);
+            if (!epicIsPlaying) {
+                playNextEpicFromQueue();
+            }
+        }
+
+        function onSingleEpicComplete() {
+            if (epicQueue.length > 0) {
+                // Immediately play the next queued epic (e.g., ALL OUT right after SUPER RAID)
+                // Score updates remain paused until the ENTIRE queue finishes!
+                playNextEpicFromQueue();
+                return;
+            }
+
+            epicIsPlaying = false;
+            epicCooldownUntil = Date.now() + 700;
+
+            // Flush scoreboard points AFTER all queued epic animations finish
+            if (window.pendingLeftScore !== undefined) {
+                updateScoreWithAnimation('left-score', window.pendingLeftScore, previousLeftScore);
+                previousLeftScore = window.pendingLeftScore;
+                window.pendingLeftScore = undefined;
+            }
+            if (window.pendingRightScore !== undefined) {
+                updateScoreWithAnimation('right-score', window.pendingRightScore, previousRightScore);
+                previousRightScore = window.pendingRightScore;
+                window.pendingRightScore = undefined;
+            }
+        }
+
+        function playNextEpicFromQueue() {
+            if (epicQueue.length === 0) {
+                epicIsPlaying = false;
+                return;
+            }
+            const nextEvent = epicQueue.shift();
+            playEpicAnimation(nextEvent);
+        }
+
         function playEpicAnimation(eventType) {
             epicAnimationTimeoutIds.forEach(id => clearTimeout(id));
             epicAnimationTimeoutIds = [];
             epicIsPlaying = true;
+            if (dynamicBannerActive) hideDynamicBannerImmediate();
 
             if (eventType === 'all_out') {
                 const overlay = document.getElementById('epic-overlay-allout');
                 const eventText = document.getElementById('epic-event-text');
-                if (!overlay || !eventText) return;
+                if (!overlay || !eventText) { onSingleEpicComplete(); return; }
 
-                // --- ADD THIS AUDIO LOGIC ---
                 const aoAudio = eventAudio['all-out'];
                 aoAudio.pause();
                 aoAudio.currentTime = 0;
                 aoAudio.loop = false;
                 allOutLoops = 1;
-                aoAudio.play().catch(e => {});
-                
+                aoAudio.play().catch(() => {});
+
                 if (!aoAudio.dataset.hasListener) {
                     aoAudio.addEventListener('ended', () => {
                         if (allOutLoops < 3) {
                             allOutLoops++;
                             aoAudio.currentTime = 0;
-                            aoAudio.play().catch(e => {});
+                            aoAudio.play().catch(() => {});
                         }
                     });
                     aoAudio.dataset.hasListener = 'true';
                 }
-                // ----------------------------
 
                 eventText.innerText = 'ALL OUT';
 
@@ -7302,18 +7701,7 @@ function syncRaidAudio(clock) {
 
                 epicAnimationTimeoutIds.push(setTimeout(() => {
                     overlay.classList.remove('visible', 'exit');
-                    epicIsPlaying = false;
-
-                    if (window.pendingLeftScore !== undefined) {
-                        updateScoreWithAnimation('left-score', window.pendingLeftScore, previousLeftScore);
-                        previousLeftScore = window.pendingLeftScore;
-                        window.pendingLeftScore = undefined;
-                    }
-                    if (window.pendingRightScore !== undefined) {
-                        updateScoreWithAnimation('right-score', window.pendingRightScore, previousRightScore);
-                        previousRightScore = window.pendingRightScore;
-                        window.pendingRightScore = undefined;
-                    }
+                    onSingleEpicComplete();
                 }, 3800));
 
             } else {
@@ -7321,7 +7709,7 @@ function syncRaidAudio(clock) {
                 const textWrap = document.getElementById('epic-text-wrap');
                 const gifEl = document.getElementById('epic-gif');
                 const particlesContainer = document.getElementById('epic-particles');
-                if (!overlay || !textWrap || !gifEl || !particlesContainer) return;
+                if (!overlay || !textWrap || !gifEl || !particlesContainer) { onSingleEpicComplete(); return; }
 
                 if (gifEl.dataset.blobUrl) {
                     URL.revokeObjectURL(gifEl.dataset.blobUrl);
@@ -7340,11 +7728,11 @@ function syncRaidAudio(clock) {
                 const cacheBuster = isLocal ? '' : ('?t=' + Date.now());
 
                 if (eventType === 'super_raid') {
-                    playEventSound('super-raid'); // <--- ADD THIS LINE
+                    playEventSound('super-raid');
                     textWrap.innerHTML = '<div class="epic-text epic-text-super">SUPER</div><div class="epic-text epic-text-event">RAID</div>';
                     overlay.classList.add('animate-raid');
                 } else if (eventType === 'super_tackle') {
-                    playEventSound('super-tackle'); // <--- ADD THIS LINE
+                    playEventSound('super-tackle');
                     textWrap.innerHTML = '<div class="epic-text epic-text-super">SUPER</div><div class="epic-text epic-text-event">TACKLE</div>';
                     overlay.classList.add('animate-tackle');
                 }
@@ -7381,23 +7769,13 @@ function syncRaidAudio(clock) {
                     overlay.classList.remove('visible', 'slide-down', 'animate-raid', 'animate-tackle');
                     overlay.style.transform = '';
                     particlesContainer.innerHTML = '';
-                    epicIsPlaying = false;
 
                     if (gifEl.dataset.blobUrl) {
                         URL.revokeObjectURL(gifEl.dataset.blobUrl);
                         gifEl.dataset.blobUrl = '';
                     }
 
-                    if (window.pendingLeftScore !== undefined) {
-                        updateScoreWithAnimation('left-score', window.pendingLeftScore, previousLeftScore);
-                        previousLeftScore = window.pendingLeftScore;
-                        window.pendingLeftScore = undefined;
-                    }
-                    if (window.pendingRightScore !== undefined) {
-                        updateScoreWithAnimation('right-score', window.pendingRightScore, previousRightScore);
-                        previousRightScore = window.pendingRightScore;
-                        window.pendingRightScore = undefined;
-                    }
+                    onSingleEpicComplete();
                 }, 4500));
             }
         }
@@ -7894,7 +8272,7 @@ function syncRaidAudio(clock) {
 
         function handleMatchIntroScreen(data, state) {
             if (!data) return;
-            if (remoteTossActive) return;
+            if (remoteTossActive || remoteTossGraceTimer) return;
             const overlayScreen = String(data.overlay_screen || '').trim().toLowerCase();
             const overlayOpen = overlayScreen.length > 0 && overlayScreen !== 'none' && overlayScreen !== 'null';
             const notStarted = miIsMatchNotStarted(data, state);
