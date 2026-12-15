@@ -2181,145 +2181,372 @@
         }
 
         /* ============================================================
-           VIEW A: ROAD TO THE FINAL BRACKET (MOBILE-READABLE BROADCAST)
+           VIEW A: ROAD TO THE FINAL — SINGLE SCREEN (UPCOMING MATCHES THEME)
            ============================================================ */
-        #tournament-hub-overlay.view-road .trn-content { padding-top: 8px; }
-        #tournament-hub-overlay.view-road .trn-header-wrap { margin-bottom: 10px; }
-        #tournament-hub-overlay.view-road .trn-header-box { height: 62px; font-size: 34px; }
-        #tournament-hub-overlay.view-road .trn-header-slash { height: 60px; }
+        #tournament-hub-overlay.view-road .trn-content,
+        #tournament-hub-overlay.view-table-wide .trn-content { padding-top: 8px; }
+        #tournament-hub-overlay.view-road .trn-header-wrap,
+        #tournament-hub-overlay.view-table-wide .trn-header-wrap { margin-bottom: 10px; }
+        #tournament-hub-overlay.view-road .trn-header-box,
+        #tournament-hub-overlay.view-table-wide .trn-header-box { height: 62px; font-size: 34px; }
+        #tournament-hub-overlay.view-road .trn-header-slash,
+        #tournament-hub-overlay.view-table-wide .trn-header-slash { height: 60px; }
         #tournament-hub-overlay.view-road .trn-glass-card {
             width: 1820px;
-            height: 780px;
+            height: 785px;
         }
-        #tournament-hub-overlay.view-road .trn-notch-wrap { margin-bottom: 8px; }
-        #tournament-hub-overlay.view-road .trn-notch-border { width: 880px; height: 70px; }
-        #tournament-hub-overlay.view-road .trn-notch-title { font-size: 28px; }
-        #tournament-hub-overlay.view-road .trn-notch-pill { font-size: 15px; padding: 4px 36px; }
-        #tournament-hub-overlay.view-road .trn-body { padding: 8px 22px 18px; }
+        #tournament-hub-overlay.view-table-wide .trn-glass-card {
+            width: 1760px;
+            height: 760px;
+        }
+        #tournament-hub-overlay.view-road .trn-notch-wrap,
+        #tournament-hub-overlay.view-table-wide .trn-notch-wrap { margin-bottom: 8px; }
+        #tournament-hub-overlay.view-road .trn-notch-border,
+        #tournament-hub-overlay.view-table-wide .trn-notch-border { width: 880px; height: 70px; }
+        #tournament-hub-overlay.view-road .trn-notch-title,
+        #tournament-hub-overlay.view-table-wide .trn-notch-title { font-size: 28px; }
+        #tournament-hub-overlay.view-road .trn-notch-pill,
+        #tournament-hub-overlay.view-table-wide .trn-notch-pill { font-size: 15px; padding: 4px 36px; }
+        #tournament-hub-overlay.view-road .trn-body { padding: 8px 24px 18px; gap: 14px; }
+        #tournament-hub-overlay.view-table-wide .trn-body { padding: 8px 24px 18px; }
 
-        #tournament-hub-overlay .trn-bracket-stage {
+        #tournament-hub-overlay .trn-road-wrap {
             display: flex;
-            align-items: stretch;
-            justify-content: center;
-            gap: 16px;
+            flex-direction: column;
             width: 100%;
             height: 100%;
-            animation: trnSlideFade 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            gap: 14px;
         }
-        @keyframes trnSlideFade {
-            from { opacity: 0; transform: translateY(14px) scale(0.985); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
+
+        /* Top Group Qualifiers Strip (League Format) */
+        #tournament-hub-overlay .trn-rf-groups-strip {
+            display: grid;
+            gap: 12px;
+            width: 100%;
+            flex-shrink: 0;
         }
-        #tournament-hub-overlay .trn-b-col {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 16px;
-        }
-        #tournament-hub-overlay .trn-b-col-title {
-            text-align: center;
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: 1.6px;
-            text-transform: uppercase;
-            color: #7DD3FC;
-            margin-bottom: 4px;
-            white-space: nowrap;
-        }
-        #tournament-hub-overlay .trn-b-card,
-        #tournament-hub-overlay .trn-b-pool {
-            background: linear-gradient(180deg, rgba(24, 34, 60, 0.90) 0%, rgba(11, 16, 34, 0.96) 100%);
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-2 { grid-template-columns: repeat(2, 1fr); }
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-3 { grid-template-columns: repeat(3, 1fr); }
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-4 { grid-template-columns: repeat(4, 1fr); }
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-8 { grid-template-columns: repeat(4, 1fr); gap: 8px 12px; }
+
+        #tournament-hub-overlay .trn-rf-grp-box {
+            background: linear-gradient(180deg, rgba(24, 34, 62, 0.90) 0%, rgba(10, 15, 32, 0.95) 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.18);
-            border-radius: 14px;
-            padding: 13px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
         }
-        #tournament-hub-overlay .trn-b-card.final-card {
-            border: 2.5px solid #FBBF24;
-            background: linear-gradient(180deg, rgba(58, 42, 16, 0.90) 0%, rgba(16, 18, 36, 0.97) 100%);
-            box-shadow: 0 0 32px rgba(251, 191, 36, 0.34), 0 12px 26px rgba(0, 0, 0, 0.65);
-        }
-        #tournament-hub-overlay .trn-b-meta {
+        #tournament-hub-overlay .trn-rf-grp-head {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            font-size: 13px;
+            justify-content: space-between;
+            padding: 5px 14px;
+            background: linear-gradient(90deg, rgba(76, 29, 149, 0.88) 0%, rgba(14, 116, 144, 0.78) 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 14px;
             font-weight: 800;
-            color: #94A3B8;
-            letter-spacing: 0.7px;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-        #tournament-hub-overlay .trn-b-meta .meta-live {
-            color: #FCA5A5;
-            background: rgba(220, 38, 38, 0.28);
-            border: 1px solid rgba(248, 113, 113, 0.65);
-            padding: 2px 8px;
-            border-radius: 5px;
-        }
-        #tournament-hub-overlay .trn-b-meta .meta-done { color: #4ADE80; }
-        #tournament-hub-overlay .trn-b-pool-title {
-            text-align: center;
-            font-size: 17px;
-            font-weight: 800;
-            color: #38BDF8;
             letter-spacing: 1.4px;
             text-transform: uppercase;
-            padding-bottom: 6px;
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
         }
-        #tournament-hub-overlay .trn-b-slot {
+        #tournament-hub-overlay .trn-rf-grp-head span:last-child {
+            font-size: 11.5px;
+            color: #7DD3FC;
+            letter-spacing: 0.8px;
+        }
+        #tournament-hub-overlay .trn-rf-grp-pills {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 8px 10px;
+        }
+        #tournament-hub-overlay .trn-rf-grp-pill {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 11px 13px;
-            border-radius: 9px;
-            background: rgba(255, 255, 255, 0.06);
-            border-left: 5px solid #64748B;
-            font-size: 20px;
+            gap: 6px;
+            padding: 6px 10px 6px 14px;
+            background: linear-gradient(180deg, rgba(28, 38, 66, 0.88) 0%, rgba(12, 18, 36, 0.94) 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+            overflow: hidden;
+        }
+        #tournament-hub-overlay .trn-rf-grp-pill.is-qual {
+            border-top-color: rgba(74, 222, 128, 0.55);
+            border-bottom-color: rgba(74, 222, 128, 0.45);
+        }
+        #tournament-hub-overlay .trn-rf-grp-pill-tint {
+            position: absolute;
+            top: 0; bottom: 0; left: 0;
+            width: 85px;
+            opacity: 0.36;
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(to right, black 0%, transparent 100%);
+            mask-image: linear-gradient(to right, black 0%, transparent 100%);
+        }
+        #tournament-hub-overlay .trn-rf-grp-pill-bar {
+            position: absolute;
+            top: 0; bottom: 0; left: 4px;
+            width: 4px;
+            transform: skewX(-10deg);
+        }
+        #tournament-hub-overlay .trn-rf-grp-pill-name {
+            position: relative;
+            z-index: 2;
+            font-size: 16.5px;
             font-weight: 800;
             color: #FFFFFF;
-        }
-        #tournament-hub-overlay .trn-b-slot.winner {
-            background: rgba(251, 191, 36, 0.18);
-            border: 1.5px solid rgba(251, 191, 36, 0.70);
-            border-left-width: 5px;
-            color: #FEF3C7;
-        }
-        #tournament-hub-overlay .trn-b-slot.placeholder {
-            color: #94A3B8;
-            font-style: italic;
-            font-weight: 700;
-            font-size: 17px;
-        }
-        #tournament-hub-overlay .trn-b-slot-name {
-            flex: 1;
-            min-width: 0;
+            text-transform: uppercase;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            text-transform: uppercase;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
         }
-        #tournament-hub-overlay .trn-b-slot-score {
+        #tournament-hub-overlay .trn-rf-grp-pill-pts {
+            position: relative;
+            z-index: 2;
+            font-size: 15px;
             font-weight: 900;
             color: #FDE047;
             font-variant-numeric: tabular-nums;
             flex-shrink: 0;
         }
-        #tournament-hub-overlay .trn-b-center {
-            flex: 0 0 340px;
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-8 .trn-rf-grp-head { padding: 3px 10px; font-size: 12.5px; }
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-8 .trn-rf-grp-pills { padding: 5px 8px; gap: 5px; }
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-8 .trn-rf-grp-pill { padding: 4px 8px 4px 11px; }
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-8 .trn-rf-grp-pill-name { font-size: 14.5px; }
+        #tournament-hub-overlay .trn-rf-groups-strip.gs-8 .trn-rf-grp-pill-pts { font-size: 13.5px; }
+
+        /* Main Left-to-Right Knockout Flow */
+        #tournament-hub-overlay .trn-rf-flow {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 18px;
+            width: 100%;
+        }
+        #tournament-hub-overlay .trn-rf-col {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 14px;
+            position: relative;
+        }
+        #tournament-hub-overlay .trn-rf-col-title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: #7DD3FC;
+            padding: 5px 16px;
+            margin: 0 auto 2px;
+            background: rgba(14, 24, 52, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+            white-space: nowrap;
+        }
+        #tournament-hub-overlay .trn-rf-col-title.gold {
+            color: #FDE047;
+            border-color: rgba(251, 191, 36, 0.55);
+            background: rgba(58, 42, 14, 0.65);
+        }
+        #tournament-hub-overlay .trn-rf-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            flex-shrink: 0;
+            font-size: 28px;
+            color: rgba(125, 211, 252, 0.55);
+            text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+        }
+
+        /* Upcoming-Matches-Style Beveled Matchup Bar for Road to Final */
+        #tournament-hub-overlay .trn-rf-bar {
+            display: flex;
+            align-items: stretch;
+            height: 76px;
+            width: 100%;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+        }
+        #tournament-hub-overlay .trn-rf-bar.is-sf { height: 92px; }
+        #tournament-hub-overlay .trn-rf-bar.is-final {
+            height: 94px;
+            filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.34)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.7));
+        }
+        #tournament-hub-overlay .trn-rf-bar.is-live {
+            filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.40)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+        }
+        #tournament-hub-overlay .trn-rf-meta {
+            width: 98px;
+            flex-shrink: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 14px;
+            padding: 0 14px 0 8px;
+            background: linear-gradient(180deg, rgba(44, 30, 82, 0.95) 0%, rgba(20, 14, 46, 0.97) 100%);
+            border-left: 4px solid #38BDF8;
+            clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+        }
+        #tournament-hub-overlay .trn-rf-bar.is-final .trn-rf-meta {
+            border-left-color: #FBBF24;
+            background: linear-gradient(180deg, rgba(113, 63, 18, 0.95) 0%, rgba(42, 24, 8, 0.97) 100%);
+        }
+        #tournament-hub-overlay .trn-rf-bar.is-live .trn-rf-meta {
+            border-left-color: #EF4444;
+            background: linear-gradient(180deg, rgba(153, 27, 27, 0.95) 0%, rgba(69, 10, 10, 0.97) 100%);
+        }
+        #tournament-hub-overlay .trn-rf-meta-num {
+            font-size: 16px;
+            font-weight: 800;
+            color: #FFFFFF;
+            letter-spacing: 0.6px;
+            line-height: 1.05;
+        }
+        #tournament-hub-overlay .trn-rf-meta-tag {
+            font-size: 11px;
+            font-weight: 800;
+            color: #7DD3FC;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        #tournament-hub-overlay .trn-rf-bar.is-final .trn-rf-meta-tag { color: #FDE047; }
+        #tournament-hub-overlay .trn-rf-bar.is-live .trn-rf-meta-tag { color: #FECACA; }
+
+        #tournament-hub-overlay .trn-rf-match {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: stretch;
+            margin-left: -12px;
+        }
+        #tournament-hub-overlay .trn-rf-team {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 22px;
+            background: linear-gradient(180deg, rgba(28, 38, 66, 0.92) 0%, rgba(12, 18, 36, 0.96) 100%);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
+            overflow: hidden;
+        }
+        #tournament-hub-overlay .trn-rf-bar.is-final .trn-rf-team {
+            border-top-color: rgba(251, 191, 36, 0.72);
+            border-bottom-color: rgba(251, 191, 36, 0.65);
+        }
+        #tournament-hub-overlay .trn-rf-team.left {
+            justify-content: flex-end;
+            text-align: right;
+            clip-path: polygon(14px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+            padding-left: 24px;
+            padding-right: 22px;
+        }
+        #tournament-hub-overlay .trn-rf-team.right {
+            justify-content: flex-start;
+            text-align: left;
+            clip-path: polygon(12px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+            padding-left: 22px;
+            padding-right: 24px;
+        }
+        #tournament-hub-overlay .trn-rf-team.winner {
+            background: linear-gradient(180deg, rgba(64, 52, 22, 0.94) 0%, rgba(28, 22, 10, 0.96) 100%);
+            border-top-color: #FBBF24;
+            border-bottom-color: #FBBF24;
+        }
+        #tournament-hub-overlay .trn-rf-team-tint {
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 130px;
+            opacity: 0.42;
+            pointer-events: none;
+        }
+        #tournament-hub-overlay .trn-rf-team.left .trn-rf-team-tint {
+            left: 0;
+            -webkit-mask-image: linear-gradient(to right, black 0%, transparent 100%);
+            mask-image: linear-gradient(to right, black 0%, transparent 100%);
+        }
+        #tournament-hub-overlay .trn-rf-team.right .trn-rf-team-tint {
+            right: 0;
+            -webkit-mask-image: linear-gradient(to left, black 0%, transparent 100%);
+            mask-image: linear-gradient(to left, black 0%, transparent 100%);
+        }
+        #tournament-hub-overlay .trn-rf-team-bar {
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 6px;
+        }
+        #tournament-hub-overlay .trn-rf-team.left .trn-rf-team-bar  { left: 7px; transform: skewX(-10deg); }
+        #tournament-hub-overlay .trn-rf-team.right .trn-rf-team-bar { right: 7px; transform: skewX(-10deg); }
+        #tournament-hub-overlay .trn-rf-tname {
+            position: relative;
+            z-index: 2;
+            font-size: 20px;
+            font-weight: 800;
+            color: #FFFFFF;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+        }
+        #tournament-hub-overlay .trn-rf-bar.is-sf .trn-rf-tname,
+        #tournament-hub-overlay .trn-rf-bar.is-final .trn-rf-tname { font-size: 22px; }
+        #tournament-hub-overlay .trn-rf-team.placeholder .trn-rf-tname {
+            color: #94A3B8;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 17px;
+        }
+        #tournament-hub-overlay .trn-rf-team.winner .trn-rf-tname { color: #FEF08A; }
+
+        #tournament-hub-overlay .trn-rf-vs {
+            width: 84px;
+            margin: 0 -12px;
+            flex-shrink: 0;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #4C1D95 0%, #1E1044 100%);
+            border-top: 1.5px solid rgba(192, 132, 252, 0.75);
+            border-bottom: 1.5px solid rgba(56, 189, 248, 0.75);
+            clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+            font-size: 21px;
+            font-weight: 900;
+            color: #FDE047;
+            letter-spacing: 0.6px;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 10px rgba(253, 224, 71, 0.55);
+        }
+        #tournament-hub-overlay .trn-rf-bar.is-final .trn-rf-vs {
+            width: 94px;
+            font-size: 23px;
+            border-top-color: #FBBF24;
+            border-bottom-color: #FBBF24;
+        }
+
+        /* Final / Champion Showcase Column */
+        #tournament-hub-overlay .trn-rf-final-col {
+            flex: 1.05;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
         }
         #tournament-hub-overlay .trn-b-trophy {
             width: 96px;
@@ -2339,79 +2566,125 @@
             box-shadow: 0 0 36px rgba(251, 191, 36, 0.60);
         }
         #tournament-hub-overlay .trn-b-champ {
-            width: 100%;
+            width: 92%;
             text-align: center;
-            padding: 12px 16px;
-            border-radius: 12px;
-            background: linear-gradient(180deg, rgba(251, 191, 36, 0.24) 0%, rgba(161, 98, 7, 0.20) 100%);
-            border: 1.5px solid rgba(251, 191, 36, 0.70);
+            padding: 13px 20px;
+            background: linear-gradient(180deg, rgba(251, 191, 36, 0.24) 0%, rgba(120, 53, 15, 0.30) 100%);
+            border-top: 2px solid #FBBF24;
+            border-bottom: 2px solid #FBBF24;
+            clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
         }
         #tournament-hub-overlay .trn-b-champ small {
             display: block;
             font-size: 13px;
             font-weight: 800;
-            letter-spacing: 2px;
+            letter-spacing: 2.2px;
             color: #FDE047;
             text-transform: uppercase;
         }
         #tournament-hub-overlay .trn-b-champ strong {
             display: block;
-            font-size: 26px;
+            font-size: 28px;
             font-weight: 900;
             color: #FFFFFF;
             text-transform: uppercase;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            margin-top: 3px;
+            margin-top: 2px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
         }
 
-        /* 7-column dense mode (e.g. 32-team R16 knockout slide) — still mobile-readable */
-        #tournament-hub-overlay .trn-bracket-stage.is-dense { gap: 10px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-col { gap: 9px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-center { flex: 0 0 260px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-card { padding: 8px 10px; gap: 5px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-meta { font-size: 11.5px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-slot { padding: 7px 9px; font-size: 16px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-slot.placeholder { font-size: 14px; }
-        #tournament-hub-overlay .trn-bracket-stage.is-dense .trn-b-col-title { font-size: 14px; }
+        /* Dense 4-column knockout (16-32 teams with Round of 16) */
+        #tournament-hub-overlay .trn-rf-flow.is-4col { gap: 10px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-arrow { width: 16px; font-size: 20px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-col { gap: 7px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-col-title { font-size: 13.5px; padding: 4px 12px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-bar { height: 52px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-bar.is-sf { height: 74px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-bar.is-final { height: 80px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-meta { width: 72px; padding: 0 10px 0 6px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-meta-num { font-size: 13.5px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-meta-tag { font-size: 9.5px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-team { padding: 0 14px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-tname { font-size: 16.5px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-team.placeholder .trn-rf-tname { font-size: 14.5px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-rf-vs { width: 64px; font-size: 16px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-b-trophy { width: 78px; height: 78px; font-size: 36px; }
+        #tournament-hub-overlay .trn-rf-flow.is-4col .trn-b-champ strong { font-size: 23px; }
 
-        /* Group Qualifiers Slide (2x2 for 4 groups, 4x2 for 5-8 groups) */
-        #tournament-hub-overlay .trn-road-groups-grid {
-            display: grid;
-            gap: 18px;
+        /* Round Robin Pool Standings Mini-Rows inside Road to Final */
+        #tournament-hub-overlay .trn-rf-pool-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
             width: 100%;
-            height: 100%;
+        }
+        #tournament-hub-overlay .trn-rf-pool-row {
+            display: flex;
             align-items: stretch;
-            animation: trnSlideFade 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            height: 56px;
+            width: 100%;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
         }
-        #tournament-hub-overlay .trn-road-groups-grid.rg-2x2 {
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(2, 1fr);
+        #tournament-hub-overlay .trn-rf-pool-rank {
+            width: 66px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-right: 8px;
+            background: linear-gradient(180deg, rgba(44, 30, 82, 0.95) 0%, rgba(20, 14, 46, 0.97) 100%);
+            border-left: 4px solid #38BDF8;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+            font-size: 19px;
+            font-weight: 800;
+            color: #FFFFFF;
         }
-        #tournament-hub-overlay .trn-road-groups-grid.rg-4x2 {
-            grid-template-columns: repeat(4, 1fr);
-            grid-template-rows: repeat(2, 1fr);
-            gap: 14px;
-        }
-        #tournament-hub-overlay .trn-road-groups-grid .trn-b-pool {
-            padding: 14px 18px;
+        #tournament-hub-overlay .trn-rf-pool-row.is-qual .trn-rf-pool-rank { border-left-color: #22C55E; }
+        #tournament-hub-overlay .trn-rf-pool-body {
+            flex: 1;
+            min-width: 0;
+            margin-left: -10px;
+            position: relative;
+            display: flex;
+            align-items: center;
             justify-content: space-between;
+            padding: 0 22px 0 26px;
+            background: linear-gradient(180deg, rgba(28, 38, 66, 0.92) 0%, rgba(12, 18, 36, 0.96) 100%);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.20);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.16);
+            clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+            overflow: hidden;
         }
-        #tournament-hub-overlay .trn-road-groups-grid .trn-b-pool-title {
+        #tournament-hub-overlay .trn-rf-pool-pts {
+            width: 96px;
+            flex-shrink: 0;
+            margin-left: -10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-left: 8px;
+            background: linear-gradient(180deg, #4C1D95 0%, #1E1044 100%);
+            border-top: 1.5px solid rgba(192, 132, 252, 0.72);
+            border-bottom: 1.5px solid rgba(56, 189, 248, 0.72);
+            border-right: 4px solid #FBBF24;
+            clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
             font-size: 20px;
-            padding-bottom: 8px;
+            font-weight: 900;
+            color: #FDE047;
         }
-        #tournament-hub-overlay .trn-road-groups-grid .trn-b-slot {
-            font-size: 21px;
-            padding: 10px 14px;
+
+        /* 32-Team Direct Knockout (Round of 32 Grid + Playoff Path) */
+        #tournament-hub-overlay .trn-rf-r32-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            width: 100%;
         }
-        #tournament-hub-overlay .trn-road-groups-grid.rg-4x2 .trn-b-pool { padding: 10px 12px; gap: 6px; }
-        #tournament-hub-overlay .trn-road-groups-grid.rg-4x2 .trn-b-pool-title { font-size: 16px; padding-bottom: 5px; }
-        #tournament-hub-overlay .trn-road-groups-grid.rg-4x2 .trn-b-slot { font-size: 16.5px; padding: 7px 10px; }
 
         /* ============================================================
-           VIEW B: POINTS TABLE
+           VIEW B: POINTS TABLE — UPCOMING MATCHES BEVELED BAR THEME
            ============================================================ */
         #tournament-hub-overlay .trn-table-wrap {
             display: flex;
@@ -2428,96 +2701,164 @@
             min-height: 0;
             align-items: stretch;
         }
-        #tournament-hub-overlay .trn-table-grid.cols-1 { grid-template-columns: 1fr; }
+        #tournament-hub-overlay .trn-table-grid.cols-1 {
+            grid-template-columns: 1fr;
+            max-width: 1380px;
+            width: 100%;
+            margin: 0 auto;
+        }
         #tournament-hub-overlay .trn-table-grid.cols-2 { grid-template-columns: 1fr 1fr; }
-        #tournament-hub-overlay .trn-table-grid.cols-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+        #tournament-hub-overlay .trn-table-grid.cols-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px 18px; }
 
-        #tournament-hub-overlay .trn-table-box {
-            background: rgba(8, 12, 26, 0.65);
-            border: 1.5px solid rgba(255, 255, 255, 0.16);
-            border-radius: 14px;
-            overflow: hidden;
+        #tournament-hub-overlay .trn-pt-panel {
             display: flex;
             flex-direction: column;
+            gap: 8px;
+            min-height: 0;
         }
-        #tournament-hub-overlay .trn-table-group-head {
-            padding: 8px 18px;
-            background: linear-gradient(90deg, rgba(107, 33, 168, 0.72), rgba(14, 116, 144, 0.72));
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
-            font-size: 17px;
+        #tournament-hub-overlay .trn-pt-group-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 20px;
+            background: linear-gradient(90deg, rgba(76, 29, 149, 0.90) 0%, rgba(14, 116, 144, 0.80) 100%);
+            border-left: 4px solid #38BDF8;
+            clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+            font-size: 16px;
             font-weight: 800;
             letter-spacing: 1.6px;
             text-transform: uppercase;
             color: #FFFFFF;
+        }
+
+        /* Column Header Bar */
+        #tournament-hub-overlay .trn-pt-head {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-        }
-        #tournament-hub-overlay table.trn-tbl {
+            height: 36px;
             width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-        }
-        #tournament-hub-overlay table.trn-tbl thead th {
-            background: rgba(30, 41, 74, 0.92);
-            color: #CBD5E1;
-            font-size: 14px;
+            color: #94A3B8;
+            font-size: 13.5px;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 1.2px;
             text-transform: uppercase;
-            padding: 11px 8px;
+        }
+        #tournament-hub-overlay .trn-pt-head-rank {
+            width: 96px;
             text-align: center;
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
+            padding-right: 12px;
+            flex-shrink: 0;
         }
-        #tournament-hub-overlay table.trn-tbl thead th.col-team { text-align: left; padding-left: 16px; width: 40%; }
-        #tournament-hub-overlay table.trn-tbl tbody tr {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.02);
+        #tournament-hub-overlay .trn-pt-head-main {
+            flex: 1;
+            min-width: 0;
+            margin-left: -12px;
+            display: flex;
+            align-items: center;
+            padding: 0 22px 0 30px;
         }
-        #tournament-hub-overlay table.trn-tbl tbody tr.qual-row {
-            background: rgba(34, 197, 94, 0.14);
-        }
-        #tournament-hub-overlay table.trn-tbl tbody td {
-            padding: 11px 8px;
+        #tournament-hub-overlay .trn-pt-head-team { flex: 1; text-align: left; }
+        #tournament-hub-overlay .trn-pt-head-cols { display: flex; align-items: center; flex-shrink: 0; }
+        #tournament-hub-overlay .trn-pt-head-cols span { width: 72px; text-align: center; }
+        #tournament-hub-overlay .trn-pt-head-pts {
+            width: 132px;
+            margin-left: -12px;
+            padding-left: 12px;
             text-align: center;
-            font-size: 20px;
-            font-weight: 700;
-            color: #F8FAFC;
+            color: #FDE047;
+            flex-shrink: 0;
+        }
+
+        /* Beveled Standings Rows */
+        #tournament-hub-overlay .trn-pt-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            justify-content: center;
+        }
+        #tournament-hub-overlay .trn-pt-row {
+            display: flex;
+            align-items: stretch;
+            height: 64px;
+            width: 100%;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+        }
+        #tournament-hub-overlay .trn-pt-rank {
+            width: 96px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-right: 12px;
+            background: linear-gradient(180deg, rgba(44, 30, 82, 0.94) 0%, rgba(20, 14, 46, 0.96) 100%);
+            border-left: 4px solid #38BDF8;
+            clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%);
+            font-size: 24px;
+            font-weight: 900;
+            color: #FFFFFF;
             font-variant-numeric: tabular-nums;
         }
-        #tournament-hub-overlay table.trn-tbl tbody td.col-rank { font-weight: 800; color: #94A3B8; }
-        #tournament-hub-overlay table.trn-tbl tbody td.col-team {
-            text-align: left;
-            padding-left: 14px;
-            font-weight: 800;
-            text-transform: uppercase;
+        #tournament-hub-overlay .trn-pt-row.qual-row .trn-pt-rank {
+            border-left-color: #22C55E;
+            color: #4ADE80;
         }
-        #tournament-hub-overlay table.trn-tbl tbody td.col-pts {
-            font-weight: 900;
-            font-size: 23px;
-            color: #FDE047;
-            background: rgba(251, 191, 36, 0.10);
+        #tournament-hub-overlay .trn-pt-main {
+            flex: 1;
+            min-width: 0;
+            margin-left: -12px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 22px 0 30px;
+            background: linear-gradient(180deg, rgba(28, 38, 66, 0.92) 0%, rgba(12, 18, 36, 0.96) 100%);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
+            clip-path: polygon(16px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+            overflow: hidden;
         }
-        #tournament-hub-overlay .trn-team-cell {
+        #tournament-hub-overlay .trn-pt-row.qual-row .trn-pt-main {
+            border-top-color: rgba(74, 222, 128, 0.45);
+            border-bottom-color: rgba(74, 222, 128, 0.35);
+        }
+        #tournament-hub-overlay .trn-pt-tint {
+            position: absolute;
+            top: 0; bottom: 0; left: 0;
+            width: 240px;
+            opacity: 0.40;
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(to right, black 0%, transparent 100%);
+            mask-image: linear-gradient(to right, black 0%, transparent 100%);
+        }
+        #tournament-hub-overlay .trn-pt-bar {
+            position: absolute;
+            top: 0; bottom: 0; left: 10px;
+            width: 7px;
+            transform: skewX(-12deg);
+        }
+        #tournament-hub-overlay .trn-pt-team {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 0;
             display: flex;
             align-items: center;
             gap: 10px;
-            min-width: 0;
+            padding-right: 12px;
         }
-        #tournament-hub-overlay .trn-team-swatch {
-            width: 6px;
-            height: 24px;
-            border-radius: 3px;
-            flex-shrink: 0;
-        }
-        #tournament-hub-overlay .trn-team-name {
+        #tournament-hub-overlay .trn-pt-tname {
+            font-size: 22px;
+            font-weight: 800;
+            color: #FFFFFF;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            flex: 1;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
         }
         #tournament-hub-overlay .trn-q-badge {
-            padding: 2px 7px;
+            padding: 2px 8px;
             border-radius: 5px;
             background: #22C55E;
             color: #052E16;
@@ -2525,11 +2866,68 @@
             font-weight: 900;
             flex-shrink: 0;
         }
-        /* Compact rows when 2x2 or >8 teams */
-        #tournament-hub-overlay .trn-table-grid.is-compact table.trn-tbl thead th { font-size: 12px; padding: 6px 5px; }
-        #tournament-hub-overlay .trn-table-grid.is-compact table.trn-tbl tbody td { font-size: 15px; padding: 6px 5px; }
-        #tournament-hub-overlay .trn-table-grid.is-compact table.trn-tbl tbody td.col-pts { font-size: 17px; }
-        #tournament-hub-overlay .trn-table-grid.is-compact .trn-team-swatch { height: 16px; width: 5px; }
+        #tournament-hub-overlay .trn-pt-stats {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        #tournament-hub-overlay .trn-pt-stat {
+            width: 72px;
+            text-align: center;
+            font-size: 21px;
+            font-weight: 800;
+            color: #F1F5F9;
+            font-variant-numeric: tabular-nums;
+        }
+        #tournament-hub-overlay .trn-pt-stat.sd-pos { color: #4ADE80; }
+        #tournament-hub-overlay .trn-pt-stat.sd-neg { color: #F87171; }
+        #tournament-hub-overlay .trn-pt-pts {
+            width: 132px;
+            flex-shrink: 0;
+            margin-left: -12px;
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #4C1D95 0%, #1E1044 100%);
+            border-top: 1.5px solid rgba(192, 132, 252, 0.75);
+            border-bottom: 1.5px solid rgba(56, 189, 248, 0.75);
+            border-right: 4px solid #FBBF24;
+            clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+            font-size: 27px;
+            font-weight: 900;
+            color: #FDE047;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 12px rgba(253, 224, 71, 0.55);
+        }
+
+        /* Auto-density scaling for 7-10 teams or 2-group / 4-group tables */
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-rows { gap: 7px; }
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-row { height: 50px; }
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-rank { width: 76px; font-size: 20px; }
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-head-rank { width: 76px; }
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-tname { font-size: 19px; }
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-stat,
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-head-cols span { width: 54px; font-size: 18px; }
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-pts,
+        #tournament-hub-overlay .trn-table-grid.is-med .trn-pt-head-pts { width: 102px; font-size: 22px; }
+
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-panel { gap: 4px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-group-head { padding: 4px 14px; font-size: 14px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-head { height: 24px; font-size: 11.5px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-rows { gap: 5px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-row { height: 42px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-rank,
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-head-rank { width: 58px; font-size: 16px; padding-right: 8px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-main,
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-head-main { padding: 0 12px 0 22px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-tname { font-size: 16.5px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-stat,
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-head-cols span { width: 42px; font-size: 15.5px; }
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-pts,
+        #tournament-hub-overlay .trn-table-grid.is-compact .trn-pt-head-pts { width: 78px; font-size: 19px; padding-left: 8px; }
 
         #tournament-hub-overlay .trn-pkl-bar {
             display: flex;
@@ -2811,78 +3209,106 @@
         }
 
         /* ============================================================
-           VIEW E & F: TOP 5 RAIDERS / TOP 5 DEFENDERS
+           VIEW E & F: TOP 5 RAIDERS / DEFENDERS (UPCOMING MATCHES THEME)
            ============================================================ */
         #tournament-hub-overlay .trn-leaders-list {
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 14px;
+            gap: 15px;
             width: 100%;
-            max-width: 1360px;
+            max-width: 1380px;
             margin: 0 auto;
         }
         #tournament-hub-overlay .trn-leader-row {
             display: flex;
             align-items: stretch;
-            height: 88px;
+            height: 86px;
             width: 100%;
             filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
         }
+        #tournament-hub-overlay .trn-leader-row.rank-1 {
+            filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.28)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+        }
         #tournament-hub-overlay .trn-leader-rank {
-            width: 110px;
+            width: 168px;
             flex-shrink: 0;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 36px;
+            padding: 0 22px 0 12px;
+            background: linear-gradient(180deg, rgba(44, 30, 82, 0.94) 0%, rgba(20, 14, 46, 0.96) 100%);
+            border-left: 4px solid var(--rank-color, #38BDF8);
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%);
+        }
+        #tournament-hub-overlay .trn-leader-rank-num {
+            font-size: 32px;
             font-weight: 900;
             color: #FFFFFF;
-            background: linear-gradient(180deg, rgba(36, 46, 78, 0.95) 0%, rgba(16, 22, 42, 0.98) 100%);
-            clip-path: polygon(16px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-            border-top: 2px solid var(--rank-color, #38BDF8);
-            border-bottom: 2px solid var(--rank-color, #38BDF8);
-            text-shadow: 0 0 16px var(--rank-color, #38BDF8);
-            padding-right: 8px;
+            line-height: 1;
+            letter-spacing: 0.6px;
         }
-        #tournament-hub-overlay .trn-leader-row.rank-1 .trn-leader-rank {
-            background: linear-gradient(180deg, #FDE047 0%, #CA8A04 100%);
-            color: #1C1303;
-            text-shadow: none;
+        #tournament-hub-overlay .trn-leader-row.rank-1 .trn-leader-rank-num {
+            color: #FDE047;
+            text-shadow: 0 0 14px rgba(253, 224, 71, 0.55);
         }
+        #tournament-hub-overlay .trn-leader-rank-sub {
+            font-size: 11px;
+            font-weight: 800;
+            color: #7DD3FC;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+        #tournament-hub-overlay .trn-leader-row.rank-1 .trn-leader-rank-sub { color: #FDE047; }
+
         #tournament-hub-overlay .trn-leader-main {
             flex: 1;
             min-width: 0;
-            margin-left: -12px;
+            margin-left: -14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 20px;
-            padding: 0 34px 0 32px;
-            background: linear-gradient(180deg, rgba(28, 38, 66, 0.90) 0%, rgba(12, 18, 36, 0.96) 100%);
+            padding: 0 36px 0 34px;
+            background: linear-gradient(180deg, rgba(28, 38, 66, 0.92) 0%, rgba(12, 18, 36, 0.96) 100%);
             border-top: 1.5px solid rgba(255, 255, 255, 0.22);
             border-bottom: 1.5px solid rgba(255, 255, 255, 0.18);
-            clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+            clip-path: polygon(18px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
             position: relative;
             overflow: hidden;
         }
+        #tournament-hub-overlay .trn-leader-row.rank-1 .trn-leader-main {
+            border-top-color: rgba(251, 191, 36, 0.55);
+            border-bottom-color: rgba(251, 191, 36, 0.45);
+        }
+        #tournament-hub-overlay .trn-leader-tint {
+            position: absolute;
+            top: 0; bottom: 0; left: 0;
+            width: 260px;
+            opacity: 0.42;
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(to right, black 0%, transparent 100%);
+            mask-image: linear-gradient(to right, black 0%, transparent 100%);
+        }
         #tournament-hub-overlay .trn-leader-team-bar {
             position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 10px;
-            width: 6px;
-            transform: skewX(-10deg);
+            top: 0; bottom: 0; left: 10px;
+            width: 7px;
+            transform: skewX(-12deg);
         }
         #tournament-hub-overlay .trn-leader-info {
+            position: relative;
+            z-index: 2;
             min-width: 0;
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            padding-left: 10px;
+            gap: 4px;
+            padding-left: 8px;
         }
         #tournament-hub-overlay .trn-leader-name {
-            font-size: 27px;
+            font-size: 26px;
             font-weight: 800;
             color: #FFFFFF;
             text-transform: uppercase;
@@ -2891,38 +3317,41 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
         }
         #tournament-hub-overlay .trn-leader-name span {
-            color: #94A3B8;
-            font-size: 20px;
-            font-weight: 700;
-            margin-left: 6px;
+            color: #7DD3FC;
+            font-size: 19px;
+            font-weight: 800;
+            margin-left: 8px;
         }
         #tournament-hub-overlay .trn-leader-team {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 700;
             color: #CBD5E1;
-            letter-spacing: 1.2px;
+            letter-spacing: 1.3px;
             text-transform: uppercase;
         }
         #tournament-hub-overlay .trn-leader-chips {
+            position: relative;
+            z-index: 2;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-shrink: 0;
         }
         #tournament-hub-overlay .trn-stat-chip {
-            padding: 8px 16px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 8px 14px;
+            background: rgba(8, 12, 28, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
             text-align: center;
             min-width: 118px;
         }
         #tournament-hub-overlay .trn-stat-chip strong {
             display: block;
-            font-size: 23px;
-            font-weight: 800;
+            font-size: 22px;
+            font-weight: 900;
             color: #FFFFFF;
             line-height: 1;
             font-variant-numeric: tabular-nums;
@@ -2937,37 +3366,42 @@
             margin-top: 4px;
         }
         #tournament-hub-overlay .trn-leader-pts {
-            width: 195px;
+            width: 215px;
             flex-shrink: 0;
-            margin-left: -12px;
+            margin-left: -14px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding-left: 12px;
-            clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
-            box-shadow:
-                inset 0 2px 1px rgba(255, 255, 255, 0.55),
-                inset 0 18px 20px rgba(255, 255, 255, 0.22),
-                inset 0 -22px 24px rgba(0, 0, 0, 0.40);
-            border-left: 2px solid rgba(255, 255, 255, 0.65);
+            padding-left: 18px;
+            background: linear-gradient(180deg, #4C1D95 0%, #1E1044 100%);
+            border-top: 1.5px solid rgba(192, 132, 252, 0.75);
+            border-bottom: 1.5px solid rgba(56, 189, 248, 0.75);
+            border-right: 4px solid var(--rank-color, #38BDF8);
+            clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+        }
+        #tournament-hub-overlay .trn-leader-row.rank-1 .trn-leader-pts {
+            background: linear-gradient(180deg, #D97706 0%, #78350F 100%);
+            border-top-color: #FDE047;
+            border-bottom-color: #FDE047;
+            border-right-color: #FEF08A;
         }
         #tournament-hub-overlay .trn-leader-pts strong {
-            font-size: 44px;
+            font-size: 40px;
             font-weight: 900;
-            color: #FFFFFF;
+            color: #FDE047;
             line-height: 0.95;
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+            text-shadow: 0 0 12px rgba(253, 224, 71, 0.50), 0 2px 6px rgba(0, 0, 0, 0.8);
         }
+        #tournament-hub-overlay .trn-leader-row.rank-1 .trn-leader-pts strong { color: #FFFFFF; }
         #tournament-hub-overlay .trn-leader-pts span {
             font-size: 11.5px;
             font-weight: 800;
-            color: rgba(255, 255, 255, 0.92);
+            color: rgba(255, 255, 255, 0.90);
             letter-spacing: 1.2px;
             text-transform: uppercase;
             margin-top: 3px;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
         }
 
         /* --- 5. BOTTOM POWERED BY TRAPEZOID (IDENTICAL TO TEAM STATS / PLAYER SPOTLIGHT) --- */
@@ -7615,26 +8049,14 @@ function syncRaidAudio(clock) {
             }
         }
 
-        const trnRoadState = {
-            tournamentId: '',
-            slideIndex: 0,
-            slideCount: 1,
-            timer: null
-        };
-
         function stopTrnRoadRotation() {
-            if (trnRoadState.timer) {
-                clearInterval(trnRoadState.timer);
-                trnRoadState.timer = null;
-            }
-            trnRoadState.tournamentId = '';
-            trnRoadState.slideIndex = 0;
-            trnRoadState.slideCount = 1;
+            // Single-screen Road to Final uses no auto-rotation timer
         }
 
         function trnShortStage(stage) {
             const s = String(stage || '').trim();
             const sl = s.toLowerCase();
+            if (sl.includes('round of 32')) return 'R32';
             if (sl.includes('round of 16')) return 'R16';
             if (sl.includes('quarter'))     return 'QF';
             if (sl.includes('semi'))        return 'SF';
@@ -7692,17 +8114,21 @@ function syncRaidAudio(clock) {
             const bodyEl    = document.getElementById('trn-body');
             if (!bodyEl) return;
 
+            const isWideTable = (
+                viewType === 'table' &&
+                t.format === 'League' &&
+                t.groups.length > 1 &&
+                !(requestedGroup && t.groups.includes(requestedGroup))
+            );
+
             if (overlayEl) {
                 overlayEl.classList.toggle('view-road', viewType === 'road');
-            }
-            if (viewType !== 'road') {
-                stopTrnRoadRotation();
+                overlayEl.classList.toggle('view-table-wide', isWideTable);
             }
 
             const d = window.latestMatchData || {};
             const liveScoreSig = `${d.left_score ?? d.leftScore ?? ''}-${d.right_score ?? d.rightScore ?? ''}`;
-            const slideSig = viewType === 'road' ? trnRoadState.slideIndex : 0;
-            const sig = `${t.id}|${viewType}|${requestedGroup}|${slideSig}|${t.fixtures.length}|${t.pointsTable.length}|${trnCache.fetchedAt}|${liveScoreSig}`;
+            const sig = `${t.id}|${viewType}|${requestedGroup}|${t.fixtures.length}|${t.pointsTable.length}|${trnCache.fetchedAt}|${liveScoreSig}`;
             if (trnCache.lastRenderSig === sig) return;
             trnCache.lastRenderSig = sig;
 
@@ -7712,38 +8138,8 @@ function syncRaidAudio(clock) {
             if (t.location) subParts.push(t.location.toUpperCase());
 
             if (viewType === 'road') {
-                const roadResult = buildTrnRoadSlides(t);
-                const totalSlides = roadResult.slides.length;
-                trnRoadState.slideCount = totalSlides;
-
-                if (trnRoadState.tournamentId !== t.id) {
-                    stopTrnRoadRotation();
-                    trnRoadState.tournamentId = t.id;
-                    trnRoadState.slideCount = totalSlides;
-                    trnRoadState.slideIndex = 0;
-                }
-                if (trnRoadState.slideIndex >= totalSlides) trnRoadState.slideIndex = 0;
-
-                const activeSlide = roadResult.slides[trnRoadState.slideIndex];
-                if (subEl) {
-                    subEl.textContent = totalSlides > 1
-                        ? `${activeSlide.subLabel}  •  SLIDE ${trnRoadState.slideIndex + 1}/${totalSlides}`
-                        : subParts.join('  •  ');
-                }
-                bodyEl.innerHTML = activeSlide.html;
-
-                if (totalSlides > 1 && !trnRoadState.timer) {
-                    trnRoadState.timer = setInterval(() => {
-                        const ov = document.getElementById('tournament-hub-overlay');
-                        if (!ov || !ov.classList.contains('show') || !ov.classList.contains('view-road') || !trnCache.data) {
-                            stopTrnRoadRotation();
-                            return;
-                        }
-                        trnRoadState.slideIndex = (trnRoadState.slideIndex + 1) % trnRoadState.slideCount;
-                        trnCache.lastRenderSig = '';
-                        paintTournamentView('road', trnCache.data, requestedGroup);
-                    }, 8000);
-                }
+                if (subEl) subEl.textContent = subParts.join('  •  ');
+                bodyEl.innerHTML = buildTrnRoadHtml(t);
             } else if (viewType === 'table') {
                 const grpLabel = (requestedGroup && t.groups.includes(requestedGroup)) ? requestedGroup.toUpperCase() : subParts.join('  •  ');
                 if (subEl) subEl.textContent = grpLabel;
@@ -7763,94 +8159,117 @@ function syncRaidAudio(clock) {
             }
         }
 
-        // --- BUILDER 1: ROAD TO THE FINAL (SMART MOBILE-READABLE SLIDES) ---
-        function buildTrnRoadSlides(t) {
+        // --- BUILDER 1: SINGLE-SCREEN ROAD TO THE FINAL (UPCOMING MATCHES THEME) ---
+        function buildTrnRoadHtml(t) {
             const poolMatches = t.fixtures.filter(f => !TRN_KNOCKOUT_STAGES.has(f.stage));
             const allPoolDone = poolMatches.length > 0 && poolMatches.every(f => f.status === 'COMPLETED' || f.status === 'BYE');
             const finalFx     = t.fixtures.find(f => f.stage === 'Final');
             const isCrowned   = !!(finalFx && finalFx.status === 'COMPLETED' && finalFx.winnerTeamId);
             const champName   = isCrowned ? (finalFx.winnerTeamId === finalFx.teamAId ? finalFx.teamAName : finalFx.teamBName) : 'TBD';
 
-            const renderSlot = (name, score, teamId, isWinner, isPlaceholder) => {
-                const hex = !isPlaceholder ? trnGetTeamHex(t, teamId, name) : null;
-                const borderStyle = isWinner ? '#FBBF24' : (hex || '#64748B');
-                const bgStyle = hex && !isWinner ? `background: linear-gradient(90deg, ${hex}3D, rgba(255,255,255,0.05));` : '';
-                return `
-                    <div class="trn-b-slot ${isWinner ? 'winner' : ''} ${isPlaceholder ? 'placeholder' : ''}" style="border-left-color:${borderStyle};${bgStyle}">
-                        <span class="trn-b-slot-name">${escapeHtml(name)}</span>
-                        ${score !== '' ? `<span class="trn-b-slot-score">${escapeHtml(score)}</span>` : ''}
-                    </div>`;
-            };
-
-            const renderMatchBox = (fx, fallbackA, fallbackB, locked, isFinal = false) => {
+            const renderBeveledMatchBar = (fx, fallbackA, fallbackB, locked, variant = '') => {
                 const aSeeded = !locked && fx && fx.teamAId;
                 const bSeeded = !locked && fx && fx.teamBId;
                 const isLive  = !locked && fx && fx.status !== 'COMPLETED' && (trnIsLiveFixture(fx) || fx.status === 'PAUSED');
                 const liveSc  = isLive && trnIsLiveFixture(fx) ? trnGetLiveScoreForFixture(fx) : null;
-                const showScore = !locked && fx && (fx.status === 'COMPLETED' || isLive);
-                const scoreAVal = liveSc ? liveSc.a : (fx ? fx.scoreA : '');
-                const scoreBVal = liveSc ? liveSc.b : (fx ? fx.scoreB : '');
-                const aWon = aSeeded && fx.status === 'COMPLETED' && fx.winnerTeamId === fx.teamAId;
-                const bWon = bSeeded && fx.status === 'COMPLETED' && fx.winnerTeamId === fx.teamBId;
+                const isDone  = !locked && fx && fx.status === 'COMPLETED';
+                const showScore = isDone || isLive;
 
-                let statusHtml = '<span>LOCKED</span>';
-                if (!locked && fx && fx.status === 'COMPLETED') {
-                    statusHtml = '<span class="meta-done">FINAL ✓</span>';
-                } else if (isLive) {
-                    statusHtml = '<span class="meta-live">● ON GOING</span>';
-                } else if (aSeeded && bSeeded) {
-                    statusHtml = '<span>UPCOMING</span>';
-                }
+                const nameA = aSeeded ? fx.teamAName : (fx && fx.teamAName && fx.teamAName !== 'TBD' ? fx.teamAName : fallbackA);
+                const nameB = bSeeded ? fx.teamBName : (fx && fx.teamBName && fx.teamBName !== 'TBD' ? fx.teamBName : fallbackB);
+                const hexA  = aSeeded ? (trnGetTeamHex(t, fx.teamAId, nameA) || '#22C55E') : '#475569';
+                const hexB  = bSeeded ? (trnGetTeamHex(t, fx.teamBId, nameB) || '#0EA5E9') : '#475569';
+                const aWon  = aSeeded && isDone && fx.winnerTeamId === fx.teamAId;
+                const bWon  = bSeeded && isDone && fx.winnerTeamId === fx.teamBId;
 
-                const matchTitle = fx ? `M#${fx.matchNumber} · ${trnShortStage(fx.stage)}` : (isFinal ? 'GRAND FINAL' : 'PLAYOFF');
+                const scoreA = liveSc ? liveSc.a : (fx ? (fx.scoreA || 0) : 0);
+                const scoreB = liveSc ? liveSc.b : (fx ? (fx.scoreB || 0) : 0);
+                const vsTxt  = showScore ? `${scoreA}-${scoreB}` : 'VS';
+
+                const metaNum = fx ? `M#${fx.matchNumber}` : (variant === 'is-final' ? 'FINAL' : 'KO');
+                const metaTag = isLive ? 'LIVE' : (isDone ? 'DONE ✓' : (fx ? trnShortStage(fx.stage) : 'LOCKED'));
 
                 return `
-                    <div class="trn-b-card ${isFinal ? 'final-card' : ''}">
-                        <div class="trn-b-meta">
-                            <span>${escapeHtml(matchTitle)}</span>
-                            ${statusHtml}
+                    <div class="trn-rf-bar ${variant} ${isLive ? 'is-live' : ''}">
+                        <div class="trn-rf-meta">
+                            <div class="trn-rf-meta-num">${escapeHtml(metaNum)}</div>
+                            <div class="trn-rf-meta-tag">${escapeHtml(metaTag)}</div>
                         </div>
-                        ${renderSlot(aSeeded ? fx.teamAName : (fx && fx.teamAName && fx.teamAName !== 'TBD' ? fx.teamAName : fallbackA), showScore ? scoreAVal : '', aSeeded ? fx.teamAId : '', aWon, !aSeeded)}
-                        ${renderSlot(bSeeded ? fx.teamBName : (fx && fx.teamBName && fx.teamBName !== 'TBD' ? fx.teamBName : fallbackB), showScore ? scoreBVal : '', bSeeded ? fx.teamBId : '', bWon, !bSeeded)}
+                        <div class="trn-rf-match">
+                            <div class="trn-rf-team left ${aWon ? 'winner' : ''} ${!aSeeded ? 'placeholder' : ''}">
+                                ${aSeeded ? `<div class="trn-rf-team-tint" style="background:${hexA};"></div>` : ''}
+                                <div class="trn-rf-team-bar" style="background:${aWon ? '#FBBF24' : hexA};"></div>
+                                <div class="trn-rf-tname">${escapeHtml(nameA)}</div>
+                            </div>
+                            <div class="trn-rf-vs">${escapeHtml(vsTxt)}</div>
+                            <div class="trn-rf-team right ${bWon ? 'winner' : ''} ${!bSeeded ? 'placeholder' : ''}">
+                                ${bSeeded ? `<div class="trn-rf-team-tint" style="background:${hexB};"></div>` : ''}
+                                <div class="trn-rf-team-bar" style="background:${bWon ? '#FBBF24' : hexB};"></div>
+                                <div class="trn-rf-tname">${escapeHtml(nameB)}</div>
+                            </div>
+                        </div>
                     </div>`;
             };
 
-            const centerCol = `
-                <div class="trn-b-center">
-                    <div class="trn-b-col-title" style="color:#FDE047;">GRAND FINAL</div>
+            const renderFinalColumn = (lockedFinal) => `
+                <div class="trn-rf-final-col">
+                    <div class="trn-rf-col-title gold">GRAND FINAL</div>
                     <div class="trn-b-trophy ${isCrowned ? 'crowned' : ''}"><i class="fa-solid fa-trophy"></i></div>
-                    <div style="width:100%">${renderMatchBox(finalFx, 'FINALIST 1', 'FINALIST 2', t.format !== 'Knockout' && !allPoolDone, true)}</div>
+                    ${renderBeveledMatchBar(finalFx, 'FINALIST 1', 'FINALIST 2', lockedFinal, 'is-final')}
                     <div class="trn-b-champ"><small>CHAMPION</small><strong>${escapeHtml(champName)}</strong></div>
                 </div>`;
 
-            // 1. ROUND ROBIN
+            const arrowSep = '<div class="trn-rf-arrow"><i class="fa-solid fa-chevron-right"></i></div>';
+
+            // 1. ROUND ROBIN (Any team count: 2–32)
             if (t.format === 'Round Robin') {
                 const standings = trnGetGroupStandings(t, null);
                 const sfs = t.fixtures.filter(f => f.stage === 'Semi Final').sort((a, b) => a.matchNumber - b.matchNumber);
+                const qualCutoff = standings.length >= 4 ? 4 : 2;
+                const displayStandings = standings.slice(0, 8);
+                const extraTeams = Math.max(0, standings.length - displayStandings.length);
+
+                const poolRowsHtml = displayStandings.length === 0
+                    ? '<div class="trn-empty-state"><p>No teams yet</p></div>'
+                    : displayStandings.map((r, i) => {
+                        const hex = trnGetTeamHex(t, r.teamId, r.teamName) || '#38BDF8';
+                        const isQual = i < qualCutoff && (Number(r.played) > 0 || allPoolDone);
+                        return `
+                            <div class="trn-rf-pool-row ${isQual ? 'is-qual' : ''}">
+                                <div class="trn-rf-pool-rank">#${i + 1}</div>
+                                <div class="trn-rf-pool-body">
+                                    <div class="trn-rf-team-tint" style="background:${hex};left:0;width:160px;-webkit-mask-image:linear-gradient(to right,black 0%,transparent 100%);mask-image:linear-gradient(to right,black 0%,transparent 100%);"></div>
+                                    <div class="trn-rf-team-bar" style="background:${hex};left:8px;transform:skewX(-10deg);"></div>
+                                    <div class="trn-rf-tname">${escapeHtml(r.teamName)}</div>
+                                    ${isQual ? '<span class="trn-q-badge">Q</span>' : ''}
+                                </div>
+                                <div class="trn-rf-pool-pts">${r.points || 0}P</div>
+                            </div>`;
+                    }).join('');
+
                 const poolCol = `
-                    <div class="trn-b-col" style="flex:1.35;">
-                        <div class="trn-b-col-title">ROUND ROBIN POOL (${poolMatches.filter(m => m.status === 'COMPLETED').length}/${poolMatches.length})</div>
-                        <div class="trn-b-pool">
-                            ${standings.length === 0 ? '<div class="trn-b-slot placeholder">No teams yet</div>' : standings.slice(0, 8).map((r, i) =>
-                                renderSlot(`#${i + 1} ${r.teamName}`, `${r.points || 0}P`, r.teamId, allPoolDone && i < (standings.length >= 4 ? 4 : 2), false)
-                            ).join('')}
+                    <div class="trn-rf-col" style="flex:1.15;">
+                        <div class="trn-rf-col-title">POOL TOP ${displayStandings.length}${extraTeams > 0 ? ` (+${extraTeams})` : ''}</div>
+                        <div class="trn-rf-pool-list">${poolRowsHtml}</div>
+                    </div>`;
+
+                const sfCol = (standings.length >= 4 || sfs.length >= 2) ? `
+                    ${arrowSep}
+                    <div class="trn-rf-col">
+                        <div class="trn-rf-col-title">SEMI FINALS</div>
+                        ${renderBeveledMatchBar(sfs[0], 'RANK #1', 'RANK #4', !allPoolDone, 'is-sf')}
+                        ${renderBeveledMatchBar(sfs[1], 'RANK #2', 'RANK #3', !allPoolDone, 'is-sf')}
+                    </div>` : '';
+
+                return `
+                    <div class="trn-road-wrap">
+                        <div class="trn-rf-flow">
+                            ${poolCol}${sfCol}${arrowSep}${renderFinalColumn(!allPoolDone)}
                         </div>
                     </div>`;
-                const sfCol = (standings.length >= 4 || sfs.length >= 2) ? `
-                    <div class="trn-b-col">
-                        <div class="trn-b-col-title">SEMI FINALS</div>
-                        ${renderMatchBox(sfs[0], 'Rank #1', 'Rank #4', !allPoolDone)}
-                        ${renderMatchBox(sfs[1], 'Rank #2', 'Rank #3', !allPoolDone)}
-                    </div>` : '';
-                return {
-                    slides: [{
-                        subLabel: 'ROUND ROBIN TO FINAL',
-                        html: `<div class="trn-bracket-stage">${poolCol}${sfCol}${centerCol}</div>`
-                    }]
-                };
             }
 
-            // 2. DIRECT KNOCKOUT
+            // 2. DIRECT KNOCKOUT (Any team count: 2–32)
             if (t.format === 'Knockout') {
                 const roundsMap = {};
                 t.fixtures.forEach(fx => {
@@ -7859,87 +8278,127 @@ function syncRaidAudio(clock) {
                     roundsMap[fx.roundNumber].push(fx);
                 });
                 const roundKeys = Object.keys(roundsMap).map(Number).sort((a, b) => a - b);
-                const leftCols = [], rightCols = [];
-                roundKeys.forEach(rk => {
-                    const list = roundsMap[rk].sort((a, b) => a.matchNumber - b.matchNumber);
-                    const half = Math.ceil(list.length / 2);
-                    const lbl = (list[0] && list[0].stage) || `Round ${rk}`;
-                    leftCols.push(`<div class="trn-b-col"><div class="trn-b-col-title">${escapeHtml(lbl)}</div>${list.slice(0, half).map(fx => renderMatchBox(fx, 'TBD', 'TBD', false)).join('')}</div>`);
-                    rightCols.unshift(`<div class="trn-b-col"><div class="trn-b-col-title">${escapeHtml(lbl)}</div>${list.slice(half).map(fx => renderMatchBox(fx, 'TBD', 'TBD', false)).join('')}</div>`);
-                });
 
-                // 16+ teams (3+ rounds before final): split Left Bracket & Right Bracket into 2 large mobile-readable slides
-                if (roundKeys.length >= 3) {
-                    return {
-                        slides: [
-                            {
-                                subLabel: 'KNOCKOUT  •  LEFT HALF TO FINAL',
-                                html: `<div class="trn-bracket-stage">${leftCols.join('')}${centerCol}</div>`
-                            },
-                            {
-                                subLabel: 'KNOCKOUT  •  RIGHT HALF TO FINAL',
-                                html: `<div class="trn-bracket-stage">${centerCol}${rightCols.join('')}</div>`
-                            }
-                        ]
-                    };
+                // If 32-team knockout has a 16-match Round 1
+                const firstRoundList = roundKeys.length > 0 ? roundsMap[roundKeys[0]] : [];
+                let topR32Strip = '';
+                let visibleRoundKeys = roundKeys;
+
+                if (firstRoundList.length > 8) {
+                    const r32Done = firstRoundList.filter(f => f.status === 'COMPLETED' || f.status === 'BYE').length;
+                    const r32AllDone = r32Done >= firstRoundList.length;
+                    if (!r32AllDone) {
+                        // Show all 16 Round-of-32 matches in a crisp 2-column beveled grid + Playoff Path on right
+                        const r32Bars = firstRoundList.sort((a, b) => a.matchNumber - b.matchNumber)
+                            .map(fx => renderBeveledMatchBar(fx, 'TBD', 'TBD', false, '')).join('');
+                        return `
+                            <div class="trn-road-wrap">
+                                <div class="trn-rf-flow is-4col">
+                                    <div class="trn-rf-col" style="flex:2.35;">
+                                        <div class="trn-rf-col-title">ROUND OF 32 (${r32Done}/${firstRoundList.length} COMPLETED)</div>
+                                        <div class="trn-rf-r32-grid">${r32Bars}</div>
+                                    </div>
+                                    ${arrowSep}
+                                    ${renderFinalColumn(false)}
+                                </div>
+                            </div>`;
+                    } else {
+                        // Round of 32 finished — advance directly to full R16 -> QF -> SF -> GRAND FINAL
+                        topR32Strip = `<div class="trn-pkl-bar" style="padding:5px 16px;"><span><strong>ROUND OF 32:</strong> ALL ${firstRoundList.length} MATCHES COMPLETED ✓  •  SHOWING LAST 16 TO FINAL</span></div>`;
+                        visibleRoundKeys = roundKeys.slice(1);
+                    }
                 }
-                return {
-                    slides: [{
-                        subLabel: 'KNOCKOUT BRACKET',
-                        html: `<div class="trn-bracket-stage">${leftCols.join('')}${centerCol}${rightCols.join('')}</div>`
-                    }]
-                };
+
+                const is4Col = visibleRoundKeys.length >= 3;
+                const roundCols = visibleRoundKeys.map(rk => {
+                    const list = roundsMap[rk].sort((a, b) => a.matchNumber - b.matchNumber);
+                    const stageLbl = (list[0] && list[0].stage) || `ROUND ${rk}`;
+                    const barVariant = list.length <= 2 ? 'is-sf' : '';
+                    return `
+                        <div class="trn-rf-col">
+                            <div class="trn-rf-col-title">${escapeHtml(stageLbl)}</div>
+                            ${list.map(fx => renderBeveledMatchBar(fx, 'TBD', 'TBD', false, barVariant)).join('')}
+                        </div>`;
+                }).join(arrowSep);
+
+                return `
+                    <div class="trn-road-wrap">
+                        ${topR32Strip}
+                        <div class="trn-rf-flow ${is4Col ? 'is-4col' : ''}">
+                            ${roundCols}${roundCols ? arrowSep : ''}${renderFinalColumn(false)}
+                        </div>
+                    </div>`;
             }
 
-            // 3. LEAGUE FORMAT (2 GROUPS = 1 BIG SCREEN | 4+ GROUPS / 16+ TEAMS = 2 LARGE MOBILE-READABLE SLIDES)
+            // 3. LEAGUE FORMAT (2 to 8 Groups, 4 to 32 Teams — ALL ON ONE SINGLE SCREEN!)
             const groups = t.groups.length >= 2 ? t.groups : ['Group A', 'Group B'];
             const r16 = t.fixtures.filter(f => f.stage === 'Round of 16').sort((a, b) => a.matchNumber - b.matchNumber);
             const qfs = t.fixtures.filter(f => f.stage === 'Quarter Final').sort((a, b) => a.matchNumber - b.matchNumber);
             const sfs = t.fixtures.filter(f => f.stage === 'Semi Final').sort((a, b) => a.matchNumber - b.matchNumber);
 
-            const renderSingleGroupCard = (g, maxRows = 4) => {
-                const rows = trnGetGroupStandings(t, g);
-                return `
-                    <div class="trn-b-pool">
-                        <div class="trn-b-pool-title">${escapeHtml(g)}</div>
-                        ${rows.length === 0 ? '<div class="trn-b-slot placeholder">No teams</div>' : rows.slice(0, maxRows).map((r, i) =>
-                            renderSlot(r.teamName, `${r.points || 0}P`, r.teamId, allPoolDone && i < 2, false)
-                        ).join('')}
-                    </div>`;
-            };
+            const isManyGroups = groups.length > 4;
+            const stripClass = groups.length === 2 ? 'gs-2' : (groups.length === 3 ? 'gs-3' : (groups.length === 4 ? 'gs-4' : 'gs-8'));
+            const maxPillsPerGroup = isManyGroups ? 2 : 4;
 
-            const leftR16  = r16.length >= 8 ? `<div class="trn-b-col"><div class="trn-b-col-title">ROUND OF 16</div>${r16.slice(0, 4).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
-            const rightR16 = r16.length >= 8 ? `<div class="trn-b-col"><div class="trn-b-col-title">ROUND OF 16</div>${r16.slice(4, 8).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
-            const leftQf   = qfs.length >= 4 ? `<div class="trn-b-col"><div class="trn-b-col-title">QUARTER FINALS</div>${qfs.slice(0, 2).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
-            const rightQf  = qfs.length >= 4 ? `<div class="trn-b-col"><div class="trn-b-col-title">QUARTER FINALS</div>${qfs.slice(2, 4).map(f => renderMatchBox(f, 'TBD', 'TBD', !allPoolDone)).join('')}</div>` : '';
-            const leftSf   = `<div class="trn-b-col"><div class="trn-b-col-title">SEMI FINAL 1</div>${renderMatchBox(sfs[0], 'Qualifier 1', 'Qualifier 2', !allPoolDone)}</div>`;
-            const rightSf  = `<div class="trn-b-col"><div class="trn-b-col-title">SEMI FINAL 2</div>${renderMatchBox(sfs[1], 'Qualifier 3', 'Qualifier 4', !allPoolDone)}</div>`;
+            const groupStripHtml = `
+                <div class="trn-rf-groups-strip ${stripClass}">
+                    ${groups.slice(0, 8).map(g => {
+                        const rows = trnGetGroupStandings(t, g);
+                        const pills = rows.slice(0, maxPillsPerGroup).map((r, i) => {
+                            const hex = trnGetTeamHex(t, r.teamId, r.teamName) || '#38BDF8';
+                            const isQual = i < 2 && (allPoolDone || Number(r.played) > 0);
+                            return `
+                                <div class="trn-rf-grp-pill ${isQual ? 'is-qual' : ''}">
+                                    <div class="trn-rf-grp-pill-tint" style="background:${hex};"></div>
+                                    <div class="trn-rf-grp-pill-bar" style="background:${hex};"></div>
+                                    <span class="trn-rf-grp-pill-name">#${i + 1} ${escapeHtml(r.teamName)}</span>
+                                    <span class="trn-rf-grp-pill-pts">${r.points || 0}P</span>
+                                </div>`;
+                        }).join('');
+                        return `
+                            <div class="trn-rf-grp-box">
+                                <div class="trn-rf-grp-head">
+                                    <span>${escapeHtml(g)}</span>
+                                    <span>${isManyGroups ? 'TOP 2' : `${rows.length} TEAMS`}</span>
+                                </div>
+                                <div class="trn-rf-grp-pills">${pills || '<div class="trn-rf-grp-pill"><span class="trn-rf-grp-pill-name">NO TEAMS</span></div>'}</div>
+                            </div>`;
+                    }).join('')}
+                </div>`;
 
-            // 16+ teams (4+ groups or QF/R16 present): Slide 1 = Large Knockout Tree, Slide 2 = Large Group Standings Grid
-            if (groups.length >= 4 || qfs.length >= 4 || r16.length >= 8) {
-                const koColCount = 3 + (leftQf ? 2 : 0) + (leftR16 ? 2 : 0);
-                const knockoutSlideHtml = `<div class="trn-bracket-stage ${koColCount >= 7 ? 'is-dense' : ''}">${leftR16}${leftQf}${leftSf}${centerCol}${rightSf}${rightQf}${rightR16}</div>`;
-                const gridClass = groups.length > 4 ? 'rg-4x2' : 'rg-2x2';
-                const groupSlideHtml = `<div class="trn-road-groups-grid ${gridClass}">${groups.slice(0, 8).map(g => renderSingleGroupCard(g, 4)).join('')}</div>`;
-                return {
-                    slides: [
-                        { subLabel: `KNOCKOUT BRACKET  •  ${t.location ? t.location.toUpperCase() : 'PLAYOFFS'}`, html: knockoutSlideHtml },
-                        { subLabel: `GROUP QUALIFIERS  •  ${groups.length} GROUPS`, html: groupSlideHtml }
-                    ]
-                };
+            const stages = [];
+            if (r16.length >= 8) {
+                stages.push(`
+                    <div class="trn-rf-col">
+                        <div class="trn-rf-col-title">ROUND OF 16</div>
+                        ${r16.map(fx => renderBeveledMatchBar(fx, 'QUALIFIER', 'QUALIFIER', !allPoolDone, '')).join('')}
+                    </div>`);
             }
+            if (qfs.length >= 4) {
+                stages.push(`
+                    <div class="trn-rf-col">
+                        <div class="trn-rf-col-title">QUARTER FINALS</div>
+                        ${qfs.map((fx, i) => renderBeveledMatchBar(fx, `QUALIFIER ${i * 2 + 1}`, `QUALIFIER ${i * 2 + 2}`, !allPoolDone, '')).join('')}
+                    </div>`);
+            }
+            stages.push(`
+                <div class="trn-rf-col">
+                    <div class="trn-rf-col-title">SEMI FINALS</div>
+                    ${renderBeveledMatchBar(sfs[0], qfs.length >= 4 ? 'WINNER QF 1' : 'GROUP A #1', qfs.length >= 4 ? 'WINNER QF 2' : 'GROUP B #2', !allPoolDone, 'is-sf')}
+                    ${renderBeveledMatchBar(sfs[1], qfs.length >= 4 ? 'WINNER QF 3' : 'GROUP B #1', qfs.length >= 4 ? 'WINNER QF 4' : 'GROUP A #2', !allPoolDone, 'is-sf')}
+                </div>`);
+            stages.push(renderFinalColumn(!allPoolDone));
 
-            // 2-Group League (≤ 8 teams): fits cleanly on 1 spacious screen at full font size
-            const leftGrpCol  = `<div class="trn-b-col">${renderSingleGroupCard(groups[0], 5)}</div>`;
-            const rightGrpCol = `<div class="trn-b-col">${renderSingleGroupCard(groups[1], 5)}</div>`;
-            return {
-                slides: [{
-                    subLabel: 'LEAGUE ROAD TO FINAL',
-                    html: `<div class="trn-bracket-stage">${leftGrpCol}${leftSf}${centerCol}${rightSf}${rightGrpCol}</div>`
-                }]
-            };
+            return `
+                <div class="trn-road-wrap">
+                    ${groupStripHtml}
+                    <div class="trn-rf-flow ${stages.length >= 4 ? 'is-4col' : ''}">
+                        ${stages.join(arrowSep)}
+                    </div>
+                </div>`;
         }
-        // --- BUILDER 2: POINTS TABLE ---
+
+        // --- BUILDER 2: POINTS TABLE (UPCOMING MATCHES BEVELED BAR THEME) ---
         function buildTrnTableHtml(t, requestedGroup) {
             if (!t.pointsTable || t.pointsTable.length === 0) {
                 return `<div class="trn-empty-state"><i class="fa-solid fa-table"></i><h3>No Standings Yet</h3><p>Points table will populate automatically as matches finish.</p></div>`;
@@ -7957,57 +8416,64 @@ function syncRaidAudio(clock) {
 
             const gridColsClass = groupsToShow.length === 1 ? 'cols-1' : (groupsToShow.length === 2 ? 'cols-2' : 'cols-4');
             const maxRows = Math.max(...groupsToShow.map(g => trnGetGroupStandings(t, g).length));
-            const compactClass = (groupsToShow.length > 2 || maxRows > 7) ? 'is-compact' : '';
+            const densityClass = (groupsToShow.length > 2 || maxRows > 8)
+                ? 'is-compact'
+                : ((groupsToShow.length === 2 || maxRows > 6) ? 'is-med' : '');
 
             const tablesHtml = groupsToShow.map(grp => {
                 const rows = trnGetGroupStandings(t, grp);
                 const qualCutoff = (t.format === 'Round Robin' && rows.length >= 4) ? 4 : 2;
-                const displayRows = rows.slice(0, groupsToShow.length > 2 ? 5 : 9);
+                const displayRows = rows.slice(0, groupsToShow.length > 2 ? 5 : 10);
 
                 return `
-                    <div class="trn-table-box">
-                        ${grp ? `<div class="trn-table-group-head"><span>${escapeHtml(grp)}</span><span style="font-size:13px;opacity:0.85;">${rows.length} TEAMS</span></div>` : ''}
-                        <table class="trn-tbl">
-                            <thead>
-                                <tr>
-                                    <th style="width:7%;">#</th>
-                                    <th class="col-team">TEAM</th>
-                                    <th>P</th><th>W</th><th>L</th><th>T</th><th>SD</th>
-                                    <th style="width:11%;">PTS</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${displayRows.map((r, i) => {
-                                    const sd = (Number(r.pointsFor) || 0) - (Number(r.pointsAgainst) || 0);
-                                    const sdStr = sd > 0 ? `+${sd}` : `${sd}`;
-                                    const isQual = i < qualCutoff && Number(r.played) > 0;
-                                    const hex = trnGetTeamHex(t, r.teamId, r.teamName) || '#38BDF8';
-                                    return `
-                                        <tr class="${isQual ? 'qual-row' : ''}">
-                                            <td class="col-rank">${i + 1}</td>
-                                            <td class="col-team">
-                                                <div class="trn-team-cell">
-                                                    <span class="trn-team-swatch" style="background:${hex};box-shadow:0 0 8px ${hex};"></span>
-                                                    <span class="trn-team-name">${escapeHtml(r.teamName)}</span>
-                                                    ${isQual ? '<span class="trn-q-badge">Q</span>' : ''}
-                                                </div>
-                                            </td>
-                                            <td>${r.played || 0}</td>
-                                            <td>${r.won || 0}</td>
-                                            <td>${r.lost || 0}</td>
-                                            <td>${r.tied || 0}</td>
-                                            <td>${sdStr}</td>
-                                            <td class="col-pts">${r.points || 0}</td>
-                                        </tr>`;
-                                }).join('')}
-                            </tbody>
-                        </table>
+                    <div class="trn-pt-panel">
+                        ${grp ? `<div class="trn-pt-group-head"><span>${escapeHtml(grp)}</span><span style="font-size:13px;color:#7DD3FC;">${rows.length} TEAMS</span></div>` : ''}
+                        <div class="trn-pt-head">
+                            <div class="trn-pt-head-rank">#</div>
+                            <div class="trn-pt-head-main">
+                                <div class="trn-pt-head-team">TEAM</div>
+                                <div class="trn-pt-head-cols">
+                                    <span>P</span><span>W</span><span>L</span><span>T</span><span>SD</span>
+                                </div>
+                            </div>
+                            <div class="trn-pt-head-pts">PTS</div>
+                        </div>
+                        <div class="trn-pt-rows">
+                            ${displayRows.map((r, i) => {
+                                const sd = (Number(r.pointsFor) || 0) - (Number(r.pointsAgainst) || 0);
+                                const sdStr = sd > 0 ? `+${sd}` : `${sd}`;
+                                const sdCls = sd > 0 ? 'sd-pos' : (sd < 0 ? 'sd-neg' : '');
+                                const isQual = i < qualCutoff && Number(r.played) > 0;
+                                const hex = trnGetTeamHex(t, r.teamId, r.teamName) || '#38BDF8';
+
+                                return `
+                                    <div class="trn-pt-row ${isQual ? 'qual-row' : ''}">
+                                        <div class="trn-pt-rank">#${i + 1}</div>
+                                        <div class="trn-pt-main">
+                                            <div class="trn-pt-tint" style="background:${hex};"></div>
+                                            <div class="trn-pt-bar" style="background:${hex};"></div>
+                                            <div class="trn-pt-team">
+                                                <span class="trn-pt-tname">${escapeHtml(r.teamName)}</span>
+                                                ${isQual ? '<span class="trn-q-badge">Q</span>' : ''}
+                                            </div>
+                                            <div class="trn-pt-stats">
+                                                <span class="trn-pt-stat">${r.played || 0}</span>
+                                                <span class="trn-pt-stat">${r.won || 0}</span>
+                                                <span class="trn-pt-stat">${r.lost || 0}</span>
+                                                <span class="trn-pt-stat">${r.tied || 0}</span>
+                                                <span class="trn-pt-stat ${sdCls}">${sdStr}</span>
+                                            </div>
+                                        </div>
+                                        <div class="trn-pt-pts">${r.points || 0}</div>
+                                    </div>`;
+                            }).join('')}
+                        </div>
                     </div>`;
             }).join('');
 
             return `
                 <div class="trn-table-wrap">
-                    <div class="trn-table-grid ${gridColsClass} ${compactClass}">${tablesHtml}</div>
+                    <div class="trn-table-grid ${gridColsClass} ${densityClass}">${tablesHtml}</div>
                     <div class="trn-pkl-bar">
                         <span><strong>WIN:</strong> 5 PTS</span>
                         <span><strong>TIE:</strong> 3 PTS</span>
@@ -8017,7 +8483,6 @@ function syncRaidAudio(clock) {
                 </div>`;
         }
 
-        // --- BUILDER 3: UPCOMING 5 NEXT MATCHES ---
         // --- BUILDER 3: UPCOMING 5 NEXT MATCHES ---
         function buildTrnUpcomingHtml(t) {
             const upcoming = t.fixtures
@@ -8087,6 +8552,7 @@ function syncRaidAudio(clock) {
                     }).join('')}
                 </div>`;
         }
+
         // --- BUILDER 4: GROUPS ---
         function buildTrnGroupsHtml(t) {
             if (t.format !== 'League' || t.groups.length === 0) {
@@ -8098,7 +8564,7 @@ function syncRaidAudio(clock) {
                 const mid = Math.ceil(list.length / 2);
                 const halves = [list.slice(0, mid), list.slice(mid)].filter(h => h.length > 0);
                 return `
-                    <div class="trn-groups-grid gcols-${halves.length === 1 ? 2 : 2}">
+                    <div class="trn-groups-grid gcols-2">
                         ${halves.map((chunk, cIdx) => `
                             <div class="trn-group-card">
                                 <div class="trn-group-head">${escapeHtml(t.format)} POOL ${halves.length > 1 ? (cIdx === 0 ? 'A' : 'B') : ''}</div>
@@ -8142,10 +8608,10 @@ function syncRaidAudio(clock) {
                 </div>`;
         }
 
-        // --- BUILDER 5 & 6: TOP 5 RAIDERS / TOP 5 DEFENDERS ---
+        // --- BUILDER 5 & 6: TOP 5 RAIDERS / TOP 5 DEFENDERS (UPCOMING MATCHES THEME) ---
         function buildTrnLeadersHtml(t, isRaiders) {
             const list = (isRaiders ? t.topRaiders : t.topDefenders).slice(0, 5);
-            const rankColors = ['#FDE047', '#E2E8F0', '#FB923C', '#38BDF8', '#C084FC'];
+            const rankColors = ['#FDE047', '#38BDF8', '#FB923C', '#C084FC', '#4ADE80'];
 
             if (list.length === 0) {
                 return `
@@ -8176,9 +8642,13 @@ function syncRaidAudio(clock) {
 
                         return `
                             <div class="trn-leader-row ${idx === 0 ? 'rank-1' : ''}" style="--rank-color:${rankClr};">
-                                <div class="trn-leader-rank">#${idx + 1}</div>
+                                <div class="trn-leader-rank">
+                                    <div class="trn-leader-rank-num">#${idx + 1}</div>
+                                    <div class="trn-leader-rank-sub">${idx === 0 ? 'LEADER' : `RANK ${idx + 1}`}</div>
+                                </div>
                                 <div class="trn-leader-main">
-                                    <div class="trn-leader-team-bar" style="background:${teamHex};box-shadow:0 0 12px ${teamHex};"></div>
+                                    <div class="trn-leader-tint" style="background:${teamHex};"></div>
+                                    <div class="trn-leader-team-bar" style="background:${teamHex};"></div>
                                     <div class="trn-leader-info">
                                         <div class="trn-leader-name">${escapeHtml(p.playerName || 'Player')}${p.jerseyNumber ? `<span>#${escapeHtml(p.jerseyNumber)}</span>` : ''}</div>
                                         <div class="trn-leader-team">${escapeHtml(p.teamName || 'TEAM')}</div>
@@ -8187,7 +8657,7 @@ function syncRaidAudio(clock) {
                                         ${chips.map(c => `<div class="trn-stat-chip"><strong>${c.val}</strong><span>${c.lbl}</span></div>`).join('')}
                                     </div>
                                 </div>
-                                <div class="trn-leader-pts" style="background:${teamHex};">
+                                <div class="trn-leader-pts">
                                     <strong>${mainPts}</strong>
                                     <span>${isRaiders ? 'RAID PTS' : 'TACKLE PTS'}</span>
                                 </div>
