@@ -3608,10 +3608,110 @@
 
         
 
-        .l5-banner { display: flex; align-items: center; justify-content: center; gap: 18px; height: 42px; padding: 0 32px; margin-bottom: 5px; background: linear-gradient(to bottom, #FFFFFF, #D0D0D0); border: 2px solid rgba(255,255,255,0.15); box-shadow: 0 8px 25px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.1); opacity: 0; transform: translateY(20px); transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; z-index: 5; clip-path: polygon(26px 0, calc(100% - 26px) 0, 100% 100%, 0 100%); pointer-events: none; }
-        .l5-banner.show { opacity: 1; transform: translateY(0); }
-        .l5-text { font-family: 'Mukta', sans-serif; font-size: 17px; font-weight: 800; color: #000; letter-spacing: 1.1px; white-space: nowrap; text-transform: uppercase; }
-        .l5-pts { font-family: 'Teko', sans-serif; font-size: 32px; font-weight: 700; line-height: 1; color: #FFF; text-shadow: 0 2px 6px rgba(0,0,0,0.8); min-width: 28px; text-align: center; }
+        /* SHARED TOP SLOT: POWERED BY KABADDIONE <-> DYNAMIC STATS / LAST 5 MIN BANNER */
+        .top-brand-slot {
+            position: relative;
+            width: 780px;
+            height: 52px;
+            margin-bottom: -13px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 6;
+            pointer-events: none;
+        }
+        .top-brand-slot .logo-bar {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            margin-bottom: 0;
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.30s ease;
+            will-change: transform, opacity;
+        }
+        .top-brand-slot .logo-bar.slide-down-hidden {
+            transform: translateX(-50%) translateY(115%);
+            opacity: 0;
+        }
+
+        .l5-banner {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            display: inline-flex;
+            align-items: stretch;
+            justify-content: center;
+            height: 50px;
+            padding: 0;
+            gap: 0;
+            background: linear-gradient(to bottom, #FFFFFF 0%, #D4D8E0 100%);
+            border: 2px solid rgb(253, 241, 159);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.60), inset 0 1px 0 rgba(255,255,255,0.65);
+            clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 100%, 0 100%);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateX(-50%) translateY(115%);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.30s ease;
+            will-change: transform, opacity;
+            z-index: 7;
+            pointer-events: none;
+        }
+        .l5-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .l5-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 22px;
+            font-family: 'Mukta', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            color: #0B0E1A;
+            letter-spacing: 1.1px;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+        .l5-pts {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 78px;
+            font-family: 'Teko', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1;
+            padding-top: 6px;
+            color: #FFF;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+            font-variant-numeric: tabular-nums;
+        }
+        .l5-pts-left {
+            padding-left: 30px;
+            padding-right: 18px;
+            clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+        }
+        .l5-pts-right {
+            padding-left: 18px;
+            padding-right: 30px;
+            clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        /* HARD CSS GUARD: Prevent any point banner or recent-score flash during Super Raid / Super Tackle / All Out */
+        body.epic-playing #l5-banner {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transform: translateX(-50%) translateY(115%) !important;
+            transition: none !important;
+        }
+        body.epic-playing .recent-score-text {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: none !important;
+        }
 
         .raid-event-popup { position: absolute; bottom: calc(100% + 50px); left: calc(50% - 625px); width: 1250px; height: 42px; display: flex; align-items: stretch; gap: 0; z-index: 22; opacity: 0; transform: translateY(30px) scale(0.98); transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), translate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; }
         .raid-event-popup.show { opacity: 1; transform: translateY(0) scale(1); background: rgba(0,0,0,0.7); }
@@ -4059,16 +4159,18 @@
     <div class="scoreboard-full-bg" id="scoreboard-full-bg"></div>
     <div class="broadcast-stage">
 
-        <div id="l5-banner" class="l5-banner">
-            <div class="l5-pts" id="l5-left-pts" style="clip-path: polygon(0% 0,100% 0, 100% 100%, 50% 100%); margin-left: -112px; padding: 10px 20px 10px 130px;">0</div>
-            <div class="l5-text" id="l5-title">LAST 5 MINUTES</div>
-            <div class="l5-pts" id="l5-right-pts" style="clip-path: polygon(0 0,100% 0, 100% 100%, 0 100%); padding: 10px 130px 10px 20px; margin-right: -112px;">0</div>
-        </div>
+       <div class="top-brand-slot" id="top-brand-slot">
+            <div class="logo-bar" id="powered-logo-bar">
+                <span class="logo-powered">Powered by</span>
+                <div class="logo-icon"><img src="/images/kabaddione_logo.png" alt="KabaddiOne Logo"></div>
+                <span class="logo-text">KabaddiOne</span>
+            </div>
 
-        <div class="logo-bar">
-            <span class="logo-powered">Powered by</span>
-            <div class="logo-icon"><img src="/images/kabaddione_logo.png" alt="KabaddiOne Logo"></div>
-            <span class="logo-text">KabaddiOne</span>
+            <div id="l5-banner" class="l5-banner">
+                <div class="l5-pts l5-pts-left" id="l5-left-pts">0</div>
+                <div class="l5-text" id="l5-title">LAST 5 MINUTES</div>
+                <div class="l5-pts l5-pts-right" id="l5-right-pts">0</div>
+            </div>
         </div>
 
         <div id="dod-left" class="dod-banner dod-left">
@@ -5715,7 +5817,26 @@ function syncRaidAudio(clock) {
 
         let dynamicBannerQueue = [];
         let dynamicBannerActive = false;
-        let dynamicBannerHideTimer = null;
+        let dynamicBannerTimers = [];
+
+        function clearDynamicBannerTimers() {
+            dynamicBannerTimers.forEach(id => clearTimeout(id));
+            dynamicBannerTimers = [];
+        }
+
+        function isEpicSequenceActive() {
+            const epicDomVisible =
+                document.getElementById('epic-overlay')?.classList.contains('visible') ||
+                document.getElementById('epic-overlay-allout')?.classList.contains('visible');
+            return (
+                epicLocked ||
+                epicIsPlaying ||
+                epicQueue.length > 0 ||
+                epicStagingQueue.length > 0 ||
+                epicStagingTimer !== null ||
+                epicDomVisible
+            );
+        }
 
         function isSidesCurrentlySwapped(data, state) {
             const curL = String((data && data.left_name) || '').trim().toUpperCase();
@@ -5745,9 +5866,6 @@ function syncRaidAudio(clock) {
                 activeOverlayScreen.length > 0 &&
                 activeOverlayScreen !== 'none' &&
                 activeOverlayScreen !== 'null';
-            const epicDomVisible =
-                document.getElementById('epic-overlay')?.classList.contains('visible') ||
-                document.getElementById('epic-overlay-allout')?.classList.contains('visible');
             const fsDomVisible =
                 document.body.classList.contains('mi-active') ||
                 document.querySelector('.fs-overlay.show') !== null ||
@@ -5755,9 +5873,7 @@ function syncRaidAudio(clock) {
                 document.querySelector('.toss-overlay.show') !== null;
 
             return (
-                epicIsPlaying ||
-                epicQueue.length > 0 ||
-                epicDomVisible ||
+                isEpicSequenceActive() ||
                 Date.now() < epicCooldownUntil ||
                 hasRemoteOverlay ||
                 fsDomVisible ||
@@ -5767,6 +5883,7 @@ function syncRaidAudio(clock) {
             );
         }
 
+        
         function computeDynamicStatPair(statType, data, state) {
             const d = data || window.latestMatchData || {};
             const st = state || window.latestMatchState || {};
@@ -5872,18 +5989,19 @@ function syncRaidAudio(clock) {
         }
 
         function hideDynamicBannerImmediate() {
-            if (dynamicBannerHideTimer) {
-                clearTimeout(dynamicBannerHideTimer);
-                dynamicBannerHideTimer = null;
-            }
+            clearDynamicBannerTimers();
             const banner = document.getElementById('l5-banner');
+            const logoBar = document.getElementById('powered-logo-bar');
             if (banner) banner.classList.remove('show');
+            if (logoBar) logoBar.classList.remove('slide-down-hidden');
             const rp = document.getElementById('center-popup');
             if (rp) rp.classList.remove('l5-active');
             dynamicBannerActive = false;
         }
 
         function renderDynamicBannerNow(item) {
+            if (isAnyFullscreenOrEpicBusy() || lastMatchOver) return;
+
             const d = window.latestMatchData || {};
             const st = window.latestMatchState || {};
             const curLName = String(d.left_name || 'TEAM A').trim().toUpperCase();
@@ -5894,7 +6012,6 @@ function syncRaidAudio(clock) {
             let rightVal = 0;
 
             if (item.type === 'last_5_min') {
-                // Team-name mapping guarantees correct Left/Right placement even after Half-Time swap!
                 leftVal  = (item.teamValues && item.teamValues[curLName] !== undefined) ? item.teamValues[curLName] : (item.fallbackLeft || 0);
                 rightVal = (item.teamValues && item.teamValues[curRName] !== undefined) ? item.teamValues[curRName] : (item.fallbackRight || 0);
             } else {
@@ -5905,13 +6022,16 @@ function syncRaidAudio(clock) {
                 rightVal = pair.right;
             }
 
-            const banner = document.getElementById('l5-banner');
+            const banner  = document.getElementById('l5-banner');
+            const logoBar = document.getElementById('powered-logo-bar');
             const titleEl = document.getElementById('l5-title');
-            const pL = document.getElementById('l5-left-pts');
-            const pR = document.getElementById('l5-right-pts');
+            const pL      = document.getElementById('l5-left-pts');
+            const pR      = document.getElementById('l5-right-pts');
             if (!banner || !pL || !pR) return;
 
+            clearDynamicBannerTimers();
             dynamicBannerActive = true;
+
             if (titleEl) titleEl.innerText = title;
             pL.innerText = leftVal;
             pR.innerText = rightVal;
@@ -5923,21 +6043,34 @@ function syncRaidAudio(clock) {
             pL.style.color = '#FFFFFF';
             pR.style.color = '#FFFFFF';
 
-            banner.classList.add('show');
-            const raidPopup = document.getElementById('center-popup');
-            if (raidPopup) raidPopup.classList.add('l5-active');
-
-            if (dynamicBannerHideTimer) clearTimeout(dynamicBannerHideTimer);
             const holdMs = item.durationMs || 6500;
-            dynamicBannerHideTimer = setTimeout(() => {
-                banner.classList.remove('show');
-                const rp = document.getElementById('center-popup');
-                if (rp) rp.classList.remove('l5-active');
-                dynamicBannerHideTimer = setTimeout(() => {
-                    dynamicBannerActive = false;
-                    dynamicBannerHideTimer = null;
-                }, 450);
-            }, holdMs);
+
+            // 1. Slide DOWN "Powered by KabaddiOne"
+            if (logoBar) logoBar.classList.add('slide-down-hidden');
+
+            // 2. Slide UP Dynamic / Last 5 Minutes Banner into the exact same slot
+            dynamicBannerTimers.push(setTimeout(() => {
+                if (isAnyFullscreenOrEpicBusy() || lastMatchOver) {
+                    hideDynamicBannerImmediate();
+                    return;
+                }
+                banner.classList.add('show');
+
+                // 3. Stay for set time, then Slide DOWN the banner
+                dynamicBannerTimers.push(setTimeout(() => {
+                    banner.classList.remove('show');
+
+                    // 4. Slide UP "Powered by KabaddiOne" back into place
+                    dynamicBannerTimers.push(setTimeout(() => {
+                        if (logoBar) logoBar.classList.remove('slide-down-hidden');
+
+                        // 5. Unlock queue after "Powered by" finishes sliding up
+                        dynamicBannerTimers.push(setTimeout(() => {
+                            dynamicBannerActive = false;
+                        }, 520));
+                    }, 360));
+                }, holdMs));
+            }, 340));
         }
 
         function handleLast5MinutesUpdate(data, existingState) {
@@ -6423,10 +6556,11 @@ function syncRaidAudio(clock) {
             if (window.recentScoreQueue && window.recentScoreQueue.length > 0 && !window.isRecentScoreActive && !busy && !isCelebrationActive) {
                 const scoreData = window.recentScoreQueue.shift();
                 playRecentScoreAnimation(scoreData.left, scoreData.right);
+                return;
             }
 
-            // 3. Dynamic Stat Banner (Last 5 Min, Super Raids, Super Tackles, All Outs, Do-or-Die Success)
-            if (dynamicBannerQueue.length > 0 && !dynamicBannerActive && !busy && !lastMatchOver) {
+            // 3. Dynamic Stat Banner (Waits until Epics, Score Update, Recent Score & Celebrations all finish)
+            if (dynamicBannerQueue.length > 0 && !dynamicBannerActive && !busy && !lastMatchOver && !window.isRecentScoreActive && !isCelebrationActive) {
                 const d = window.latestMatchData || {};
                 const breakTitle = (d.break_clock_title || '').trim();
                 const breakTime  = (d.break_clock_time  || '').trim();
@@ -6662,7 +6796,7 @@ function syncRaidAudio(clock) {
                 const leftScore  = data.left_score  || 0;
                 const rightScore = data.right_score || 0;
 
-                if (epicIsPlaying || epicQueue.length > 0) {
+                if (isEpicSequenceActive()) {
                     window.pendingLeftScore  = leftScore;
                     window.pendingRightScore = rightScore;
                 } else {
@@ -7507,12 +7641,10 @@ function syncRaidAudio(clock) {
                         title.includes('सुपर टैकल') ||
                         title.includes('सुपरटैकल');
                     const isSuperRaid =
-                        !isAllOut && (
-                            title.includes('super raid') ||
-                            title.includes('सुपर रेड') ||
-                            title.includes('सुपररेड') ||
-                            (type === 'RAID' && pts >= 3)
-                        );
+                        title.includes('super raid') ||
+                        title.includes('सुपर रेड') ||
+                        title.includes('सुपररेड') ||
+                        (!isAllOut && type === 'RAID' && pts >= 3);
                     const isEmptyRaid =
                         type === 'EMPTY_RAID' ||
                         title.includes('empty') ||
@@ -7642,19 +7774,35 @@ function syncRaidAudio(clock) {
                     if (deltaR <= 0) batchPtsR = 0;
                 }
 
-                const batchScore = {
-                    left:  batchPtsL > 0 ? `+${batchPtsL} POINT${batchPtsL > 1 ? 'S' : ''}` : (emptyLeft  ? 'EMPTY RAID' : null),
-                    right: batchPtsR > 0 ? `+${batchPtsR} POINT${batchPtsR > 1 ? 'S' : ''}` : (emptyRight ? 'EMPTY RAID' : null)
-                };
-                if (batchScore.left || batchScore.right) {
-                    window.recentScoreQueue.push(batchScore);
-                }
-
-                // 5. Enqueue Epics in Strict Order: SUPER RAID / SUPER TACKLE first, ALL OUT second!
+                // 5. Stage Epics FIRST so epicLocked activates BEFORE score digits or banners can fire!
                 if (batchEpics.length > 0) {
                     const epicPriority = { super_raid: 1, super_tackle: 1, all_out: 2 };
                     batchEpics.sort((a, b) => (epicPriority[a] || 9) - (epicPriority[b] || 9));
-                    batchEpics.forEach(ev => queueEpicAnimation(ev));
+                    batchEpics.forEach(ev => stageEpicAnimation(ev));
+                }
+
+                // Merge numeric points if Super Raid & All Out arrived across separate snapshots during an epic
+                if (batchPtsL > 0 || batchPtsR > 0) {
+                    const lastQueued = window.recentScoreQueue[window.recentScoreQueue.length - 1];
+                    if (isEpicSequenceActive() && lastQueued && lastQueued._isNumeric) {
+                        lastQueued._ptsL += batchPtsL;
+                        lastQueued._ptsR += batchPtsR;
+                        lastQueued.left  = lastQueued._ptsL > 0 ? `+${lastQueued._ptsL} POINT${lastQueued._ptsL > 1 ? 'S' : ''}` : null;
+                        lastQueued.right = lastQueued._ptsR > 0 ? `+${lastQueued._ptsR} POINT${lastQueued._ptsR > 1 ? 'S' : ''}` : null;
+                    } else {
+                        window.recentScoreQueue.push({
+                            _isNumeric: true,
+                            _ptsL: batchPtsL,
+                            _ptsR: batchPtsR,
+                            left:  batchPtsL > 0 ? `+${batchPtsL} POINT${batchPtsL > 1 ? 'S' : ''}` : null,
+                            right: batchPtsR > 0 ? `+${batchPtsR} POINT${batchPtsR > 1 ? 'S' : ''}` : null
+                        });
+                    }
+                } else if (emptyLeft || emptyRight) {
+                    window.recentScoreQueue.push({
+                        left:  emptyLeft  ? 'EMPTY RAID' : null,
+                        right: emptyRight ? 'EMPTY RAID' : null
+                    });
                 }
 
                 // 6. Enqueue Dynamic Stat Count Banners (guarded until all epics & overlays finish)
@@ -7672,15 +7820,44 @@ function syncRaidAudio(clock) {
 
         
 
+        let recentScoreTimeoutIds = [];
+
+        function cancelRecentScoreImmediate() {
+            recentScoreTimeoutIds.forEach(id => clearTimeout(id));
+            recentScoreTimeoutIds = [];
+            ['left', 'right'].forEach(side => {
+                const rot = document.querySelector(`#${side}-team-bg .name-rotator`);
+                const scoreEl = document.getElementById(`${side}-recent-score`);
+                if (scoreEl) {
+                    scoreEl.classList.remove('show', 'out');
+                    scoreEl.classList.add('below');
+                }
+                if (rot) {
+                    const nameEl = rot.querySelector('.team-name-text');
+                    const raiderEl = rot.querySelector('.raider-name-text');
+                    if (nameEl) {
+                        nameEl.classList.remove('out', 'below');
+                        nameEl.classList.add('show');
+                    }
+                    if (raiderEl) {
+                        raiderEl.classList.remove('show', 'out');
+                        raiderEl.classList.add('below');
+                    }
+                }
+            });
+            window.isRecentScoreActive = false;
+        }
+
         function playRecentScoreAnimation(leftText, rightText) {
+            if (isEpicSequenceActive()) return;
+            cancelRecentScoreImmediate();
             window.isRecentScoreActive = true;
-            
+
             const lRot = document.querySelector('#left-team-bg .name-rotator');
             const rRot = document.querySelector('#right-team-bg .name-rotator');
             const lText = document.getElementById('left-recent-score');
             const rText = document.getElementById('right-recent-score');
 
-            // 1. OUTRO: Slide UP whatever is currently showing (Team Name, Raider Name, or DOD)
             const hideCurrent = (rotator) => {
                 if (!rotator) return;
                 rotator.querySelectorAll('.team-name-text, .raider-name-text').forEach(child => {
@@ -7690,17 +7867,17 @@ function syncRaidAudio(clock) {
                     }
                 });
             };
-            
+
             if (leftText) hideCurrent(lRot);
             if (rightText) hideCurrent(rRot);
 
-            // 2. INTRO: Slide IN the Recent Score from the bottom after a brief delay
-            setTimeout(() => {
+            recentScoreTimeoutIds.push(setTimeout(() => {
+                if (isEpicSequenceActive()) { cancelRecentScoreImmediate(); return; }
                 if (leftText && lText) {
                     lText.innerText = leftText;
                     lText.classList.remove('show', 'out');
                     lText.classList.add('below');
-                    void lText.offsetWidth; // force reflow
+                    void lText.offsetWidth;
                     lText.classList.remove('below');
                     lText.classList.add('show');
                 }
@@ -7708,64 +7885,62 @@ function syncRaidAudio(clock) {
                     rText.innerText = rightText;
                     rText.classList.remove('show', 'out');
                     rText.classList.add('below');
-                    void rText.offsetWidth; // force reflow
+                    void rText.offsetWidth;
                     rText.classList.remove('below');
                     rText.classList.add('show');
                 }
-            }, 200);
+            }, 200));
 
-            // 3. HOLD: Keep it on screen
-            setTimeout(() => {
-                // 4. OUTRO: Slide UP the Recent Score
+            recentScoreTimeoutIds.push(setTimeout(() => {
                 if (leftText && lText) { lText.classList.remove('show'); lText.classList.add('out'); }
                 if (rightText && rText) { rText.classList.remove('show'); rText.classList.add('out'); }
 
-                // 5. INTRO: Bring back the correct element (Team Name or Confirmed Raider Name)
-                setTimeout(() => {
+                recentScoreTimeoutIds.push(setTimeout(() => {
                     if (lText) lText.classList.add('below');
                     if (rText) rText.classList.add('below');
-                    
+
                     const restoreText = (rotator, side) => {
                         if (!rotator) return;
                         const nameEl = rotator.querySelector('.team-name-text');
                         const raiderEl = rotator.querySelector('.raider-name-text');
-                        
-                        const state = raiderRotationState[side];
+
+                        const st = raiderRotationState[side];
                         let targetEl = nameEl;
-                        
-                        // If the rotation state is active, it means the team matched and we have a valid raider.
-                        // Otherwise, it safely falls back to the team name.
-                        if (state.active && state.currentRaider && state.currentRaider.length > 0) {
+                        if (st.active && st.currentRaider && st.currentRaider.length > 0) {
                             targetEl = raiderEl;
                         }
 
-                        // Snap to bottom and slide up
                         targetEl.classList.remove('out', 'below', 'show');
                         targetEl.classList.add('below');
                         void targetEl.offsetWidth;
                         targetEl.classList.remove('below');
                         targetEl.classList.add('show');
 
-                        // Hide the other element
                         const otherEl = (targetEl === nameEl) ? raiderEl : nameEl;
                         otherEl.classList.remove('show');
                         otherEl.classList.add('out');
                     };
-                    
+
                     if (leftText) restoreText(lRot, 'left');
                     if (rightText) restoreText(rRot, 'right');
-                    
-                    window.isRecentScoreActive = false; 
-                }, 550); // Wait for recent score outro to finish
-            }, 1700); 
+
+                    window.isRecentScoreActive = false;
+                }, 550));
+            }, 1700));
         }
+
         // ==========================================
-        // EPIC ANIMATION
+        // EPIC ANIMATION (ROBUST STAGING & STRICT ORDER QUEUE)
         // ==========================================
         let epicAnimationTimeoutIds = [];
         let epicIsPlaying = false;
+        let epicLocked = false;
         let epicQueue = [];
+        let epicStagingQueue = [];
+        let epicStagingTimer = null;
         let epicCooldownUntil = 0;
+
+        const EPIC_PRIORITY_ORDER = { super_raid: 1, super_tackle: 1, all_out: 2 };
 
         function createEpicParticles(container) {
             if (!container) return;
@@ -7793,26 +7968,77 @@ function syncRaidAudio(clock) {
             }
         }
 
-        function queueEpicAnimation(eventType) {
+        function lockForEpicSequence() {
+            epicLocked = true;
+            document.body.classList.add('epic-playing');
+            if (dynamicBannerActive) hideDynamicBannerImmediate();
+            if (window.isRecentScoreActive) cancelRecentScoreImmediate();
+        }
+
+        // Buffers epics for 280ms so separate Firebase updates (e.g. All Out + Super Raid)
+        // ALWAYS play in strict order: SUPER RAID / SUPER TACKLE first -> ALL OUT second -> SCORE UPDATE!
+        function stageEpicAnimation(eventType) {
             if (!eventType) return;
-            epicQueue.push(eventType);
-            if (!epicIsPlaying) {
-                playNextEpicFromQueue();
+            lockForEpicSequence();
+
+            if (epicIsPlaying) {
+                if (!epicQueue.includes(eventType)) {
+                    epicQueue.push(eventType);
+                    epicQueue.sort((a, b) => (EPIC_PRIORITY_ORDER[a] || 9) - (EPIC_PRIORITY_ORDER[b] || 9));
+                }
+                return;
+            }
+
+            if (!epicStagingQueue.includes(eventType)) {
+                epicStagingQueue.push(eventType);
+            }
+
+            if (!epicStagingTimer) {
+                epicStagingTimer = setTimeout(() => {
+                    epicStagingTimer = null;
+                    if (epicStagingQueue.length === 0) {
+                        if (!epicIsPlaying && epicQueue.length === 0) {
+                            epicLocked = false;
+                            document.body.classList.remove('epic-playing');
+                        }
+                        return;
+                    }
+                    epicStagingQueue.sort((a, b) => (EPIC_PRIORITY_ORDER[a] || 9) - (EPIC_PRIORITY_ORDER[b] || 9));
+                    epicStagingQueue.forEach(ev => {
+                        if (!epicQueue.includes(ev)) epicQueue.push(ev);
+                    });
+                    epicStagingQueue = [];
+                    if (!epicIsPlaying) playNextEpicFromQueue();
+                }, 280);
             }
         }
 
+        function queueEpicAnimation(eventType) {
+            stageEpicAnimation(eventType);
+        }
+
         function onSingleEpicComplete() {
+            if (epicStagingQueue.length > 0) {
+                epicStagingQueue.sort((a, b) => (EPIC_PRIORITY_ORDER[a] || 9) - (EPIC_PRIORITY_ORDER[b] || 9));
+                epicStagingQueue.forEach(ev => {
+                    if (!epicQueue.includes(ev)) epicQueue.push(ev);
+                });
+                epicStagingQueue = [];
+            }
+
             if (epicQueue.length > 0) {
-                // Immediately play the next queued epic (e.g., ALL OUT right after SUPER RAID)
-                // Score updates remain paused until the ENTIRE queue finishes!
+                // Immediately chain the next queued epic (e.g. ALL OUT right after SUPER RAID)
+                // Scoreboard digits & banners stay strictly locked!
                 playNextEpicFromQueue();
                 return;
             }
 
+            // Entire epic sequence is complete -> unlock & flush score update FIRST
             epicIsPlaying = false;
-            epicCooldownUntil = Date.now() + 700;
+            epicLocked = false;
+            document.body.classList.remove('epic-playing');
+            epicCooldownUntil = Date.now() + 900;
 
-            // Flush scoreboard points AFTER all queued epic animations finish
             if (window.pendingLeftScore !== undefined) {
                 updateScoreWithAnimation('left-score', window.pendingLeftScore, previousLeftScore);
                 previousLeftScore = window.pendingLeftScore;
