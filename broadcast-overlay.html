@@ -6073,12 +6073,56 @@ function syncRaidAudio(clock) {
             }, 340));
         }
 
+        let l5InitializedHalfMins = 0;
+
+        function formatDynamicWindowTitle(intervalSecs) {
+            const total = Math.max(10, Math.round(intervalSecs));
+            if (total < 60) {
+                return `LAST ${total} SECOND${total === 1 ? '' : 'S'}`;
+            }
+            const mins = Math.floor(total / 60);
+            const rem  = total % 60;
+            if (rem === 0) {
+                return `LAST ${mins} MINUTE${mins === 1 ? '' : 'S'}`;
+            }
+            if (rem === 30) {
+                return `LAST ${mins}.5 MINUTES`;
+            }
+            return `LAST ${mins} MIN ${rem} SEC`;
+        }
+
+        function getDynamicIntervalConfig(halfMins) {
+            const halfSecs       = Math.max(60, halfMins * 60);
+            const totalMatchSecs = halfSecs * 2;
+            const intervalSecs   = Math.max(15, Math.round(totalMatchSecs / 8)); // 4 intervals per half = 8 per match
+            const endMarginSecs  = Math.min(15, Math.max(5, Math.round(intervalSecs * 0.15)));
+            const triggers = [
+                intervalSecs,
+                intervalSecs * 2,
+                intervalSecs * 3,
+                halfSecs - endMarginSecs,            // 4th trigger: just before Half Time
+                halfSecs + intervalSecs,
+                halfSecs + intervalSecs * 2,
+                halfSecs + intervalSecs * 3,
+                totalMatchSecs - endMarginSecs       // 8th trigger: just before Full Time
+            ];
+            return {
+                halfSecs,
+                totalMatchSecs,
+                intervalSecs,
+                endMarginSecs,
+                triggers,
+                title: formatDynamicWindowTitle(intervalSecs)
+            };
+        }
+
         function handleLast5MinutesUpdate(data, existingState) {
             if (!data || !data.match_duration_mins) return;
 
             const breakTitle = (data.break_clock_title || '').trim();
             const breakTime  = (data.break_clock_time  || '').trim();
             const hasBreak   = breakTitle.length > 0 && breakTime.length > 0 && breakTime !== '00:00';
+            if (hasBreak) return; // Pause timeline & triggers while Half Time / Timeout break is running
 
             const halfMins = parseInt(data.match_duration_mins) || 20;
             const halfStatus = (data.half_status || '').toLowerCase();
@@ -6118,46 +6162,59 @@ function syncRaidAudio(clock) {
                 try { state = JSON.parse(data.state_json); } catch (e) { return; }
             }
 
-            let minsLeft = halfMins;
-            if (data.main_clock && data.main_clock.includes(':')) {
-                const p = data.main_clock.split(':');
-                minsLeft = (parseInt(p[0]) || 0) + ((parseInt(p[1]) || 0) / 60);
-            }
-            const elapsed  = Math.max(0, halfMins - minsLeft);
-            const absMinute = (currentHalfNum === 1) ? elapsed : (halfMins + elapsed);
+            const cfg = getDynamicIntervalConfig(halfMins);
+            const partsClock = currentClock.split(':');
+            const secsLeft   = (parseInt(partsClock[0]) || 0) * 60 + (parseInt(partsClock[1]) || 0);
+            const elapsedInHalf = Math.max(0, Math.min(cfg.halfSecs, cfg.halfSecs - secsLeft));
+            const absSeconds = (currentHalfNum === 1) ? elapsedInHalf : (cfg.halfSecs + elapsedInHalf);
 
             const curLScore = parseInt(data.left_score) || 0;
             const curRScore = parseInt(data.right_score) || 0;
 
-            // Record swap-proof score timeline keyed by team name
+            // Record swap-proof score timeline keyed by team name & exact elapsed seconds
             const snapScores = {};
             snapScores[curLName] = curLScore;
             snapScores[curRName] = curRScore;
             const prevSnap = scoreTimelineByTeam[scoreTimelineByTeam.length - 1];
-            if (!prevSnap || absMinute >= prevSnap.absMinute) {
-                scoreTimelineByTeam.push({ absMinute, scores: snapScores });
-                if (scoreTimelineByTeam.length > 600) scoreTimelineByTeam.shift();
+            if (!prevSnap || absSeconds >= prevSnap.absSeconds) {
+                scoreTimelineByTeam.push({ absSeconds, scores: snapScores });
+                if (scoreTimelineByTeam.length > 900) scoreTimelineByTeam.shift();
             }
 
-            const bucket = Math.floor(absMinute / 5);
+            // On first tick (or if duration changed), skip already-passed triggers if reloaded mid-match
+            if (l5InitializedHalfMins !== halfMins) {
+                l5InitializedHalfMins = halfMins;
+                let alreadyPassed = 0;
+                for (let i = 0; i < cfg.triggers.length; i++) {
+                    if (absSeconds > cfg.triggers[i] + 5) alreadyPassed = i + 1;
+                }
+                lastL5TriggerBucket = alreadyPassed;
+            }
 
-            // Trigger when entering a new 5-minute bucket
-            if (bucket > lastL5TriggerBucket && bucket > 0 && absMinute < (halfMins * 2)) {
-                lastL5TriggerBucket = bucket;
+            // Find how many of the 8 scheduled trigger points have been reached
+            let dueSlot = 0;
+            for (let i = 0; i < cfg.triggers.length; i++) {
+                if (absSeconds >= cfg.triggers[i]) dueSlot = i + 1;
+            }
+
+            if (dueSlot > lastL5TriggerBucket && dueSlot <= 8) {
+                lastL5TriggerBucket = dueSlot;
+
                 let logs = [];
                 if (state && state.logsJson) {
                     try { logs = JSON.parse(state.logsJson); } catch (_) {}
                 }
 
-                const targetMin = absMinute - 5;
+                const targetSecs = Math.max(0, absSeconds - cfg.intervalSecs);
+                const targetMin  = targetSecs / 60;
                 let pastL = 0, pastR = 0;
                 let usedTimeline = false;
 
-                // 1. Primary: Team-name-keyed live timeline (100% Half-Time swap proof)
-                if (targetMin > 0 && scoreTimelineByTeam.length > 0 && scoreTimelineByTeam[0].absMinute <= targetMin + 0.25) {
+                // 1. Primary: Team-name-keyed live timeline (Half-Time swap safe & exact to the second)
+                if (targetSecs > 0 && scoreTimelineByTeam.length > 0 && scoreTimelineByTeam[0].absSeconds <= targetSecs + 15) {
                     let chosen = null;
                     for (const snap of scoreTimelineByTeam) {
-                        if (snap.absMinute > targetMin) break;
+                        if (snap.absSeconds > targetSecs) break;
                         chosen = snap;
                     }
                     if (chosen && chosen.scores[curLName] !== undefined && chosen.scores[curRName] !== undefined) {
@@ -6167,12 +6224,11 @@ function syncRaidAudio(clock) {
                     }
                 }
 
-                // 2. Fallback: Match logs (with Half-Time swap alignment if overlay was reloaded mid-match)
+                // 2. Fallback: Match logs (used if overlay was refreshed mid-match)
                 if (!usedTimeline && targetMin > 0 && logs && logs.length > 0) {
                     const sorted = [...logs].sort((a, b) => parseInt(a.id) - parseInt(b.id));
                     const swapped = isSidesCurrentlySwapped(data, state);
 
-                    // Auto-detect whether 2nd-half log scoreStr is stored as (currentL, currentR) or fixed (TeamA, TeamB)
                     let secondHalfLogsNeedSwap = false;
                     if (swapped) {
                         const last2nd = [...sorted].reverse().find(l => {
@@ -6214,17 +6270,23 @@ function syncRaidAudio(clock) {
                 teamValues[curLName] = diffL;
                 teamValues[curRName] = diffR;
 
+                // Keep end-of-half / end-of-match banner duration short enough to exit before the buzzer
+                const isEndSlot = (dueSlot === 4 || dueSlot === 8);
+                const holdMs = isEndSlot
+                    ? Math.min(8000, Math.max(4000, (cfg.endMarginSecs - 2) * 1000))
+                    : 8500;
+
                 enqueueDynamicBanner({
                     type: 'last_5_min',
-                    title: 'LAST 5 MINUTES',
+                    title: cfg.title,
                     teamValues,
                     fallbackLeft: diffL,
                     fallbackRight: diffR,
-                    waitForBreakEnd: hasBreak || (currentHalfNum === 1 && absMinute >= halfMins - 0.1),
-                    durationMs: 9000
+                    waitForBreakEnd: false,
+                    durationMs: holdMs
                 });
             }
-        }
+        } 
         // ==========================================
         // 🚨 SUSPENSION TIMERS (SMART LOCAL TICKING)
         // ==========================================
