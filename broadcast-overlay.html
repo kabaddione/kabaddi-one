@@ -3847,6 +3847,54 @@
         .mi-badge-text { color: #FFF; font-size: 22px; font-weight: 800; letter-spacing: 0.8px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.45); }
         .mi-badge-tag { margin-left: 8px; padding: 3px 12px; border-radius: 999px; background: linear-gradient(to bottom, #FFD75E, #C99A00); color: #241A00; font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
 
+        /* TOURNAMENT MATCH NUMBER PILL UNDER POWERED BY BADGE */
+        #match-intro-overlay .mi-top-header {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #match-intro-overlay .ts-status-pill-border {
+            margin-top: -5px;
+            z-index: 5;
+            padding: 1.5px;
+            background: linear-gradient(90deg, #C084FC 0%, #818CF8 50%, #38BDF8 100%);
+            clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.6s ease 0.38s, transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.38s;
+        }
+        #match-intro-overlay.show .ts-status-pill-border {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #match-intro-overlay.exit .ts-status-pill-border {
+            opacity: 0;
+            transform: translateY(-14px);
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+        #match-intro-overlay .ts-match-status {
+            min-width: 224px;
+            padding: 6px 42px;
+            text-align: center;
+            background: linear-gradient(90deg, rgba(107, 33, 168, 0.92) 0%, rgba(55, 65, 120, 0.92) 50%, rgba(14, 116, 144, 0.92) 100%);
+            clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: #FFFFFF;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+            margin-top: 0;
+            white-space: nowrap;
+        }
+        #match-intro-overlay .mi-panel.has-match-no .mi-matchup {
+            padding-top: 16px;
+        }
+
         .mi-matchup { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 56px; padding-top:40px; padding-bottom: 20px; }
 
         .mi-team { display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -4862,10 +4910,15 @@
             <div class="mi-glow mi-glow-left"></div>
             <div class="mi-glow mi-glow-right"></div>
 
-            <div class="mi-badge">
-                <span class="mi-badge-label">Powered by</span>
-                <div class="mi-badge-icon"><img src="/images/kabaddione_logo.png" alt="KabaddiOne"></div>
-                <span class="mi-badge-text">KabaddiOne</span>
+            <div class="mi-top-header">
+                <div class="mi-badge">
+                    <span class="mi-badge-label">Powered by</span>
+                    <div class="mi-badge-icon"><img src="/images/kabaddione_logo.png" alt="KabaddiOne"></div>
+                    <span class="mi-badge-text">KabaddiOne</span>
+                </div>
+                <div class="ts-status-pill-border" id="mi-match-num-pill" style="display: none;">
+                    <div class="ts-match-status" id="mi-match-num-text">MATCH #1</div>
+                </div>
             </div>
 
             <div class="mi-matchup">
@@ -8837,6 +8890,140 @@ function syncRaidAudio(clock) {
 
             const subEl = document.getElementById('mi-sub-bar');
             if (subEl) subEl.textContent = segs.join('   •   ');
+
+            miUpdateTournamentMatchNo(data, state);
+        }
+
+        let miTrnFetchLastAttempt = 0;
+
+        function miFindFixtureMatchNumber(t, data, state) {
+            if (!t || !Array.isArray(t.fixtures) || t.fixtures.length === 0) return null;
+            const d = data || {};
+            const s = state || {};
+
+            // 1. Direct fixture ID match (if present in Firebase payload)
+            const targetFxId = String(
+                d.tournament_fixture_id || d.fixture_id || d.fixtureId ||
+                s.tournamentFixtureId || s.fixtureId || ''
+            ).trim();
+            if (targetFxId) {
+                const exactFx = t.fixtures.find(f => f && String(f.id || '') === targetFxId);
+                if (exactFx && Number(exactFx.matchNumber) > 0) return Number(exactFx.matchNumber);
+            }
+
+            // 2. Match by team IDs or team names
+            const liveTeamAId = String(d.team_a_id || d.teamAId || s.teamAId || '').trim();
+            const liveTeamBId = String(d.team_b_id || d.teamBId || s.teamBId || '').trim();
+            const lName = String(d.left_name  || '').trim().toUpperCase();
+            const rName = String(d.right_name || '').trim().toUpperCase();
+
+            const matchesTeams = (fx) => {
+                if (!fx) return false;
+                if (liveTeamAId && liveTeamBId) {
+                    if ((fx.teamAId === liveTeamAId && fx.teamBId === liveTeamBId) ||
+                        (fx.teamAId === liveTeamBId && fx.teamBId === liveTeamAId)) {
+                        return true;
+                    }
+                }
+                const aName = String(fx.teamAName || '').trim().toUpperCase();
+                const bName = String(fx.teamBName || '').trim().toUpperCase();
+                if (aName && bName && lName && rName) {
+                    if ((aName === lName && bName === rName) || (aName === rName && bName === lName)) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+
+            const matched = t.fixtures
+                .filter(matchesTeams)
+                .sort((a, b) => {
+                    const rank = f => {
+                        if (f.status === 'PAUSED') return 0;
+                        if (f.status !== 'COMPLETED' && f.status !== 'BYE') return 1;
+                        return 2;
+                    };
+                    return rank(a) - rank(b) || (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0);
+                });
+
+            if (matched.length > 0 && Number(matched[0].matchNumber) > 0) {
+                return Number(matched[0].matchNumber);
+            }
+            return null;
+        }
+
+        function miUpdateTournamentMatchNo(data, state) {
+            const pillEl  = document.getElementById('mi-match-num-pill');
+            const textEl  = document.getElementById('mi-match-num-text');
+            const panelEl = document.getElementById('mi-panel');
+            if (!pillEl || !textEl) return;
+
+            const d = data || {};
+            const s = state || {};
+            const trnId = String(
+                d.tournament_id || d.tournamentId ||
+                s.tournamentId || s.tournament_id || ''
+            ).trim();
+
+            const hidePill = () => {
+                pillEl.style.display = 'none';
+                if (panelEl) panelEl.classList.remove('has-match-no');
+            };
+            const showPill = (num) => {
+                textEl.textContent = `MATCH #${num}`;
+                pillEl.style.display = 'block';
+                if (panelEl) panelEl.classList.add('has-match-no');
+            };
+
+            // Not a tournament match -> hide pill completely
+            if (!trnId) {
+                hidePill();
+                return;
+            }
+
+            // 1. Use direct match number if Firebase payload already includes it
+            const directNum = parseInt(
+                d.tournament_match_number || d.tournamentMatchNumber || d.match_number || d.matchNumber ||
+                s.tournamentMatchNumber || s.tournament_match_number || s.matchNumber || s.match_number,
+                10
+            );
+            if (!isNaN(directNum) && directNum > 0) {
+                showPill(directNum);
+                return;
+            }
+
+            // 2. Use cached tournament fixture list if already loaded
+            if (typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data) {
+                const resolvedNum = miFindFixtureMatchNumber(trnCache.data, d, s);
+                if (resolvedNum) showPill(resolvedNum);
+                else hidePill();
+                return;
+            }
+
+            // 3. Tournament match not yet cached -> keep hidden while fetching from Cloudflare Worker
+            hidePill();
+            const now = Date.now();
+            if (typeof trnCache !== 'undefined' && !trnCache.inFlight && (now - miTrnFetchLastAttempt) > 8000) {
+                miTrnFetchLastAttempt = now;
+                trnCache.inFlight = true;
+                fetch(`${TOURNAMENT_WORKER_URL}/?id=${encodeURIComponent(trnId)}`, { method: 'GET' })
+                    .then(res => {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
+                    .then(raw => {
+                        trnCache.inFlight = false;
+                        if (!raw) return;
+                        trnCache.id = trnId;
+                        trnCache.data = trnNormalizeTournament(trnId, raw);
+                        trnCache.fetchedAt = Date.now();
+                        miUpdateTournamentMatchNo(window.latestMatchData || d, window.latestMatchState || s);
+                    })
+                    .catch(err => {
+                        trnCache.inFlight = false;
+                        window.__kabaddiLog('WARN', 'Team Intro tournament match # fetch failed', err);
+                    });
+            }
         }
 
         function miIsMatchNotStarted(data, state) {
@@ -9159,6 +9346,9 @@ function syncRaidAudio(clock) {
                         trnCache.id = trnId;
                         trnCache.data = trnNormalizeTournament(trnId, raw);
                         trnCache.fetchedAt = Date.now();
+                        if (window.latestMatchData) {
+                            miUpdateTournamentMatchNo(window.latestMatchData, window.latestMatchState);
+                        }
 
                         // Re-render only if tournament overlay is still active
                         if (overlayEl.classList.contains('show')) {
