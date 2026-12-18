@@ -6121,6 +6121,7 @@ function syncRaidAudio(clock) {
         let superTacklesByTeam = {};   // { [TEAM_UPPER]: count }
         let allOutsByTeam = {};        // { [TEAM_UPPER]: count }
         let activeDodRaidInfo = { teamName: '', isLeft: null };
+        let lastDodBonusCredit = null; // { teamName, ts } — rolls back if a tackle follows on the same raid
 
         let dynamicBannerQueue = [];
         let dynamicBannerActive = false;
@@ -6256,41 +6257,13 @@ function syncRaidAudio(clock) {
                 };
             }
 
-            if (statType === 'dod_success') {
-                const liveL = dodSuccessByTeam[curLName] || 0;
-                const liveR = dodSuccessByTeam[curRName] || 0;
-                let lLog = 0, rLog = 0;
-                logs.forEach(log => {
-                    const t = String(log.type || '').toUpperCase();
-                    const tl = String(log.title || '').toLowerCase();
-                    const dl = String(log.desc || '').toLowerCase();
-                    const pts = parseInt(log.points) || 0;
-                    const mentionsDod =
-                        tl.includes('do-or-die') || tl.includes('do or die') || tl.includes('dod') || tl.includes('डू-ऑर-डाई') ||
-                        dl.includes('do-or-die') || dl.includes('do or die') || dl.includes('dod') || dl.includes('डू-ऑर-डाई');
-                    const isTackle = t.includes('TACKLE') || tl.includes('tackle') || tl.includes('टैकल');
-                    if (mentionsDod && pts > 0 && !isTackle) {
-                        const side = resolveLogCurrentSide(log, d, st);
-                        if (side === 'left') lLog++;
-                        else if (side === 'right') rLog++;
-                    }
-                });
-                return {
-                    title: 'DO-OR-DIE SUCCESSFUL RAIDS',
-                    left: Math.max(liveL, lLog),
-                    right: Math.max(liveR, rLog)
-                };
-            }
-
-            if (statType === 'dod_unsuccess') {
-                const liveL = dodUnsuccessByTeam[curLName] || 0;
-                const liveR = dodUnsuccessByTeam[curRName] || 0;
-                let lLog = 0, rLog = 0;
-
-                // Replay logs chronologically so counts stay accurate even after a mid-match OBS refresh
+            if (statType === 'dod_success' || statType === 'dod_unsuccess') {
                 const sortedLogs = [...logs].sort((a, b) => (parseInt(a.id) || 0) - (parseInt(b.id) || 0));
-                let emptyLeftStreak = 0;
-                let emptyRightStreak = 0;
+                const emptyStreak = { left: 0, right: 0 };
+                const succ = { left: 0, right: 0 };
+                const unsucc = { left: 0, right: 0 };
+                let pendingDodBonus = null; // { side }
+                let recentDodTackle = null; // { side }
 
                 sortedLogs.forEach(log => {
                     const t   = String(log.type  || '').toUpperCase();
@@ -6300,10 +6273,13 @@ function syncRaidAudio(clock) {
                     const side = resolveLogCurrentSide(log, d, st);
                     if (!side) return;
 
-                    const isAllOut =
-                        t === 'ALL_OUT' || tl.includes('all out') || tl.includes('ऑल आउट') || tl.includes('ऑलआउट');
-                    if (isAllOut) return;
+                    const isNonRaidEvent =
+                        t === 'ALL_OUT' || t === 'CARD' || t === 'YELLOW_CARD' || t === 'RED_CARD' || t === 'GREEN_CARD' ||
+                        tl.includes('all out') || tl.includes('ऑल आउट') || tl.includes('ऑलआउट') ||
+                        tl.includes('substitution') || tl.includes('सब्स्टीट्यूशन') || isCardEvent(log);
+                    if (isNonRaidEvent) return;
 
+                    const otherSide = (side === 'left') ? 'right' : 'left';
                     const isEmpty =
                         t === 'EMPTY_RAID' || tl.includes('empty') || tl.includes('एम्प्टी') ||
                         dl.includes('empty') || dl.includes('एम्प्टी');
@@ -6313,54 +6289,97 @@ function syncRaidAudio(clock) {
                     const isSelfOut =
                         t === 'SELF_OUT' || tl.includes('self out') || tl.includes('lobby') ||
                         tl.includes('out of bounds') || tl.includes('time out') || tl.includes('30 sec');
+                    const isBonus =
+                        t === 'BONUS' || tl.includes('bonus') || tl.includes('बोनस') ||
+                        dl.includes('bonus') || dl.includes('बोनस');
                     const isRaid =
-                        t === 'RAID' || tl.includes('raid') || tl.includes('रेड') || tl.includes('touch') || tl.includes('bonus');
+                        isBonus || t === 'RAID' || tl.includes('raid') || tl.includes('रेड') || tl.includes('touch');
                     const mentionsDod =
                         tl.includes('do-or-die') || tl.includes('do or die') || tl.includes('dod') || tl.includes('डू-ऑर-डाई') ||
                         dl.includes('do-or-die') || dl.includes('do or die') || dl.includes('dod') || dl.includes('डू-ऑर-डाई');
-                    const mentionsFail =
-                        tl.includes('unsuccess') || tl.includes('fail') || tl.includes('out') ||
-                        dl.includes('unsuccess') || dl.includes('fail');
+                    const isRaiderOutText =
+                        tl.includes('tackled') || dl.includes('tackled') ||
+                        tl.includes('raider out') || dl.includes('raider out') ||
+                        tl.includes('unsuccess') || dl.includes('unsuccess') ||
+                        tl.includes('असफल') || dl.includes('असफल');
 
                     if (isTackle) {
-                        const raidingSide = (side === 'left') ? 'right' : 'left';
-                        const wasDod = mentionsDod || (raidingSide === 'left' ? emptyLeftStreak >= 2 : emptyRightStreak >= 2);
-                        if (wasDod) {
-                            if (raidingSide === 'left') lLog++;
-                            else rLog++;
-                        }
-                        if (raidingSide === 'left') emptyLeftStreak = 0;
-                        else emptyRightStreak = 0;
-                    } else if (isEmpty) {
-                        if (side === 'left') {
-                            if (emptyLeftStreak >= 2 || mentionsDod) {
-                                lLog++;
-                                emptyLeftStreak = 0;
-                            } else {
-                                emptyLeftStreak++;
-                            }
+                        const raidingSide = otherSide;
+                        if (pendingDodBonus && pendingDodBonus.side === raidingSide) {
+                            // Same Do-or-Die raid: raider got Bonus before being tackled -> move to Unsuccessful
+                            succ[raidingSide] = Math.max(0, succ[raidingSide] - 1);
+                            unsucc[raidingSide]++;
+                            pendingDodBonus = null;
+                            recentDodTackle = { side: raidingSide };
                         } else {
-                            if (emptyRightStreak >= 2 || mentionsDod) {
-                                rLog++;
-                                emptyRightStreak = 0;
+                            const wasDod = mentionsDod || emptyStreak[raidingSide] >= 2;
+                            if (wasDod) {
+                                unsucc[raidingSide]++;
+                                recentDodTackle = { side: raidingSide };
                             } else {
-                                emptyRightStreak++;
+                                recentDodTackle = null;
                             }
+                            pendingDodBonus = null;
                         }
-                    } else if (mentionsDod && (isSelfOut || (mentionsFail && pts <= 0) || (pts > 0 && !isRaid))) {
-                        const failedSide = (pts > 0) ? (side === 'left' ? 'right' : 'left') : side;
-                        if (failedSide === 'left') { lLog++; emptyLeftStreak = 0; }
-                        else { rLog++; emptyRightStreak = 0; }
+                        emptyStreak[raidingSide] = 0;
+                    } else if (isEmpty) {
+                        pendingDodBonus = null;
+                        recentDodTackle = null;
+                        if (emptyStreak[side] >= 2 || mentionsDod) {
+                            unsucc[side]++;
+                            emptyStreak[side] = 0;
+                        } else {
+                            emptyStreak[side]++;
+                        }
+                    } else if (isSelfOut || (mentionsDod && isRaiderOutText && pts <= 0)) {
+                        const failedSide = (pts > 0) ? otherSide : side;
+                        if (pendingDodBonus && pendingDodBonus.side === failedSide) {
+                            succ[failedSide] = Math.max(0, succ[failedSide] - 1);
+                            unsucc[failedSide]++;
+                        } else if (mentionsDod || emptyStreak[failedSide] >= 2) {
+                            unsucc[failedSide]++;
+                        }
+                        pendingDodBonus = null;
+                        recentDodTackle = { side: failedSide };
+                        emptyStreak[failedSide] = 0;
                     } else if (isRaid && pts > 0) {
-                        if (side === 'left') emptyLeftStreak = 0;
-                        else emptyRightStreak = 0;
+                        if (isRaiderOutText) {
+                            if (mentionsDod || emptyStreak[side] >= 2) {
+                                unsucc[side]++;
+                                recentDodTackle = { side };
+                            }
+                            pendingDodBonus = null;
+                            emptyStreak[side] = 0;
+                        } else if (isBonus && recentDodTackle && recentDodTackle.side === side) {
+                            // Tackle log appeared just before Bonus log on the same Do-or-Die raid -> keep as Unsuccessful
+                            recentDodTackle = null;
+                        } else {
+                            const wasDod = mentionsDod || emptyStreak[side] >= 2;
+                            if (wasDod) {
+                                succ[side]++;
+                                pendingDodBonus = (isBonus && !tl.includes('touch') && !tl.includes('super raid') && pts === 1)
+                                    ? { side }
+                                    : null;
+                            } else {
+                                pendingDodBonus = null;
+                            }
+                            recentDodTackle = null;
+                            emptyStreak[side] = 0;
+                        }
                     }
                 });
 
+                if (statType === 'dod_success') {
+                    return {
+                        title: 'DO-OR-DIE SUCCESSFUL RAIDS',
+                        left: Math.max(dodSuccessByTeam[curLName] || 0, succ.left),
+                        right: Math.max(dodSuccessByTeam[curRName] || 0, succ.right)
+                    };
+                }
                 return {
                     title: 'DO-OR-DIE UNSUCCESSFUL RAIDS',
-                    left: Math.max(liveL, lLog),
-                    right: Math.max(liveR, rLog)
+                    left: Math.max(dodUnsuccessByTeam[curLName] || 0, unsucc.left),
+                    right: Math.max(dodUnsuccessByTeam[curRName] || 0, unsucc.right)
                 };
             }
 
@@ -8362,6 +8381,7 @@ function syncRaidAudio(clock) {
                 let emptyRight = false;
                 let batchHadRaidOutcome = false;
                 let batchDodSuccessTeam = '';
+                let batchDodSuccessIsBonusOnly = false;
                 let batchDodUnsuccessTeam = '';
 
                 for (const log of newLogs) {
@@ -8396,6 +8416,12 @@ function syncRaidAudio(clock) {
                         type === 'TACKLE' ||
                         title.includes('tackle') ||
                         title.includes('टैकल');
+                    const isBonus =
+                        type === 'BONUS' ||
+                        title.includes('bonus') ||
+                        title.includes('बोनस') ||
+                        desc.includes('bonus') ||
+                        desc.includes('बोनस');
                     const isRaid =
                         isSuperRaid ||
                         type === 'RAID' ||
@@ -8428,7 +8454,7 @@ function syncRaidAudio(clock) {
                         }
                     }
 
-                    // 2. Detect Successful & Unsuccessful Do-or-Die Raids (Tackle, 3rd Empty Raid, Self Out, 30s Buzzer)
+                    // 2. Detect Successful & Unsuccessful Do-or-Die Raids (Bonus + Tackled counts as Unsuccessful)
                     const isSelfOut =
                         type === 'SELF_OUT' ||
                         title.includes('self out') ||
@@ -8439,11 +8465,32 @@ function syncRaidAudio(clock) {
                     const mentionsDod =
                         title.includes('do-or-die') || title.includes('do or die') || title.includes('dod') || title.includes('डू-ऑर-डाई') ||
                         desc.includes('do-or-die')  || desc.includes('do or die')  || desc.includes('dod')  || desc.includes('डू-ऑर-डाई');
+                    const isRaiderOutText =
+                        title.includes('tackled') || desc.includes('tackled') ||
+                        title.includes('raider out') || desc.includes('raider out') ||
+                        title.includes('unsuccess') || desc.includes('unsuccess') ||
+                        title.includes('असफल') || desc.includes('असफल');
                     const mentionsDodFail =
-                        title.includes('unsuccess') || title.includes('fail') || title.includes('out') ||
-                        desc.includes('unsuccess')  || desc.includes('fail');
+                        isRaiderOutText || title.includes('fail') || title.includes('out') || desc.includes('fail');
 
-                    if (isRaid && !isEmptyRaid && !isTackle && !isAllOut && pts > 0) {
+                    if (isTackle && !isAllOut) {
+                        batchHadRaidOutcome = true;
+                        const tackledRaiderIsLeft = (log.isLeftTeam === false);
+                        const tackledRaiderTeam = (log.isLeftTeam === false)
+                            ? curLName
+                            : (log.isLeftTeam === true ? curRName : '');
+                        const matchesTrackedDod =
+                            (activeDodRaidInfo.teamName && tackledRaiderTeam && activeDodRaidInfo.teamName === tackledRaiderTeam) ||
+                            (tackledRaiderIsLeft && prevLEmpty >= 2) ||
+                            (log.isLeftTeam === true && prevREmpty >= 2) ||
+                            (lastDodBonusCredit && lastDodBonusCredit.teamName === tackledRaiderTeam && (Date.now() - lastDodBonusCredit.ts) < 15000);
+
+                        if ((mentionsDod || matchesTrackedDod) && tackledRaiderTeam) {
+                            batchDodUnsuccessTeam = tackledRaiderTeam;
+                        } else if (lastDodBonusCredit && tackledRaiderTeam && tackledRaiderTeam !== lastDodBonusCredit.teamName) {
+                            lastDodBonusCredit = null;
+                        }
+                    } else if (isRaid && !isEmptyRaid && !isAllOut && pts > 0) {
                         batchHadRaidOutcome = true;
                         const raidIsLeft = (log.isLeftTeam === true);
                         const raidTeamName = raidIsLeft ? curLName : (log.isLeftTeam === false ? curRName : '');
@@ -8454,28 +8501,15 @@ function syncRaidAudio(clock) {
 
                         if (mentionsDod || matchesTrackedDod) {
                             if (raidTeamName) {
-                                dodSuccessByTeam[raidTeamName] = (dodSuccessByTeam[raidTeamName] || 0) + 1;
-                                batchDodSuccessTeam = raidTeamName;
+                                if (isRaiderOutText) {
+                                    batchDodUnsuccessTeam = raidTeamName;
+                                } else {
+                                    batchDodSuccessTeam = raidTeamName;
+                                    batchDodSuccessIsBonusOnly = isBonus && !title.includes('touch') && !title.includes('super raid') && pts === 1;
+                                }
                             }
-                            if (!batchDynamicBanners.includes('dod_success')) {
-                                batchDynamicBanners.push('dod_success');
-                            }
-                            activeDodRaidInfo = { teamName: '', isLeft: null };
-                        }
-                    } else if (isTackle && !isAllOut) {
-                        batchHadRaidOutcome = true;
-                        // Defending side tackled the opposing raiding side
-                        const tackledRaiderIsLeft = (log.isLeftTeam === false);
-                        const tackledRaiderTeam = (log.isLeftTeam === false)
-                            ? curLName
-                            : (log.isLeftTeam === true ? curRName : '');
-                        const matchesTrackedDod =
-                            (activeDodRaidInfo.teamName && tackledRaiderTeam && activeDodRaidInfo.teamName === tackledRaiderTeam) ||
-                            (tackledRaiderIsLeft && prevLEmpty >= 2) ||
-                            (log.isLeftTeam === true && prevREmpty >= 2);
-
-                        if ((mentionsDod || matchesTrackedDod) && tackledRaiderTeam) {
-                            batchDodUnsuccessTeam = tackledRaiderTeam;
+                        } else if (lastDodBonusCredit && raidTeamName && raidTeamName !== lastDodBonusCredit.teamName) {
+                            lastDodBonusCredit = null;
                         }
                     } else if (isEmptyRaid) {
                         batchHadRaidOutcome = true;
@@ -8490,6 +8524,8 @@ function syncRaidAudio(clock) {
 
                         if ((mentionsDod || matchesTrackedDod) && emptyTeamName) {
                             batchDodUnsuccessTeam = emptyTeamName;
+                        } else if (lastDodBonusCredit && emptyTeamName && emptyTeamName !== lastDodBonusCredit.teamName) {
+                            lastDodBonusCredit = null;
                         }
                     } else if (!isAllOut && (isSelfOut || (mentionsDod && mentionsDodFail))) {
                         batchHadRaidOutcome = true;
@@ -8504,7 +8540,6 @@ function syncRaidAudio(clock) {
                             batchDodUnsuccessTeam = failedTeam;
                         }
                     }
-
                     // 3. Accumulate Non-All-Out Points & Empty Raid Flags
                     if (!isAllOut) {
                         if (pts > 0) {
@@ -8516,6 +8551,15 @@ function syncRaidAudio(clock) {
                         }
                     }
                 }
+                // If raider scored a Bonus on Do-or-Die AND the defending team also scored in the same snapshot, raider was tackled
+                if (batchDodSuccessTeam && !batchDodUnsuccessTeam && batchDodSuccessIsBonusOnly) {
+                    const oppScored = (batchDodSuccessTeam === curLName && deltaR > 0) ||
+                                      (batchDodSuccessTeam === curRName && deltaL > 0);
+                    if (oppScored) {
+                        batchDodUnsuccessTeam = batchDodSuccessTeam;
+                    }
+                }
+
                 // Fallback: catch any Do-or-Die failure where empty streak reset from 2->0 while opponent scored
                 if (!batchDodSuccessTeam && !batchDodUnsuccessTeam) {
                     if (prevLEmpty >= 2 && curLEmpty === 0 && (deltaR > 0 || batchHadRaidOutcome)) {
@@ -8525,12 +8569,26 @@ function syncRaidAudio(clock) {
                     }
                 }
 
-                // Only count as Unsuccessful Do-or-Die if the raiding team did NOT score on the Do-or-Die raid
-                if (batchDodUnsuccessTeam && batchDodUnsuccessTeam !== batchDodSuccessTeam) {
+                // Strict priority: Unsuccessful (Tackled / Self-Out / Empty — even with Bonus) overrides Successful
+                if (batchDodUnsuccessTeam) {
+                    if (lastDodBonusCredit && lastDodBonusCredit.teamName === batchDodUnsuccessTeam) {
+                        dodSuccessByTeam[batchDodUnsuccessTeam] = Math.max(0, (dodSuccessByTeam[batchDodUnsuccessTeam] || 0) - 1);
+                        dynamicBannerQueue = dynamicBannerQueue.filter(q => q.type !== 'dod_success');
+                        lastDodBonusCredit = null;
+                    }
                     dodUnsuccessByTeam[batchDodUnsuccessTeam] = (dodUnsuccessByTeam[batchDodUnsuccessTeam] || 0) + 1;
                     if (!batchDynamicBanners.includes('dod_unsuccess')) {
                         batchDynamicBanners.push('dod_unsuccess');
                     }
+                    activeDodRaidInfo = { teamName: '', isLeft: null };
+                } else if (batchDodSuccessTeam) {
+                    dodSuccessByTeam[batchDodSuccessTeam] = (dodSuccessByTeam[batchDodSuccessTeam] || 0) + 1;
+                    if (!batchDynamicBanners.includes('dod_success')) {
+                        batchDynamicBanners.push('dod_success');
+                    }
+                    lastDodBonusCredit = batchDodSuccessIsBonusOnly
+                        ? { teamName: batchDodSuccessTeam, ts: Date.now() }
+                        : null;
                     activeDodRaidInfo = { teamName: '', isLeft: null };
                 }
 
