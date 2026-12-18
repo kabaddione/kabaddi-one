@@ -320,6 +320,54 @@
         .info-box { display: flex; align-items: center; justify-content: center; height: 26px; white-space: nowrap; color: #FFFFFF; }
         .info-box-left  { justify-self: flex-start; }
         .info-box-right { justify-self: flex-end; }
+        /* SMART BOTTOM-RIGHT LOCATION <-> TOURNAMENT MATCH TYPE ROTATOR */
+        .info-box-right.info-rotator {
+            position: relative;
+            width: 150px;
+            height: 26px;
+            overflow: hidden;
+            justify-content: flex-end;
+        }
+        .info-rotator-item {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            color: #FFFFFF;
+            font-size: 13.5px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            white-space: nowrap;
+            overflow: hidden;
+            transform: translateY(0);
+            opacity: 1;
+            transition: transform 0.5s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.32s ease;
+            will-change: transform, opacity;
+        }
+        .info-rotator-item.out {
+            transform: translateY(-130%);
+            opacity: 0;
+        }
+        .info-rotator-item.below {
+            transform: translateY(130%);
+            opacity: 0;
+            transition: none !important;
+        }
+        .info-rotator-item.is-match-type {
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.45);
+        }
+        .info-rotator-item i {
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .info-rotator-item .rot-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
         .info-box-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 23px; padding: 0 18px; border-left: 3px solid #888; border-right: 3px solid #888; z-index: 2; }
         .info-box-center .gold-text { color: #FFD700; font-family: 'Teko', sans-serif; font-size: 30px; line-height: 1; margin-top: 6px; }
         .center-info-inner.break-mode { background: linear-gradient(to bottom, #F57F17, #E65100); }
@@ -3278,7 +3326,7 @@
         }
         #tournament-hub-overlay .trn-groups-grid.gcols-2 { grid-template-columns: repeat(2, 1fr); }
         #tournament-hub-overlay .trn-groups-grid.gcols-3 { grid-template-columns: repeat(3, 1fr); }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 16px 20px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; gap: 16px; }
         #tournament-hub-overlay .trn-groups-grid.gcols-8 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 14px; }
 
         #tournament-hub-overlay .trn-group-card {
@@ -3286,6 +3334,11 @@
             flex-direction: column;
             gap: 10px;
             min-height: 0;
+            padding: 12px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(20, 28, 52, 0.56) 0%, rgba(8, 12, 26, 0.76) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.36);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
         #tournament-hub-overlay .trn-group-head {
             display: flex;
@@ -3411,24 +3464,27 @@
             text-shadow: 0 0 10px rgba(253, 224, 71, 0.50);
         }
 
-        /* Auto-density for 4-group (2x2) and 5-8 group (4x2) layouts */
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-card { gap: 7px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-head { height: 40px; font-size: 18px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-list { gap: 7px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-row { height: 50px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-rank { width: 64px; font-size: 19px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-tname { font-size: 20px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-pts { width: 108px; font-size: 18px; }
+        /* 4 Groups in 1 Row */
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-card { padding: 10px; gap: 9px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-head { height: 42px; padding: 0 14px; font-size: 17px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-head small { font-size: 12.5px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-list { gap: 9px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-row { height: 56px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-rank { width: 54px; font-size: 17px; padding-right: 8px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-main { padding: 0 12px 0 22px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-tname { font-size: 18px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-pts { width: 78px; font-size: 16.5px; padding-left: 8px; }
 
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-group-card { gap: 6px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-group-head { height: 36px; padding: 0 14px; font-size: 15.5px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-group-head small { font-size: 12px; }
+        /* 5-8 Groups in 4x2 Grid */
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-group-card { padding: 9px; gap: 6px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-group-head { height: 34px; padding: 0 12px; font-size: 15px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-group-head small { font-size: 11.5px; }
         #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-group-list { gap: 6px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-row { height: 46px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-rank { width: 52px; font-size: 16px; padding-right: 8px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-main { padding: 0 12px 0 22px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-tname { font-size: 17px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-pts { width: 82px; font-size: 16px; padding-left: 8px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-row { height: 44px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-rank { width: 50px; font-size: 15.5px; padding-right: 8px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-main { padding: 0 10px 0 20px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-tname { font-size: 16.5px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-grp-pts { width: 74px; font-size: 15.5px; padding-left: 8px; }
 
         /* ============================================================
            VIEW E & F: TOP 5 RAIDERS / DEFENDERS (UPCOMING MATCHES THEME)
@@ -3453,17 +3509,36 @@
             filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.28)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
         }
         #tournament-hub-overlay .trn-leader-rank {
-            width: 168px;
+            width: 230px;
             flex-shrink: 0;
             position: relative;
             z-index: 1;
             display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 28px 0 18px;
+            background: linear-gradient(180deg, rgba(44, 30, 82, 0.94) 0%, rgba(20, 14, 46, 0.96) 100%);
+            border-left: 4px solid var(--rank-color, #38BDF8);
+            overflow: hidden;
+        }
+        #tournament-hub-overlay .trn-leader-rank-meta {
+            display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 0 26px 0 12px;
-            background: linear-gradient(180deg, rgba(44, 30, 82, 0.94) 0%, rgba(20, 14, 46, 0.96) 100%);
-            border-left: 4px solid var(--rank-color, #38BDF8);
+            min-width: 74px;
+            flex-shrink: 0;
+        }
+        #tournament-hub-overlay .trn-leader-photo {
+            width: 68px;
+            height: 76px;
+            object-fit: contain;
+            object-position: bottom center;
+            align-self: flex-end;
+            flex-shrink: 0;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
         }
         #tournament-hub-overlay .trn-leader-rank-num {
             font-size: 32px;
@@ -3847,52 +3922,99 @@
         .mi-badge-text { color: #FFF; font-size: 22px; font-weight: 800; letter-spacing: 0.8px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.45); }
         .mi-badge-tag { margin-left: 8px; padding: 3px 12px; border-radius: 999px; background: linear-gradient(to bottom, #FFD75E, #C99A00); color: #241A00; font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
 
-        /* TOURNAMENT MATCH NUMBER PILL UNDER POWERED BY BADGE */
+        /* TOURNAMENT NAME + MATCH NUMBER NOTCH UNDER POWERED BY BADGE */
         #match-intro-overlay .mi-top-header {
             position: relative;
             z-index: 3;
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 8px;
         }
-        #match-intro-overlay .ts-status-pill-border {
-            margin-top: -5px;
-            z-index: 5;
-            padding: 1.5px;
-            background: linear-gradient(90deg, #C084FC 0%, #818CF8 50%, #38BDF8 100%);
-            clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+        #match-intro-overlay .mi-panel.has-trn-notch {
+            padding: 32px 60px 38px;
+            gap: 16px;
+        }
+        #match-intro-overlay.show .mi-panel.has-trn-notch .mi-badge {
+            transform: translateY(0);
+        }
+        #match-intro-overlay .mi-panel.has-trn-notch .mi-matchup {
+            padding-top: 12px;
+            padding-bottom: 10px;
+        }
+        #match-intro-overlay .mi-trn-notch {
+            position: relative;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             opacity: 0;
             transform: translateY(-20px);
             transition: opacity 0.6s ease 0.38s, transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.38s;
         }
-        #match-intro-overlay.show .ts-status-pill-border {
+        #match-intro-overlay.show .mi-trn-notch {
             opacity: 1;
             transform: translateY(0);
         }
-        #match-intro-overlay.exit .ts-status-pill-border {
+        #match-intro-overlay.exit .mi-trn-notch {
             opacity: 0;
             transform: translateY(-14px);
             transition: opacity 0.28s ease, transform 0.28s ease;
         }
-        #match-intro-overlay .ts-match-status {
-            min-width: 224px;
-            padding: 6px 42px;
+        #match-intro-overlay .mi-trn-notch-border {
+            min-width: 580px;
+            max-width: 960px;
+            height: 70px;
+            padding: 2px;
+            background: linear-gradient(90deg, rgba(168, 85, 247, 0.85) 0%, rgba(192, 132, 252, 0.75) 45%, rgba(56, 189, 248, 0.85) 100%);
+            clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
+            filter: drop-shadow(0 6px 22px rgba(139, 92, 246, 0.45));
+        }
+        #match-intro-overlay .mi-trn-notch-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 76px 10px;
+            background: linear-gradient(180deg, rgba(22, 26, 48, 0.95) 0%, rgba(44, 30, 74, 0.93) 100%);
+            clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(93% - 1px) calc(100% - 2px), calc(7% + 1px) calc(100% - 2px));
+        }
+        #match-intro-overlay .mi-trn-notch-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 28px;
+            color: #FFFFFF;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+        #match-intro-overlay .mi-trn-pill-border {
+            margin-top: -16px;
+            z-index: 5;
+            padding: 1.5px;
+            background: linear-gradient(90deg, #C084FC 0%, #818CF8 50%, #38BDF8 100%);
+            clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+        }
+        #match-intro-overlay .mi-trn-pill {
+            min-width: 240px;
+            padding: 5px 40px;
             text-align: center;
-            background: linear-gradient(90deg, rgba(107, 33, 168, 0.92) 0%, rgba(55, 65, 120, 0.92) 50%, rgba(14, 116, 144, 0.92) 100%);
-            clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
+            background: linear-gradient(90deg, rgba(107, 33, 168, 0.95) 0%, rgba(55, 65, 120, 0.95) 50%, rgba(14, 116, 144, 0.95) 100%);
+            clip-path: polygon(0 0, 100% 0, 93% 100%, 7% 100%);
             font-family: 'Montserrat', sans-serif;
             font-weight: 700;
-            font-size: 22px;
+            font-size: 17px;
             letter-spacing: 1.8px;
             text-transform: uppercase;
             color: #FFFFFF;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
-            margin-top: 0;
             white-space: nowrap;
-        }
-        #match-intro-overlay .mi-panel.has-match-no .mi-matchup {
-            padding-top: 16px;
         }
 
         .mi-matchup { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 56px; padding-top:40px; padding-bottom: 20px; }
@@ -4472,7 +4594,10 @@
                 <div class="center-info-inner" id="center-info-inner">
                     <div class="info-box info-box-left"><span id="half-status">1st HALF</span></div>
                     <div class="info-box info-box-center"><span id="main-timer" class="gold-text">20:00</span></div>
-                    <div class="info-box info-box-right"><span id="match-id" style="color: #FFF; font-size: 15px; letter-spacing: 1.2px;">ABC123</span></div>
+                    <div class="info-box info-box-right info-rotator" id="bottom-right-rotator">
+                        <span id="match-id" class="info-rotator-item">ABC123</span>
+                        <span id="match-type-label" class="info-rotator-item is-match-type below"></span>
+                    </div>
                 </div>
             </div>
             <div class="dots-right-wrap gold-bg" id="right-dots-wrap">
@@ -4916,8 +5041,15 @@
                     <div class="mi-badge-icon"><img src="/images/kabaddione_logo.png" alt="KabaddiOne"></div>
                     <span class="mi-badge-text">KabaddiOne</span>
                 </div>
-                <div class="ts-status-pill-border" id="mi-match-num-pill" style="display: none;">
-                    <div class="ts-match-status" id="mi-match-num-text">MATCH #1</div>
+                <div class="mi-trn-notch" id="mi-trn-notch" style="display: none;">
+                    <div class="mi-trn-notch-border">
+                        <div class="mi-trn-notch-inner">
+                            <div class="mi-trn-notch-title" id="mi-trn-name-text">TOURNAMENT NAME</div>
+                        </div>
+                    </div>
+                    <div class="mi-trn-pill-border" id="mi-match-num-pill" style="display: none;">
+                        <div class="mi-trn-pill" id="mi-match-num-text">MATCH #1</div>
+                    </div>
                 </div>
             </div>
 
@@ -5969,6 +6101,7 @@ function syncRaidAudio(clock) {
         let firstHalfRightName = '';
         let scoreTimelineByTeam = []; // [{ absMinute, scores: { [TEAM_UPPER]: score } }]
         let dodSuccessByTeam = {};     // { [TEAM_UPPER]: count }
+        let dodUnsuccessByTeam = {};   // { [TEAM_UPPER]: count }
         let superRaidsByTeam = {};     // { [TEAM_UPPER]: count }
         let superTacklesByTeam = {};   // { [TEAM_UPPER]: count }
         let allOutsByTeam = {};        // { [TEAM_UPPER]: count }
@@ -6129,6 +6262,88 @@ function syncRaidAudio(clock) {
                 });
                 return {
                     title: 'DO-OR-DIE SUCCESSFUL RAIDS',
+                    left: Math.max(liveL, lLog),
+                    right: Math.max(liveR, rLog)
+                };
+            }
+
+            if (statType === 'dod_unsuccess') {
+                const liveL = dodUnsuccessByTeam[curLName] || 0;
+                const liveR = dodUnsuccessByTeam[curRName] || 0;
+                let lLog = 0, rLog = 0;
+
+                // Replay logs chronologically so counts stay accurate even after a mid-match OBS refresh
+                const sortedLogs = [...logs].sort((a, b) => (parseInt(a.id) || 0) - (parseInt(b.id) || 0));
+                let emptyLeftStreak = 0;
+                let emptyRightStreak = 0;
+
+                sortedLogs.forEach(log => {
+                    const t   = String(log.type  || '').toUpperCase();
+                    const tl  = String(log.title || '').toLowerCase();
+                    const dl  = String(log.desc  || '').toLowerCase();
+                    const pts = parseInt(log.points) || 0;
+                    const side = resolveLogCurrentSide(log, d, st);
+                    if (!side) return;
+
+                    const isAllOut =
+                        t === 'ALL_OUT' || tl.includes('all out') || tl.includes('ऑल आउट') || tl.includes('ऑलआउट');
+                    if (isAllOut) return;
+
+                    const isEmpty =
+                        t === 'EMPTY_RAID' || tl.includes('empty') || tl.includes('एम्प्टी') ||
+                        dl.includes('empty') || dl.includes('एम्प्टी');
+                    const isTackle =
+                        t === 'SUPER_TACKLE' || t === 'TACKLE' ||
+                        tl.includes('tackle') || tl.includes('टैकल');
+                    const isSelfOut =
+                        t === 'SELF_OUT' || tl.includes('self out') || tl.includes('lobby') ||
+                        tl.includes('out of bounds') || tl.includes('time out') || tl.includes('30 sec');
+                    const isRaid =
+                        t === 'RAID' || tl.includes('raid') || tl.includes('रेड') || tl.includes('touch') || tl.includes('bonus');
+                    const mentionsDod =
+                        tl.includes('do-or-die') || tl.includes('do or die') || tl.includes('dod') || tl.includes('डू-ऑर-डाई') ||
+                        dl.includes('do-or-die') || dl.includes('do or die') || dl.includes('dod') || dl.includes('डू-ऑर-डाई');
+                    const mentionsFail =
+                        tl.includes('unsuccess') || tl.includes('fail') || tl.includes('out') ||
+                        dl.includes('unsuccess') || dl.includes('fail');
+
+                    if (isTackle) {
+                        const raidingSide = (side === 'left') ? 'right' : 'left';
+                        const wasDod = mentionsDod || (raidingSide === 'left' ? emptyLeftStreak >= 2 : emptyRightStreak >= 2);
+                        if (wasDod) {
+                            if (raidingSide === 'left') lLog++;
+                            else rLog++;
+                        }
+                        if (raidingSide === 'left') emptyLeftStreak = 0;
+                        else emptyRightStreak = 0;
+                    } else if (isEmpty) {
+                        if (side === 'left') {
+                            if (emptyLeftStreak >= 2 || mentionsDod) {
+                                lLog++;
+                                emptyLeftStreak = 0;
+                            } else {
+                                emptyLeftStreak++;
+                            }
+                        } else {
+                            if (emptyRightStreak >= 2 || mentionsDod) {
+                                rLog++;
+                                emptyRightStreak = 0;
+                            } else {
+                                emptyRightStreak++;
+                            }
+                        }
+                    } else if (mentionsDod && (isSelfOut || (mentionsFail && pts <= 0) || (pts > 0 && !isRaid))) {
+                        const failedSide = (pts > 0) ? (side === 'left' ? 'right' : 'left') : side;
+                        if (failedSide === 'left') { lLog++; emptyLeftStreak = 0; }
+                        else { rLog++; emptyRightStreak = 0; }
+                    } else if (isRaid && pts > 0) {
+                        if (side === 'left') emptyLeftStreak = 0;
+                        else emptyRightStreak = 0;
+                    }
+                });
+
+                return {
+                    title: 'DO-OR-DIE UNSUCCESSFUL RAIDS',
                     left: Math.max(liveL, lLog),
                     right: Math.max(liveR, rLog)
                 };
@@ -7107,11 +7322,222 @@ function syncRaidAudio(clock) {
         // ==========================================
         // CENTER CLOCK & STATUS
         // ==========================================
+        // ==========================================
+        // SMART BOTTOM-RIGHT LOCATION <-> TOURNAMENT MATCH TYPE ROTATOR
+        // ==========================================
+        const bottomInfoRotator = {
+            timer: null,
+            active: false,
+            showingType: false,
+            lastLocation: null,
+            lastMatchType: null
+        };
+
+        function formatTournamentStageLabel(fx, allFixtures) {
+            if (!fx) return '';
+            const stageRaw = String(fx.stage || '').trim();
+            const stageLc  = stageRaw.toLowerCase();
+            const list     = Array.isArray(allFixtures) ? allFixtures : [];
+
+            const getStageIndex = (matcher) => {
+                const sameStage = list
+                    .filter(f => f && matcher(String(f.stage || '').trim().toLowerCase()))
+                    .sort((a, b) => (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0));
+                const idx = sameStage.findIndex(f =>
+                    (f.id && fx.id && String(f.id) === String(fx.id)) ||
+                    (Number(f.matchNumber) > 0 && Number(f.matchNumber) === Number(fx.matchNumber))
+                );
+                return { total: sameStage.length, idx };
+            };
+
+            if (stageLc === 'final' || stageLc === 'grand final') {
+                return 'FINAL';
+            }
+            if (stageLc.includes('semi')) {
+                const { total, idx } = getStageIndex(s => s.includes('semi'));
+                return (total > 1 && idx >= 0) ? `SEMI FINAL ${idx + 1}` : 'SEMI FINAL';
+            }
+            if (stageLc.includes('quarter')) {
+                const { total, idx } = getStageIndex(s => s.includes('quarter'));
+                return (total > 1 && idx >= 0) ? `QUARTER FINAL ${idx + 1}` : 'QUARTER FINAL';
+            }
+            if (stageLc.includes('round of 16') || stageLc === 'r16') {
+                const { total, idx } = getStageIndex(s => s.includes('round of 16') || s === 'r16');
+                return (total > 1 && idx >= 0) ? `R16 · MATCH ${idx + 1}` : 'ROUND OF 16';
+            }
+            if (stageLc.includes('round of 32') || stageLc === 'r32') {
+                const { total, idx } = getStageIndex(s => s.includes('round of 32') || s === 'r32');
+                return (total > 1 && idx >= 0) ? `R32 · MATCH ${idx + 1}` : 'ROUND OF 32';
+            }
+            if (stageLc.includes('eliminator')) {
+                const { total, idx } = getStageIndex(s => s.includes('eliminator'));
+                return (total > 1 && idx >= 0) ? `ELIMINATOR ${idx + 1}` : 'ELIMINATOR';
+            }
+            if (stageLc.includes('qualifier')) {
+                const { total, idx } = getStageIndex(s => s.includes('qualifier'));
+                return (total > 1 && idx >= 0) ? `QUALIFIER ${idx + 1}` : 'QUALIFIER';
+            }
+            if (Number(fx.matchNumber) > 0) {
+                return `MATCH #${Number(fx.matchNumber)}`;
+            }
+            return stageRaw ? stageRaw.toUpperCase() : '';
+        }
+
+        function resolveBottomTournamentMatchType(data, state) {
+            const d = data || {};
+            const s = state || window.latestMatchState || {};
+            const trnId = String(
+                d.tournament_id || d.tournamentId ||
+                s.tournamentId || s.tournament_id || ''
+            ).trim();
+
+            // Non-tournament match -> never swap
+            if (!trnId) return '';
+
+            // 1. Resolve exact fixture & stage from cached Cloudflare Worker tournament data
+            if (typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data) {
+                const fx = miFindFixtureObject(trnCache.data, d, s);
+                if (fx) {
+                    const label = formatTournamentStageLabel(fx, trnCache.data.fixtures);
+                    if (label) return label;
+                }
+            } else if (typeof trnCache !== 'undefined' && !trnCache.inFlight) {
+                // Ensure tournament data loads even when OBS opens or reloads mid-match
+                const now = Date.now();
+                if ((now - miTrnFetchLastAttempt) > 8000) {
+                    miTrnFetchLastAttempt = now;
+                    trnCache.inFlight = true;
+                    fetch(`${TOURNAMENT_WORKER_URL}/?id=${encodeURIComponent(trnId)}`, { method: 'GET' })
+                        .then(res => {
+                            if (!res.ok) throw new Error('HTTP ' + res.status);
+                            return res.json();
+                        })
+                        .then(raw => {
+                            trnCache.inFlight = false;
+                            if (!raw) return;
+                            trnCache.id = trnId;
+                            trnCache.data = trnNormalizeTournament(trnId, raw);
+                            trnCache.fetchedAt = Date.now();
+                            const curD = window.latestMatchData || d;
+                            const curS = window.latestMatchState || s;
+                            miUpdateTournamentMatchNo(curD, curS);
+                            updateBottomLocationRotator(curD, curS);
+                        })
+                        .catch(err => {
+                            trnCache.inFlight = false;
+                            window.__kabaddiLog('WARN', 'Scoreboard tournament fetch failed', err);
+                        });
+                }
+            }
+
+            // 2. Immediate fallback from direct Firebase fields while worker loads
+            const directStage = String(
+                d.tournament_match_stage || d.match_stage || d.stage ||
+                s.tournamentMatchStage || s.matchStage || ''
+            ).trim();
+            const directNum = parseInt(
+                d.tournament_match_number || d.tournamentMatchNumber || d.match_number || d.matchNumber ||
+                s.tournamentMatchNumber || s.tournament_match_number || s.matchNumber || s.match_number,
+                10
+            );
+            if (directStage) {
+                const lc = directStage.toLowerCase();
+                if (lc.includes('final') || lc.includes('semi') || lc.includes('quarter') ||
+                    lc.includes('round of') || lc.includes('eliminator') || lc.includes('qualifier')) {
+                    return directStage.toUpperCase();
+                }
+            }
+            if (!isNaN(directNum) && directNum > 0) {
+                return `MATCH #${directNum}`;
+            }
+            return '';
+        }
+
+        function stopBottomInfoRotator() {
+            if (bottomInfoRotator.timer) {
+                clearInterval(bottomInfoRotator.timer);
+                bottomInfoRotator.timer = null;
+            }
+            bottomInfoRotator.active = false;
+            bottomInfoRotator.showingType = false;
+        }
+
+        function updateBottomLocationRotator(data, state) {
+            const locEl  = document.getElementById('match-id');
+            const typeEl = document.getElementById('match-type-label');
+            if (!locEl || !typeEl) return;
+
+            const locText   = String((data && data.match_location) || '').trim().toUpperCase();
+            const matchType = resolveBottomTournamentMatchType(data, state);
+
+            if (locText !== bottomInfoRotator.lastLocation) {
+                bottomInfoRotator.lastLocation = locText;
+                locEl.innerHTML = locText
+                    ? `<i class="fa-solid fa-location-dot"></i><span class="rot-text">${escapeHtml(locText)}</span>`
+                    : '';
+            }
+
+            if (matchType !== bottomInfoRotator.lastMatchType) {
+                bottomInfoRotator.lastMatchType = matchType;
+                typeEl.innerHTML = matchType
+                    ? `<i class="fa-solid fa-trophy"></i><span class="rot-text">${escapeHtml(matchType)}</span>`
+                    : '';
+            }
+
+            const hasLoc  = locText.length > 0;
+            const hasType = matchType.length > 0;
+
+            // Both location and tournament match type exist -> auto-swap continuously
+            if (hasLoc && hasType) {
+                if (!bottomInfoRotator.active) {
+                    stopBottomInfoRotator();
+                    bottomInfoRotator.active = true;
+                    bottomInfoRotator.showingType = false;
+
+                    locEl.classList.remove('out', 'below');
+                    typeEl.classList.remove('out');
+                    typeEl.classList.add('below');
+
+                    const swapSlide = () => {
+                        if (!bottomInfoRotator.active) return;
+                        const outgoing = bottomInfoRotator.showingType ? typeEl : locEl;
+                        const incoming = bottomInfoRotator.showingType ? locEl : typeEl;
+
+                        // Snap incoming cleanly below viewport before sliding up from bottom
+                        incoming.classList.remove('out');
+                        incoming.classList.add('below');
+                        void incoming.offsetWidth;
+
+                        // Outgoing slides UP out, incoming slides UP from bottom
+                        outgoing.classList.remove('below');
+                        outgoing.classList.add('out');
+                        incoming.classList.remove('below');
+
+                        bottomInfoRotator.showingType = !bottomInfoRotator.showingType;
+                    };
+
+                    bottomInfoRotator.timer = setInterval(swapSlide, 5500);
+                }
+                return;
+            }
+
+            // Static mode (non-tournament match OR tournament match without venue text)
+            stopBottomInfoRotator();
+            if (hasType && !hasLoc) {
+                locEl.classList.remove('out');
+                locEl.classList.add('below');
+                typeEl.classList.remove('out', 'below');
+            } else {
+                typeEl.classList.remove('out');
+                typeEl.classList.add('below');
+                locEl.classList.remove('out', 'below');
+            }
+        }
+
         function applyCenterClockAndStatus(data) {
             const timerEl   = document.getElementById('main-timer');
             const statusEl  = document.getElementById('half-status');
             const infoInner = document.getElementById('center-info-inner');
-            const locEl     = document.getElementById('match-id');
 
             const breakTitle = (data.break_clock_title || '').trim();
             const breakTime  = (data.break_clock_time  || '').trim();
@@ -7135,13 +7561,8 @@ function syncRaidAudio(clock) {
                 timerEl.innerText  = data.main_clock  || "00:00";
             }
 
-            if (data.match_location) {
-                locEl.innerHTML = `<span style="font-size:15px; color:#FFF; margin-right:4px;"><i class="fa-solid fa-location-dot"></i></span> ${escapeHtml(data.match_location.toUpperCase())}`;
-            } else {
-                locEl.innerText = "";
-            }
+            updateBottomLocationRotator(data, window.latestMatchState);
         }
-
         // ==========================================
         // SCORE POP
         // ==========================================
@@ -7845,6 +8266,8 @@ function syncRaidAudio(clock) {
                 let emptyLeft = false;
                 let emptyRight = false;
                 let batchHadRaidOutcome = false;
+                let batchDodSuccessTeam = '';
+                let batchDodUnsuccessTeam = '';
 
                 for (const log of newLogs) {
                     const title = (log.title || '').toLowerCase();
@@ -7910,10 +8333,20 @@ function syncRaidAudio(clock) {
                         }
                     }
 
-                    // 2. Detect Successful Do-or-Die Raid (works with OR without the 30s raid clock running)
+                    // 2. Detect Successful & Unsuccessful Do-or-Die Raids (Tackle, 3rd Empty Raid, Self Out, 30s Buzzer)
+                    const isSelfOut =
+                        type === 'SELF_OUT' ||
+                        title.includes('self out') ||
+                        title.includes('lobby') ||
+                        title.includes('out of bounds') ||
+                        title.includes('time out') ||
+                        title.includes('30 sec');
                     const mentionsDod =
                         title.includes('do-or-die') || title.includes('do or die') || title.includes('dod') || title.includes('डू-ऑर-डाई') ||
                         desc.includes('do-or-die')  || desc.includes('do or die')  || desc.includes('dod')  || desc.includes('डू-ऑर-डाई');
+                    const mentionsDodFail =
+                        title.includes('unsuccess') || title.includes('fail') || title.includes('out') ||
+                        desc.includes('unsuccess')  || desc.includes('fail');
 
                     if (isRaid && !isEmptyRaid && !isTackle && !isAllOut && pts > 0) {
                         batchHadRaidOutcome = true;
@@ -7927,14 +8360,54 @@ function syncRaidAudio(clock) {
                         if (mentionsDod || matchesTrackedDod) {
                             if (raidTeamName) {
                                 dodSuccessByTeam[raidTeamName] = (dodSuccessByTeam[raidTeamName] || 0) + 1;
+                                batchDodSuccessTeam = raidTeamName;
                             }
                             if (!batchDynamicBanners.includes('dod_success')) {
                                 batchDynamicBanners.push('dod_success');
                             }
                             activeDodRaidInfo = { teamName: '', isLeft: null };
                         }
-                    } else if (isTackle || isEmptyRaid) {
+                    } else if (isTackle && !isAllOut) {
                         batchHadRaidOutcome = true;
+                        // Defending side tackled the opposing raiding side
+                        const tackledRaiderIsLeft = (log.isLeftTeam === false);
+                        const tackledRaiderTeam = (log.isLeftTeam === false)
+                            ? curLName
+                            : (log.isLeftTeam === true ? curRName : '');
+                        const matchesTrackedDod =
+                            (activeDodRaidInfo.teamName && tackledRaiderTeam && activeDodRaidInfo.teamName === tackledRaiderTeam) ||
+                            (tackledRaiderIsLeft && prevLEmpty >= 2) ||
+                            (log.isLeftTeam === true && prevREmpty >= 2);
+
+                        if ((mentionsDod || matchesTrackedDod) && tackledRaiderTeam) {
+                            batchDodUnsuccessTeam = tackledRaiderTeam;
+                        }
+                    } else if (isEmptyRaid) {
+                        batchHadRaidOutcome = true;
+                        const emptyIsLeft = (log.isLeftTeam === true);
+                        const emptyTeamName = emptyIsLeft
+                            ? curLName
+                            : (log.isLeftTeam === false ? curRName : '');
+                        const matchesTrackedDod =
+                            (activeDodRaidInfo.teamName && emptyTeamName && activeDodRaidInfo.teamName === emptyTeamName) ||
+                            (emptyIsLeft && prevLEmpty >= 2) ||
+                            (log.isLeftTeam === false && prevREmpty >= 2);
+
+                        if ((mentionsDod || matchesTrackedDod) && emptyTeamName) {
+                            batchDodUnsuccessTeam = emptyTeamName;
+                        }
+                    } else if (!isAllOut && (isSelfOut || (mentionsDod && mentionsDodFail))) {
+                        batchHadRaidOutcome = true;
+                        let failedTeam = activeDodRaidInfo.teamName || '';
+                        if (!failedTeam) {
+                            if (prevLEmpty >= 2 && prevREmpty < 2) failedTeam = curLName;
+                            else if (prevREmpty >= 2 && prevLEmpty < 2) failedTeam = curRName;
+                            else if (pts > 0) failedTeam = (log.isLeftTeam === true) ? curRName : (log.isLeftTeam === false ? curLName : '');
+                            else failedTeam = (log.isLeftTeam === true) ? curLName : (log.isLeftTeam === false ? curRName : '');
+                        }
+                        if (failedTeam) {
+                            batchDodUnsuccessTeam = failedTeam;
+                        }
                     }
 
                     // 3. Accumulate Non-All-Out Points & Empty Raid Flags
@@ -7947,6 +8420,23 @@ function syncRaidAudio(clock) {
                             else if (log.isLeftTeam === false) emptyRight = true;
                         }
                     }
+                }
+                // Fallback: catch any Do-or-Die failure where empty streak reset from 2->0 while opponent scored
+                if (!batchDodSuccessTeam && !batchDodUnsuccessTeam) {
+                    if (prevLEmpty >= 2 && curLEmpty === 0 && (deltaR > 0 || batchHadRaidOutcome)) {
+                        batchDodUnsuccessTeam = curLName;
+                    } else if (prevREmpty >= 2 && curREmpty === 0 && (deltaL > 0 || batchHadRaidOutcome)) {
+                        batchDodUnsuccessTeam = curRName;
+                    }
+                }
+
+                // Only count as Unsuccessful Do-or-Die if the raiding team did NOT score on the Do-or-Die raid
+                if (batchDodUnsuccessTeam && batchDodUnsuccessTeam !== batchDodSuccessTeam) {
+                    dodUnsuccessByTeam[batchDodUnsuccessTeam] = (dodUnsuccessByTeam[batchDodUnsuccessTeam] || 0) + 1;
+                    if (!batchDynamicBanners.includes('dod_unsuccess')) {
+                        batchDynamicBanners.push('dod_unsuccess');
+                    }
+                    activeDodRaidInfo = { teamName: '', isLeft: null };
                 }
 
                 // Clear active Do-or-Die tracker once that raid finishes
@@ -8028,7 +8518,7 @@ function syncRaidAudio(clock) {
                 }
 
                 // 6. Enqueue Dynamic Stat Count Banners (guarded until all epics & overlays finish)
-                const bannerPriority = { super_raids: 1, super_tackles: 1, dod_success: 2, all_outs: 3 };
+                const bannerPriority = { super_raids: 1, super_tackles: 1, dod_success: 2, dod_unsuccess: 2, all_outs: 3 };
                 batchDynamicBanners
                     .sort((a, b) => (bannerPriority[a] || 9) - (bannerPriority[b] || 9))
                     .forEach(type => enqueueDynamicBanner({ type, durationMs: 6500 }));
@@ -8875,6 +9365,11 @@ function syncRaidAudio(clock) {
 
             const venue = String(data.match_location || data.venue || data.match_venue || '').trim();
             const comp  = String(data.match_category || data.match_group || data.match_title || data.tournament || data.tournament_name || '').trim();
+            const trnId = String(
+                data.tournament_id || data.tournamentId ||
+                (state && (state.tournamentId || state.tournament_id)) || ''
+            ).trim();
+            const hasTournamentHeader = !!(trnId || data.tournament_name || data.tournament);
 
             const lastTs = data.last_updated || data.lastUpdated || data.updated_at || data.updatedAt || data.timestamp;
             let dateFormatted = formatMatchDateFromTimestamp(lastTs);
@@ -8883,8 +9378,9 @@ function syncRaidAudio(clock) {
                 dateFormatted = formatMatchDate(matchDate);
             }
 
+            // Move tournament name to the top notch; keep venue & date in the bottom bar
             const segs = [];
-            if (comp) segs.push(comp.toUpperCase());
+            if (!hasTournamentHeader && comp) segs.push(comp.toUpperCase());
             segs.push(venue ? ('LIVE FROM ' + venue.toUpperCase()) : 'LIVE MATCH');
             segs.push(dateFormatted || 'MATCH DATE TBA');
 
@@ -8896,19 +9392,19 @@ function syncRaidAudio(clock) {
 
         let miTrnFetchLastAttempt = 0;
 
-        function miFindFixtureMatchNumber(t, data, state) {
+        function miFindFixtureObject(t, data, state) {
             if (!t || !Array.isArray(t.fixtures) || t.fixtures.length === 0) return null;
             const d = data || {};
             const s = state || {};
 
-            // 1. Direct fixture ID match (if present in Firebase payload)
+            // 1. Direct fixture ID match
             const targetFxId = String(
                 d.tournament_fixture_id || d.fixture_id || d.fixtureId ||
                 s.tournamentFixtureId || s.fixtureId || ''
             ).trim();
             if (targetFxId) {
                 const exactFx = t.fixtures.find(f => f && String(f.id || '') === targetFxId);
-                if (exactFx && Number(exactFx.matchNumber) > 0) return Number(exactFx.matchNumber);
+                if (exactFx) return exactFx;
             }
 
             // 2. Match by team IDs or team names
@@ -8946,17 +9442,21 @@ function syncRaidAudio(clock) {
                     return rank(a) - rank(b) || (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0);
                 });
 
-            if (matched.length > 0 && Number(matched[0].matchNumber) > 0) {
-                return Number(matched[0].matchNumber);
-            }
-            return null;
+            return matched.length > 0 ? matched[0] : null;
         }
 
+        function miFindFixtureMatchNumber(t, data, state) {
+            const fx = miFindFixtureObject(t, data, state);
+            return (fx && Number(fx.matchNumber) > 0) ? Number(fx.matchNumber) : null;
+        }
+        
         function miUpdateTournamentMatchNo(data, state) {
+            const notchEl = document.getElementById('mi-trn-notch');
+            const nameEl  = document.getElementById('mi-trn-name-text');
             const pillEl  = document.getElementById('mi-match-num-pill');
             const textEl  = document.getElementById('mi-match-num-text');
             const panelEl = document.getElementById('mi-panel');
-            if (!pillEl || !textEl) return;
+            if (!notchEl || !nameEl || !pillEl || !textEl) return;
 
             const d = data || {};
             const s = state || {};
@@ -8965,45 +9465,60 @@ function syncRaidAudio(clock) {
                 s.tournamentId || s.tournament_id || ''
             ).trim();
 
-            const hidePill = () => {
+            const cachedName = (typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data && trnCache.data.name)
+                ? String(trnCache.data.name).trim()
+                : '';
+            const trnName = cachedName || String(
+                d.tournament_name || d.tournament || d.match_category || d.match_title || ''
+            ).trim();
+
+            const hideNotch = () => {
+                notchEl.style.display = 'none';
                 pillEl.style.display = 'none';
-                if (panelEl) panelEl.classList.remove('has-match-no');
+                if (panelEl) panelEl.classList.remove('has-trn-notch', 'has-match-no');
             };
-            const showPill = (num) => {
-                textEl.textContent = `MATCH #${num}`;
-                pillEl.style.display = 'block';
-                if (panelEl) panelEl.classList.add('has-match-no');
+            const showNotch = (title, matchNum) => {
+                nameEl.textContent = (title || 'TOURNAMENT MATCH').toUpperCase();
+                notchEl.style.display = 'flex';
+                if (panelEl) panelEl.classList.add('has-trn-notch');
+
+                if (matchNum) {
+                    textEl.textContent = `MATCH #${matchNum}`;
+                    pillEl.style.display = 'block';
+                } else {
+                    pillEl.style.display = 'none';
+                }
             };
 
-            // Not a tournament match -> hide pill completely
-            if (!trnId) {
-                hidePill();
+            // Non-tournament match -> keep notch hidden
+            if (!trnId && !d.tournament_name && !d.tournament) {
+                hideNotch();
                 return;
             }
 
-            // 1. Use direct match number if Firebase payload already includes it
+            // 1. Direct match number in Firebase payload
             const directNum = parseInt(
                 d.tournament_match_number || d.tournamentMatchNumber || d.match_number || d.matchNumber ||
                 s.tournamentMatchNumber || s.tournament_match_number || s.matchNumber || s.match_number,
                 10
             );
             if (!isNaN(directNum) && directNum > 0) {
-                showPill(directNum);
+                showNotch(trnName, directNum);
                 return;
             }
 
-            // 2. Use cached tournament fixture list if already loaded
-            if (typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data) {
+            // 2. Cached tournament data already loaded from Cloudflare Worker
+            if (trnId && typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data) {
                 const resolvedNum = miFindFixtureMatchNumber(trnCache.data, d, s);
-                if (resolvedNum) showPill(resolvedNum);
-                else hidePill();
+                showNotch(trnName, resolvedNum);
                 return;
             }
 
-            // 3. Tournament match not yet cached -> keep hidden while fetching from Cloudflare Worker
-            hidePill();
+            // 3. Show tournament name immediately while worker resolves match number
+            showNotch(trnName, null);
+
             const now = Date.now();
-            if (typeof trnCache !== 'undefined' && !trnCache.inFlight && (now - miTrnFetchLastAttempt) > 8000) {
+            if (trnId && typeof trnCache !== 'undefined' && !trnCache.inFlight && (now - miTrnFetchLastAttempt) > 8000) {
                 miTrnFetchLastAttempt = now;
                 trnCache.inFlight = true;
                 fetch(`${TOURNAMENT_WORKER_URL}/?id=${encodeURIComponent(trnId)}`, { method: 'GET' })
@@ -9018,6 +9533,7 @@ function syncRaidAudio(clock) {
                         trnCache.data = trnNormalizeTournament(trnId, raw);
                         trnCache.fetchedAt = Date.now();
                         miUpdateTournamentMatchNo(window.latestMatchData || d, window.latestMatchState || s);
+                        updateBottomLocationRotator(window.latestMatchData || d, window.latestMatchState || s);
                     })
                     .catch(err => {
                         trnCache.inFlight = false;
@@ -9025,7 +9541,6 @@ function syncRaidAudio(clock) {
                     });
             }
         }
-
         function miIsMatchNotStarted(data, state) {
             if (!data) return false;
             if (data.match_result) return false;
@@ -9348,6 +9863,7 @@ function syncRaidAudio(clock) {
                         trnCache.fetchedAt = Date.now();
                         if (window.latestMatchData) {
                             miUpdateTournamentMatchNo(window.latestMatchData, window.latestMatchState);
+                            updateBottomLocationRotator(window.latestMatchData || d, window.latestMatchState || s);
                         }
 
                         // Re-render only if tournament overlay is still active
@@ -9445,9 +9961,16 @@ function syncRaidAudio(clock) {
                 !(requestedGroup && t.groups.includes(requestedGroup))
             );
 
+            const isWideGroups = (
+                viewType === 'groups' &&
+                t.format === 'League' &&
+                t.groups.length > 2
+            );
+
             if (overlayEl) {
                 overlayEl.classList.toggle('view-road', viewType === 'road');
                 overlayEl.classList.toggle('view-table-wide', isWideTable);
+                overlayEl.classList.toggle('view-groups-wide', isWideGroups);
             }
 
             const d = window.latestMatchData || {};
@@ -9919,7 +10442,7 @@ function syncRaidAudio(clock) {
             const gList = t.groups.slice(0, 8);
             const gColsClass = gList.length <= 2 ? 'gcols-2' : (gList.length === 3 ? 'gcols-3' : (gList.length === 4 ? 'gcols-4' : 'gcols-8'));
             const maxRows = gList.length > 4 ? 4 : 6;
-            const useShortPts = gList.length > 4;
+            const useShortPts = gList.length >= 4;
 
             return `
                 <div class="trn-groups-grid ${gColsClass}">
@@ -9942,6 +10465,70 @@ function syncRaidAudio(clock) {
         }
 
         // --- BUILDER 5 & 6: TOP 5 RAIDERS / TOP 5 DEFENDERS (UPCOMING MATCHES THEME) ---
+        function trnResolveLeaderPhoto(p, t) {
+            if (!p) return DEFAULT_PLAYER_IMG;
+            const isValidImg = (u) => typeof u === 'string' && (u.startsWith('data:image') || /^https?:\/\//i.test(u));
+
+            // 1. Direct image property on the leaderboard entry
+            const directCandidates = [p.imageUri, p.photoUrl, p.playerImage, p.image, p.avatar];
+            for (const c of directCandidates) {
+                const v = String(c || '').trim();
+                if (isValidImg(v)) return v;
+            }
+
+            const pid = String(p.playerId || p.id || '').trim();
+            const pNameLc = String(p.playerName || p.name || '').trim().toLowerCase();
+            const pJersey = (p.jerseyNumber !== undefined && p.jerseyNumber !== null) ? String(p.jerseyNumber).trim() : '';
+            const pTeamLc = String(p.teamName || '').trim().toLowerCase();
+
+            // 2. Match against live match separated player_photos map by playerId
+            if (pid && window.currentPlayerPhotos && isValidImg(String(window.currentPlayerPhotos[pid] || '').trim())) {
+                return String(window.currentPlayerPhotos[pid]).trim();
+            }
+
+            // 3. Match against tournament squad rosters (t.teams[].players)
+            if (t && Array.isArray(t.teams)) {
+                for (const tm of t.teams) {
+                    if (!tm || !Array.isArray(tm.players)) continue;
+                    const tmMatch = !pTeamLc || String(tm.name || '').trim().toLowerCase() === pTeamLc;
+                    if (!tmMatch) continue;
+                    for (const pl of tm.players) {
+                        if (!pl) continue;
+                        const idHit = pid && String(pl.id || '') === pid;
+                        const nameHit = pNameLc && String(pl.name || '').trim().toLowerCase() === pNameLc
+                            && (!pJersey || !pl.jerseyNumber || String(pl.jerseyNumber).trim() === pJersey);
+                        if (idHit || nameHit) {
+                            const uri = resolvePlayerImage(pl);
+                            if (uri !== DEFAULT_PLAYER_IMG) return uri;
+                        }
+                    }
+                }
+            }
+
+            // 4. Match against current live match rosters
+            const st = window.latestMatchState;
+            if (st) {
+                const rosterStrs = [st.leftRosterJson, st.rightRosterJson];
+                for (const rStr of rosterStrs) {
+                    let roster = [];
+                    try { roster = JSON.parse(rStr || '[]'); } catch (_) {}
+                    for (const pl of roster) {
+                        if (!pl) continue;
+                        const idHit = pid && String(pl.id || '') === pid;
+                        const nameHit = pNameLc && String(pl.name || '').trim().toLowerCase() === pNameLc
+                            && (!pJersey || !pl.jerseyNumber || String(pl.jerseyNumber).trim() === pJersey);
+                        if (idHit || nameHit) {
+                            const uri = resolvePlayerImage(pl);
+                            if (uri !== DEFAULT_PLAYER_IMG) return uri;
+                        }
+                    }
+                }
+            }
+
+            return DEFAULT_PLAYER_IMG;
+        }
+
+        // --- BUILDER 5 & 6: TOP 5 RAIDERS / TOP 5 DEFENDERS (UPCOMING MATCHES THEME) ---
         function buildTrnLeadersHtml(t, isRaiders) {
             const list = (isRaiders ? t.topRaiders : t.topDefenders).slice(0, 5);
             const rankColors = ['#FDE047', '#38BDF8', '#FB923C', '#C084FC', '#4ADE80'];
@@ -9961,6 +10548,7 @@ function syncRaidAudio(clock) {
                         const rankClr = rankColors[Math.min(idx, 4)];
                         const teamHex = trnTeamColorHex(p.teamColorIndex);
                         const mainPts = isRaiders ? (p.raidPoints || 0) : (p.tacklePoints || 0);
+                        const imgSrc  = trnResolveLeaderPhoto(p, t);
                         const chips = isRaiders
                             ? [
                                 { val: p.matchesPlayed || 0, lbl: 'MATCHES' },
@@ -9976,8 +10564,11 @@ function syncRaidAudio(clock) {
                         return `
                             <div class="trn-leader-row ${idx === 0 ? 'rank-1' : ''}" style="--rank-color:${rankClr};">
                                 <div class="trn-leader-rank">
-                                    <div class="trn-leader-rank-num">#${idx + 1}</div>
-                                    <div class="trn-leader-rank-sub">${idx === 0 ? 'LEADER' : `RANK ${idx + 1}`}</div>
+                                    <div class="trn-leader-rank-meta">
+                                        <div class="trn-leader-rank-num">#${idx + 1}</div>
+                                        <div class="trn-leader-rank-sub">${idx === 0 ? 'LEADER' : `RANK ${idx + 1}`}</div>
+                                    </div>
+                                    <img src="${imgSrc}" class="trn-leader-photo" alt="" onerror="this.onerror=null;this.src='${DEFAULT_PLAYER_IMG}'">
                                 </div>
                                 <div class="trn-leader-main">
                                     <div class="trn-leader-tint" style="background:${teamHex};"></div>
