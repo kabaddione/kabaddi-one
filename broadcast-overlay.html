@@ -6111,17 +6111,22 @@ function syncRaidAudio(clock) {
         // 🚨 MULTI-DYNAMIC STATS BANNER & LAST 5 MINUTES ENGINE
         // ==========================================
         let lastProcessedL5Clock = null;
+        let lastProcessedL5HalfNum = 1;
         let lastKnownHalfNum = 1;
-        let firstHalfLeftName = '';
-        let firstHalfRightName = '';
-        let scoreTimelineByTeam = []; // [{ absMinute, scores: { [TEAM_UPPER]: score } }]
-        let dodSuccessByTeam = {};     // { [TEAM_UPPER]: count }
-        let dodUnsuccessByTeam = {};   // { [TEAM_UPPER]: count }
-        let superRaidsByTeam = {};     // { [TEAM_UPPER]: count }
-        let superTacklesByTeam = {};   // { [TEAM_UPPER]: count }
-        let allOutsByTeam = {};        // { [TEAM_UPPER]: count }
-        let activeDodRaidInfo = { teamName: '', isLeft: null };
-        let lastDodBonusCredit = null; // { teamName, ts } — rolls back if a tackle follows on the same raid
+        let firstHalfLeftKey = '';
+        let firstHalfRightKey = '';
+        let firstHalfLeftIds = new Set();
+        let firstHalfRightIds = new Set();
+        let lastSeenTeamKeys = { left: '', right: '' };
+
+        let scoreTimelineByTeam = [];  // [{ absSeconds, scores: { [teamKey]: score } }]
+        let dodSuccessByTeam = {};     // { [teamKey]: count }
+        let dodUnsuccessByTeam = {};   // { [teamKey]: count }
+        let superRaidsByTeam = {};     // { [teamKey]: count }
+        let superTacklesByTeam = {};   // { [teamKey]: count }
+        let allOutsByTeam = {};        // { [teamKey]: count }
+        let activeDodRaidInfo = { teamKey: '', isLeft: null };
+        let lastDodBonusCredit = null; // { teamKey, ts }
 
         let dynamicBannerQueue = [];
         let dynamicBannerActive = false;
@@ -6130,6 +6135,97 @@ function syncRaidAudio(clock) {
         function clearDynamicBannerTimers() {
             dynamicBannerTimers.forEach(id => clearTimeout(id));
             dynamicBannerTimers = [];
+        }
+
+        function parseRosterSafe(jsonStr) {
+            try {
+                const arr = JSON.parse(jsonStr || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function getRosterIdSet(roster) {
+            const set = new Set();
+            (roster || []).forEach(p => {
+                if (p && p.id !== undefined && p.id !== null && String(p.id).trim()) {
+                    set.add(String(p.id).trim());
+                }
+            });
+            return set;
+        }
+
+        function rosterOverlapCount(setA, setB) {
+            if (!setA || !setB || setA.size === 0 || setB.size === 0) return 0;
+            let count = 0;
+            setA.forEach(id => { if (setB.has(id)) count++; });
+            return count;
+        }
+
+        // Stable identity key per team (survives Half-Time swaps and even identical team names)
+        function getCurrentTeamKeys(data, state) {
+            const d = data || window.latestMatchData || {};
+            const st = state || window.latestMatchState || {};
+            const lName = String(d.left_name  || 'TEAM A').trim().toUpperCase();
+            const rName = String(d.right_name || 'TEAM B').trim().toUpperCase();
+
+            if (lName && rName && lName !== rName) {
+                return { left: 'N:' + lName, right: 'N:' + rName };
+            }
+
+            const lRoster = parseRosterSafe(st.leftRosterJson);
+            const rRoster = parseRosterSafe(st.rightRosterJson);
+            const lIds = [...getRosterIdSet(lRoster)].sort();
+            const rIds = [...getRosterIdSet(rRoster)].sort();
+            if (lIds.length > 0 && rIds.length > 0 && lIds.join(',') !== rIds.join(',')) {
+                return { left: 'R:' + lIds[0], right: 'R:' + rIds[0] };
+            }
+
+            const lc = String(d.left_color  || '#009900').trim().toUpperCase();
+            const rc = String(d.right_color || '#0055FF').trim().toUpperCase();
+            return { left: 'C:' + lName + '|' + lc, right: 'C:' + rName + '|' + rc };
+        }
+
+        // Runs on every Firebase snapshot BEFORE handleDoOrDie / handleEventTimeline / score animations
+        function syncTeamSwapState(data, state) {
+            const d = data || {};
+            const st = state || {};
+            const keys = getCurrentTeamKeys(d, st);
+            const lRoster = parseRosterSafe(st.leftRosterJson);
+            const rRoster = parseRosterSafe(st.rightRosterJson);
+            const lIds = getRosterIdSet(lRoster);
+            const rIds = getRosterIdSet(rRoster);
+
+            const halfStr = String(d.half_status || '').toLowerCase();
+            const isHalf1 = halfStr.includes('1st') || halfStr.includes('first');
+
+            if (!firstHalfLeftKey && (isHalf1 || !halfStr.includes('2nd'))) {
+                firstHalfLeftKey  = keys.left;
+                firstHalfRightKey = keys.right;
+                firstHalfLeftIds  = lIds;
+                firstHalfRightIds = rIds;
+            }
+
+            if (lastSeenTeamKeys.left && lastSeenTeamKeys.right &&
+                lastSeenTeamKeys.left !== lastSeenTeamKeys.right &&
+                keys.left === lastSeenTeamKeys.right &&
+                keys.right === lastSeenTeamKeys.left) {
+                // Exact Half-Time / Court Swap detected -> swap all side-indexed trackers immediately
+                [previousLeftScore, previousRightScore]           = [previousRightScore, previousLeftScore];
+                [lastTimelineLeftScore, lastTimelineRightScore]   = [lastTimelineRightScore, lastTimelineLeftScore];
+                [lastTimelineLeftAOPts, lastTimelineRightAOPts]   = [lastTimelineRightAOPts, lastTimelineLeftAOPts];
+                [lastLeftEmptyRaids, lastRightEmptyRaids]         = [lastRightEmptyRaids, lastLeftEmptyRaids];
+
+                if (activeDodRaidInfo.teamKey) {
+                    if (activeDodRaidInfo.teamKey === keys.left) activeDodRaidInfo.isLeft = true;
+                    else if (activeDodRaidInfo.teamKey === keys.right) activeDodRaidInfo.isLeft = false;
+                }
+                window.__kabaddiLog('INFO', 'Half-Time / Court Swap synced cleanly', keys);
+            }
+
+            lastSeenTeamKeys = { left: keys.left, right: keys.right };
+            return keys;
         }
 
         function isEpicSequenceActive() {
@@ -6147,24 +6243,182 @@ function syncRaidAudio(clock) {
         }
 
         function isSidesCurrentlySwapped(data, state) {
-            const curL = String((data && data.left_name) || '').trim().toUpperCase();
-            const curR = String((data && data.right_name) || '').trim().toUpperCase();
-            if (firstHalfLeftName && firstHalfRightName && firstHalfLeftName !== firstHalfRightName) {
-                if (curL === firstHalfRightName && curR === firstHalfLeftName) return true;
-                if (curL === firstHalfLeftName && curR === firstHalfRightName) return false;
+            const d = data || window.latestMatchData || {};
+            const st = state || window.latestMatchState || {};
+            const keys = getCurrentTeamKeys(d, st);
+
+            if (firstHalfLeftKey && firstHalfRightKey && firstHalfLeftKey !== firstHalfRightKey) {
+                if (keys.left === firstHalfRightKey && keys.right === firstHalfLeftKey) return true;
+                if (keys.left === firstHalfLeftKey  && keys.right === firstHalfRightKey) return false;
             }
-            if (state && (state.isSwapped === true || state.sidesSwapped === true)) return true;
-            const halfStr = String((data && data.half_status) || '').toLowerCase();
-            return halfStr.includes('2nd') || halfStr.includes('second') || Number(data && data.currentHalf) === 2;
+
+            if (firstHalfLeftIds.size > 0 && firstHalfRightIds.size > 0) {
+                const curLIds = getRosterIdSet(parseRosterSafe(st.leftRosterJson));
+                const curRIds = getRosterIdSet(parseRosterSafe(st.rightRosterJson));
+                const sameScore = rosterOverlapCount(curLIds, firstHalfLeftIds) + rosterOverlapCount(curRIds, firstHalfRightIds);
+                const swapScore = rosterOverlapCount(curLIds, firstHalfRightIds) + rosterOverlapCount(curRIds, firstHalfLeftIds);
+                if (swapScore !== sameScore) return swapScore > sameScore;
+            }
+
+            if (st && (st.isSwapped === true || st.sidesSwapped === true || st.courtSwapped === true || st.isCourtSwapped === true)) {
+                return true;
+            }
+            const halfStr = String(d.half_status || '').toLowerCase();
+            return halfStr.includes('2nd') || halfStr.includes('second') || Number(d.currentHalf) === 2;
+        }
+
+        function parseScoreStrPair(scoreStr) {
+            if (!scoreStr) return null;
+            const cleaned = String(scoreStr).replace(/Score:\s*/i, '').trim();
+            const m = cleaned.match(/(\d+)\s*[-–:]\s*(\d+)/);
+            if (!m) return null;
+            return [parseInt(m[1], 10), parseInt(m[2], 10)];
+        }
+
+        function isLogSecondHalf(log) {
+            const ts = String((log && log.timeStr) || '').toLowerCase();
+            return ts.includes('2nd') || ts.includes('second') || ts.includes('2nd half');
+        }
+
+        // Self-calibrating per-half log orientation engine:
+        // Automatically determines whether 1st-half and 2nd-half logs match current Left/Right or are flipped,
+        // using player roster matching, team-name matching, and scoreStr progression against live scoreboard.
+        function buildLogSideResolver(logs, data, state) {
+            const d = data || window.latestMatchData || {};
+            const st = state || window.latestMatchState || {};
+            const leftRoster  = parseRosterSafe(st.leftRosterJson);
+            const rightRoster = parseRosterSafe(st.rightRosterJson);
+            const curLName = String(d.left_name  || '').trim().toLowerCase();
+            const curRName = String(d.right_name || '').trim().toLowerCase();
+            const curLScore = parseInt(d.left_score  !== undefined ? d.left_score  : st.leftScore,  10) || 0;
+            const curRScore = parseInt(d.right_score !== undefined ? d.right_score : st.rightScore, 10) || 0;
+            const swapped = isSidesCurrentlySwapped(d, st);
+
+            // Build unique player signature matchers for current Left vs current Right rosters
+            const makeSignatures = (roster) => {
+                const sigs = [];
+                roster.forEach(p => {
+                    if (!p) return;
+                    const nm = String(p.name || '').trim().toLowerCase();
+                    const j  = (p.jerseyNumber !== undefined && p.jerseyNumber !== null) ? String(p.jerseyNumber).trim() : '';
+                    if (nm && nm.length >= 3) {
+                        sigs.push({ nm, j, full: j ? `${nm} (${j})` : nm, hash: j ? `#${j} ${nm}` : '' });
+                    }
+                });
+                return sigs;
+            };
+            const lSigs = makeSignatures(leftRoster);
+            const rSigs = makeSignatures(rightRoster);
+
+            const matchRosterTextSide = (textLc) => {
+                if (!textLc) return null;
+                let hitL = false, hitR = false;
+                for (const s of lSigs) {
+                    if ((s.j && (textLc.includes(s.full) || (s.hash && textLc.includes(s.hash)))) || textLc.includes(s.nm)) {
+                        hitL = true;
+                        break;
+                    }
+                }
+                for (const s of rSigs) {
+                    if ((s.j && (textLc.includes(s.full) || (s.hash && textLc.includes(s.hash)))) || textLc.includes(s.nm)) {
+                        hitR = true;
+                        break;
+                    }
+                }
+                if (hitL && !hitR) return 'left';
+                if (hitR && !hitL) return 'right';
+
+                if (curLName && curRName && curLName !== curRName && curLName.length >= 2 && curRName.length >= 2) {
+                    const mL = textLc.includes(curLName);
+                    const mR = textLc.includes(curRName);
+                    if (mL && !mR) return 'left';
+                    if (mR && !mL) return 'right';
+                }
+                return null;
+            };
+
+            const sorted = [...(logs || [])].sort((a, b) => (parseInt(a.id) || 0) - (parseInt(b.id) || 0));
+            const votes = {
+                h1: { same: 0, flip: 0 },
+                h2: { same: 0, flip: 0 }
+            };
+
+            // 1. Vote per-half using player & team names in raid/tackle/empty logs (skip ALL_OUT)
+            sorted.forEach(log => {
+                if (!log || typeof log.isLeftTeam !== 'boolean') return;
+                const t  = String(log.type  || '').toUpperCase();
+                const tl = String(log.title || '').toLowerCase();
+                if (t === 'ALL_OUT' || tl.includes('all out') || tl.includes('ऑल आउट') || tl.includes('ऑलआउट')) return;
+
+                const directSide = matchRosterTextSide(tl + ' ' + String(log.desc || '').toLowerCase());
+                if (!directSide) return;
+
+                const bucket = isLogSecondHalf(log) ? votes.h2 : votes.h1;
+                const logClaimsLeft = (log.isLeftTeam === true);
+                if ((directSide === 'left') === logClaimsLeft) bucket.same++;
+                else bucket.flip++;
+            });
+
+            // 2. Calibrate 2nd half (or latest half) via live score comparison
+            let flipH2 = null;
+            if (votes.h2.same !== votes.h2.flip) {
+                flipH2 = votes.h2.flip > votes.h2.same;
+            }
+            const last2ndWithScore = [...sorted].reverse().find(l => isLogSecondHalf(l) && parseScoreStrPair(l.scoreStr));
+            const last1stWithScore = [...sorted].reverse().find(l => !isLogSecondHalf(l) && parseScoreStrPair(l.scoreStr));
+            const first2ndWithScore = sorted.find(l => isLogSecondHalf(l) && parseScoreStrPair(l.scoreStr));
+
+            if (flipH2 === null && last2ndWithScore && curLScore !== curRScore) {
+                const [a, b] = parseScoreStrPair(last2ndWithScore.scoreStr);
+                const directErr  = Math.abs(a - curLScore) + Math.abs(b - curRScore);
+                const swappedErr = Math.abs(b - curLScore) + Math.abs(a - curRScore);
+                if (directErr !== swappedErr) flipH2 = swappedErr < directErr;
+            }
+            if (flipH2 === null) flipH2 = false;
+
+            // 3. Calibrate 1st half via votes, 1st->2nd score continuity, or live score
+            let flipH1 = null;
+            if (votes.h1.same !== votes.h1.flip) {
+                flipH1 = votes.h1.flip > votes.h1.same;
+            } else if (last1stWithScore && first2ndWithScore) {
+                const [a1, b1] = parseScoreStrPair(last1stWithScore.scoreStr);
+                const [a2, b2] = parseScoreStrPair(first2ndWithScore.scoreStr);
+                if (a1 !== b1) {
+                    const directOk  = (a2 >= a1 && b2 >= b1) && ((a2 - a1) + (b2 - b1) <= 12);
+                    const swappedOk = (a2 >= b1 && b2 >= a1) && ((a2 - b1) + (b2 - a1) <= 12);
+                    if (swappedOk && !directOk) flipH1 = !flipH2;
+                    else if (directOk && !swappedOk) flipH1 = flipH2;
+                }
+            } else if (last1stWithScore && !last2ndWithScore && curLScore !== curRScore) {
+                const [a, b] = parseScoreStrPair(last1stWithScore.scoreStr);
+                const directErr  = Math.abs(a - curLScore) + Math.abs(b - curRScore);
+                const swappedErr = Math.abs(b - curLScore) + Math.abs(a - curRScore);
+                if (directErr !== swappedErr) flipH1 = swappedErr < directErr;
+            }
+            if (flipH1 === null) flipH1 = swapped;
+
+            return {
+                flipH1,
+                flipH2,
+                resolveSide(log) {
+                    if (!log || typeof log.isLeftTeam !== 'boolean') return null;
+                    const t  = String(log.type  || '').toUpperCase();
+                    const tl = String(log.title || '').toLowerCase();
+                    if (t !== 'ALL_OUT' && !tl.includes('all out') && !tl.includes('ऑल आउट') && !tl.includes('ऑलआउट')) {
+                        const direct = matchRosterTextSide(tl + ' ' + String(log.desc || '').toLowerCase());
+                        if (direct) return direct;
+                    }
+                    const shouldFlip = isLogSecondHalf(log) ? flipH2 : flipH1;
+                    const effectiveLeft = shouldFlip ? !log.isLeftTeam : log.isLeftTeam;
+                    return effectiveLeft ? 'left' : 'right';
+                }
+            };
         }
 
         function resolveLogCurrentSide(log, data, state) {
-            if (!log || typeof log.isLeftTeam !== 'boolean') return null;
-            const timeStr = String(log.timeStr || '').toLowerCase();
-            const logIs2nd = timeStr.includes('2nd') || timeStr.includes('second');
-            const swapped = isSidesCurrentlySwapped(data, state);
-            const effectiveLeft = (!logIs2nd && swapped) ? !log.isLeftTeam : log.isLeftTeam;
-            return effectiveLeft ? 'left' : 'right';
+            const st = state || window.latestMatchState || {};
+            const logs = parseRosterSafe(st.logsJson);
+            return buildLogSideResolver(logs, data, st).resolveSide(log);
         }
 
         function isAnyFullscreenOrEpicBusy() {
@@ -6192,85 +6446,120 @@ function syncRaidAudio(clock) {
             );
         }
 
-        
         function computeDynamicStatPair(statType, data, state) {
-            const d = data || window.latestMatchData || {};
+            const d  = data  || window.latestMatchData  || {};
             const st = state || window.latestMatchState || {};
-            const curLName = String(d.left_name || 'TEAM A').trim().toUpperCase();
-            const curRName = String(d.right_name || 'TEAM B').trim().toUpperCase();
+            const keys = getCurrentTeamKeys(d, st);
+            const curLKey = keys.left;
+            const curRKey = keys.right;
 
-            let logs = [], leftRoster = [], rightRoster = [];
-            try { logs = JSON.parse(st.logsJson || '[]'); } catch (_) {}
-            try { leftRoster = JSON.parse(st.leftRosterJson || '[]'); } catch (_) {}
-            try { rightRoster = JSON.parse(st.rightRosterJson || '[]'); } catch (_) {}
+            const logs        = parseRosterSafe(st.logsJson);
+            const leftRoster  = parseRosterSafe(st.leftRosterJson);
+            const rightRoster = parseRosterSafe(st.rightRosterJson);
+            const resolver    = buildLogSideResolver(logs, d, st);
 
+            // 1. ALL OUTS — Verify state.leftAllOutPoints / rightAllOutPoints alignment against live scores
             if (statType === 'all_outs') {
-                const lAO = Math.floor((parseInt(st.leftAllOutPoints) || 0) / 2);
-                const rAO = Math.floor((parseInt(st.rightAllOutPoints) || 0) / 2);
-                const liveL = allOutsByTeam[curLName] || 0;
-                const liveR = allOutsByTeam[curRName] || 0;
+                const hasStateAO = (st.leftAllOutPoints !== undefined || st.rightAllOutPoints !== undefined);
+                if (hasStateAO) {
+                    let lAO = Math.floor((parseInt(st.leftAllOutPoints)  || 0) / 2);
+                    let rAO = Math.floor((parseInt(st.rightAllOutPoints) || 0) / 2);
+
+                    // Cross-check state totals against live left_score / right_score in case state points weren't swapped
+                    const lScore = parseInt(d.left_score,  10) || 0;
+                    const rScore = parseInt(d.right_score, 10) || 0;
+                    if (lScore !== rScore) {
+                        const lSum = (parseInt(st.leftRaidPoints) || 0) + (parseInt(st.leftTacklePoints) || 0) +
+                                     (parseInt(st.leftAllOutPoints) || 0) + (parseInt(st.leftExtraPoints) || 0);
+                        const rSum = (parseInt(st.rightRaidPoints) || 0) + (parseInt(st.rightTacklePoints) || 0) +
+                                     (parseInt(st.rightAllOutPoints) || 0) + (parseInt(st.rightExtraPoints) || 0);
+                        if (lSum !== rSum && lSum === rScore && rSum === lScore) {
+                            [lAO, rAO] = [rAO, lAO];
+                        }
+                    }
+                    return { title: 'ALL OUTS', left: lAO, right: rAO };
+                }
                 return {
                     title: 'ALL OUTS',
-                    left: Math.max(lAO, liveL),
-                    right: Math.max(rAO, liveR)
+                    left:  allOutsByTeam[curLKey] || 0,
+                    right: allOutsByTeam[curRKey] || 0
                 };
             }
 
+            // 2. SUCCESSFUL SUPER TACKLES — Authoritative roster sum first, calibrated logs second, live team map fallback
             if (statType === 'super_tackles') {
                 const rLeft  = leftRoster.reduce((sum, p) => sum + (parseInt(p && p.superTackles) || 0), 0);
                 const rRight = rightRoster.reduce((sum, p) => sum + (parseInt(p && p.superTackles) || 0), 0);
+                if (rLeft + rRight > 0) {
+                    return { title: 'SUCCESSFUL SUPER TACKLES', left: rLeft, right: rRight };
+                }
+
                 let lLog = 0, rLog = 0;
                 logs.forEach(log => {
-                    const t = String(log.type || '').toUpperCase();
+                    const t  = String(log.type  || '').toUpperCase();
                     const tl = String(log.title || '').toLowerCase();
                     if (t === 'SUPER_TACKLE' || tl.includes('super tackle') || tl.includes('सुपर टैकल') || tl.includes('सुपरटैकल')) {
-                        const side = resolveLogCurrentSide(log, d, st);
+                        const side = resolver.resolveSide(log);
                         if (side === 'left') lLog++;
                         else if (side === 'right') rLog++;
                     }
                 });
+                if (lLog + rLog > 0) {
+                    return { title: 'SUCCESSFUL SUPER TACKLES', left: lLog, right: rLog };
+                }
                 return {
                     title: 'SUCCESSFUL SUPER TACKLES',
-                    left: Math.max(rLeft, lLog, superTacklesByTeam[curLName] || 0),
-                    right: Math.max(rRight, rLog, superTacklesByTeam[curRName] || 0)
+                    left:  superTacklesByTeam[curLKey] || 0,
+                    right: superTacklesByTeam[curRKey] || 0
                 };
             }
 
+            // 3. SUCCESSFUL SUPER RAIDS — Authoritative roster sum first, calibrated logs second, live team map fallback
             if (statType === 'super_raids') {
                 const rLeft  = leftRoster.reduce((sum, p) => sum + (parseInt(p && p.superRaids) || 0), 0);
                 const rRight = rightRoster.reduce((sum, p) => sum + (parseInt(p && p.superRaids) || 0), 0);
+                if (rLeft + rRight > 0) {
+                    return { title: 'SUCCESSFUL SUPER RAIDS', left: rLeft, right: rRight };
+                }
+
                 let lLog = 0, rLog = 0;
                 logs.forEach(log => {
-                    const t = String(log.type || '').toUpperCase();
-                    const tl = String(log.title || '').toLowerCase();
+                    const t   = String(log.type  || '').toUpperCase();
+                    const tl  = String(log.title || '').toLowerCase();
                     const pts = parseInt(log.points) || 0;
-                    if (tl.includes('super raid') || tl.includes('सुपर रेड') || tl.includes('सुपररेड') || (t === 'RAID' && pts >= 3)) {
-                        const side = resolveLogCurrentSide(log, d, st);
+                    const isAllOut = t === 'ALL_OUT' || tl.includes('all out') || tl.includes('ऑल आउट') || tl.includes('ऑलआउट');
+                    if (!isAllOut && (tl.includes('super raid') || tl.includes('सुपर रेड') || tl.includes('सुपररेड') || (t === 'RAID' && pts >= 3))) {
+                        const side = resolver.resolveSide(log);
                         if (side === 'left') lLog++;
                         else if (side === 'right') rLog++;
                     }
                 });
+                if (lLog + rLog > 0) {
+                    return { title: 'SUCCESSFUL SUPER RAIDS', left: lLog, right: rLog };
+                }
                 return {
                     title: 'SUCCESSFUL SUPER RAIDS',
-                    left: Math.max(rLeft, lLog, superRaidsByTeam[curLName] || 0),
-                    right: Math.max(rRight, rLog, superRaidsByTeam[curRName] || 0)
+                    left:  superRaidsByTeam[curLKey] || 0,
+                    right: superRaidsByTeam[curRKey] || 0
                 };
             }
 
+            // 4 & 5. DO-OR-DIE SUCCESSFUL & UNSUCCESSFUL RAIDS — Calibrated chronological replay (Bonus + Tackled = Unsuccessful)
             if (statType === 'dod_success' || statType === 'dod_unsuccess') {
                 const sortedLogs = [...logs].sort((a, b) => (parseInt(a.id) || 0) - (parseInt(b.id) || 0));
                 const emptyStreak = { left: 0, right: 0 };
                 const succ = { left: 0, right: 0 };
                 const unsucc = { left: 0, right: 0 };
-                let pendingDodBonus = null; // { side }
-                let recentDodTackle = null; // { side }
+                let pendingDodBonus = null;
+                let recentDodTackle = null;
+                let logsTrackDodOrEmpty = false;
 
                 sortedLogs.forEach(log => {
                     const t   = String(log.type  || '').toUpperCase();
                     const tl  = String(log.title || '').toLowerCase();
                     const dl  = String(log.desc  || '').toLowerCase();
                     const pts = parseInt(log.points) || 0;
-                    const side = resolveLogCurrentSide(log, d, st);
+                    const side = resolver.resolveSide(log);
                     if (!side) return;
 
                     const isNonRaidEvent =
@@ -6303,10 +6592,11 @@ function syncRaidAudio(clock) {
                         tl.includes('unsuccess') || dl.includes('unsuccess') ||
                         tl.includes('असफल') || dl.includes('असफल');
 
+                    if (isEmpty || mentionsDod) logsTrackDodOrEmpty = true;
+
                     if (isTackle) {
                         const raidingSide = otherSide;
                         if (pendingDodBonus && pendingDodBonus.side === raidingSide) {
-                            // Same Do-or-Die raid: raider got Bonus before being tackled -> move to Unsuccessful
                             succ[raidingSide] = Math.max(0, succ[raidingSide] - 1);
                             unsucc[raidingSide]++;
                             pendingDodBonus = null;
@@ -6351,7 +6641,6 @@ function syncRaidAudio(clock) {
                             pendingDodBonus = null;
                             emptyStreak[side] = 0;
                         } else if (isBonus && recentDodTackle && recentDodTackle.side === side) {
-                            // Tackle log appeared just before Bonus log on the same Do-or-Die raid -> keep as Unsuccessful
                             recentDodTackle = null;
                         } else {
                             const wasDod = mentionsDod || emptyStreak[side] >= 2;
@@ -6369,17 +6658,25 @@ function syncRaidAudio(clock) {
                     }
                 });
 
+                // Trust calibrated log replay whenever logs track empty/DoD raids; otherwise use team-keyed live counters
                 if (statType === 'dod_success') {
+                    if (logsTrackDodOrEmpty || (succ.left + succ.right > 0)) {
+                        return { title: 'DO-OR-DIE SUCCESSFUL RAIDS', left: succ.left, right: succ.right };
+                    }
                     return {
                         title: 'DO-OR-DIE SUCCESSFUL RAIDS',
-                        left: Math.max(dodSuccessByTeam[curLName] || 0, succ.left),
-                        right: Math.max(dodSuccessByTeam[curRName] || 0, succ.right)
+                        left:  dodSuccessByTeam[curLKey] || 0,
+                        right: dodSuccessByTeam[curRKey] || 0
                     };
+                }
+
+                if (logsTrackDodOrEmpty || (unsucc.left + unsucc.right > 0)) {
+                    return { title: 'DO-OR-DIE UNSUCCESSFUL RAIDS', left: unsucc.left, right: unsucc.right };
                 }
                 return {
                     title: 'DO-OR-DIE UNSUCCESSFUL RAIDS',
-                    left: Math.max(dodUnsuccessByTeam[curLName] || 0, unsucc.left),
-                    right: Math.max(dodUnsuccessByTeam[curRName] || 0, unsucc.right)
+                    left:  dodUnsuccessByTeam[curLKey] || 0,
+                    right: dodUnsuccessByTeam[curRKey] || 0
                 };
             }
 
@@ -6388,7 +6685,6 @@ function syncRaidAudio(clock) {
 
         function enqueueDynamicBanner(item) {
             if (!item || !item.type) return;
-            // Deduplicate identical event stat banners already waiting in queue
             const idx = dynamicBannerQueue.findIndex(q => q.type === item.type);
             if (idx !== -1) {
                 dynamicBannerQueue[idx] = item;
@@ -6413,16 +6709,15 @@ function syncRaidAudio(clock) {
 
             const d = window.latestMatchData || {};
             const st = window.latestMatchState || {};
-            const curLName = String(d.left_name || 'TEAM A').trim().toUpperCase();
-            const curRName = String(d.right_name || 'TEAM B').trim().toUpperCase();
+            const keys = getCurrentTeamKeys(d, st);
 
             let title = item.title || 'LAST 5 MINUTES';
             let leftVal = 0;
             let rightVal = 0;
 
             if (item.type === 'last_5_min') {
-                leftVal  = (item.teamValues && item.teamValues[curLName] !== undefined) ? item.teamValues[curLName] : (item.fallbackLeft || 0);
-                rightVal = (item.teamValues && item.teamValues[curRName] !== undefined) ? item.teamValues[curRName] : (item.fallbackRight || 0);
+                leftVal  = (item.teamValues && item.teamValues[keys.left]  !== undefined) ? item.teamValues[keys.left]  : (item.fallbackLeft  || 0);
+                rightVal = (item.teamValues && item.teamValues[keys.right] !== undefined) ? item.teamValues[keys.right] : (item.fallbackRight || 0);
             } else {
                 const pair = computeDynamicStatPair(item.type, d, st);
                 if (!pair) return;
@@ -6454,10 +6749,8 @@ function syncRaidAudio(clock) {
 
             const holdMs = item.durationMs || 6500;
 
-            // 1. Slide DOWN "Powered by KabaddiOne"
             if (logoBar) logoBar.classList.add('slide-down-hidden');
 
-            // 2. Slide UP Dynamic / Last 5 Minutes Banner into the exact same slot
             dynamicBannerTimers.push(setTimeout(() => {
                 if (isAnyFullscreenOrEpicBusy() || lastMatchOver) {
                     hideDynamicBannerImmediate();
@@ -6465,15 +6758,12 @@ function syncRaidAudio(clock) {
                 }
                 banner.classList.add('show');
 
-                // 3. Stay for set time, then Slide DOWN the banner
                 dynamicBannerTimers.push(setTimeout(() => {
                     banner.classList.remove('show');
 
-                    // 4. Slide UP "Powered by KabaddiOne" back into place
                     dynamicBannerTimers.push(setTimeout(() => {
                         if (logoBar) logoBar.classList.remove('slide-down-hidden');
 
-                        // 5. Unlock queue after "Powered by" finishes sliding up
                         dynamicBannerTimers.push(setTimeout(() => {
                             dynamicBannerActive = false;
                         }, 520));
@@ -6503,17 +6793,17 @@ function syncRaidAudio(clock) {
         function getDynamicIntervalConfig(halfMins) {
             const halfSecs       = Math.max(60, halfMins * 60);
             const totalMatchSecs = halfSecs * 2;
-            const intervalSecs   = Math.max(15, Math.round(totalMatchSecs / 8)); // 4 intervals per half = 8 per match
+            const intervalSecs   = Math.max(15, Math.round(totalMatchSecs / 8));
             const endMarginSecs  = Math.min(15, Math.max(5, Math.round(intervalSecs * 0.15)));
             const triggers = [
                 intervalSecs,
                 intervalSecs * 2,
                 intervalSecs * 3,
-                halfSecs - endMarginSecs,            // 4th trigger: just before Half Time
+                halfSecs - endMarginSecs,
                 halfSecs + intervalSecs,
                 halfSecs + intervalSecs * 2,
                 halfSecs + intervalSecs * 3,
-                totalMatchSecs - endMarginSecs       // 8th trigger: just before Full Time
+                totalMatchSecs - endMarginSecs
             ];
             return {
                 halfSecs,
@@ -6531,7 +6821,7 @@ function syncRaidAudio(clock) {
             const breakTitle = (data.break_clock_title || '').trim();
             const breakTime  = (data.break_clock_time  || '').trim();
             const hasBreak   = breakTitle.length > 0 && breakTime.length > 0 && breakTime !== '00:00';
-            if (hasBreak) return; // Pause timeline & triggers while Half Time / Timeout break is running
+            if (hasBreak) return;
 
             const halfMins = parseInt(data.match_duration_mins) || 20;
             const halfStatus = (data.half_status || '').toLowerCase();
@@ -6543,18 +6833,12 @@ function syncRaidAudio(clock) {
             else currentHalfNum = lastKnownHalfNum;
             lastKnownHalfNum = currentHalfNum;
 
-            const curLName = String(data.left_name || 'TEAM A').trim().toUpperCase();
-            const curRName = String(data.right_name || 'TEAM B').trim().toUpperCase();
-            if (currentHalfNum === 1 && !firstHalfLeftName && curLName && curRName) {
-                firstHalfLeftName = curLName;
-                firstHalfRightName = curRName;
-            }
-
             const currentClock = (data.main_clock || '').trim();
             if (!currentClock || !currentClock.includes(':')) return;
-            if (currentClock === lastProcessedL5Clock) return;
+            if (currentClock === lastProcessedL5Clock && currentHalfNum === lastProcessedL5HalfNum) return;
 
-            if (lastProcessedL5Clock) {
+            // Ignore manual clock rollbacks within the same half, but NEVER drop the 1st -> 2nd Half transition tick
+            if (lastProcessedL5Clock && currentHalfNum === lastProcessedL5HalfNum) {
                 const [lm, ls] = lastProcessedL5Clock.split(':').map(x => parseInt(x) || 0);
                 const [cm, cs] = currentClock.split(':').map(x => parseInt(x) || 0);
                 const lastSecs = lm * 60 + ls;
@@ -6565,11 +6849,16 @@ function syncRaidAudio(clock) {
                 }
             }
             lastProcessedL5Clock = currentClock;
+            lastProcessedL5HalfNum = currentHalfNum;
 
             let state = existingState;
             if (!state && data.state_json) {
                 try { state = JSON.parse(data.state_json); } catch (e) { return; }
             }
+
+            const keys = getCurrentTeamKeys(data, state);
+            const curLKey = keys.left;
+            const curRKey = keys.right;
 
             const cfg = getDynamicIntervalConfig(halfMins);
             const partsClock = currentClock.split(':');
@@ -6580,17 +6869,16 @@ function syncRaidAudio(clock) {
             const curLScore = parseInt(data.left_score) || 0;
             const curRScore = parseInt(data.right_score) || 0;
 
-            // Record swap-proof score timeline keyed by team name & exact elapsed seconds
+            // Record swap-proof score timeline keyed by stable team key
             const snapScores = {};
-            snapScores[curLName] = curLScore;
-            snapScores[curRName] = curRScore;
+            snapScores[curLKey] = curLScore;
+            snapScores[curRKey] = curRScore;
             const prevSnap = scoreTimelineByTeam[scoreTimelineByTeam.length - 1];
             if (!prevSnap || absSeconds >= prevSnap.absSeconds) {
                 scoreTimelineByTeam.push({ absSeconds, scores: snapScores });
                 if (scoreTimelineByTeam.length > 900) scoreTimelineByTeam.shift();
             }
 
-            // On first tick (or if duration changed), skip already-passed triggers if reloaded mid-match
             if (l5InitializedHalfMins !== halfMins) {
                 l5InitializedHalfMins = halfMins;
                 let alreadyPassed = 0;
@@ -6600,7 +6888,6 @@ function syncRaidAudio(clock) {
                 lastL5TriggerBucket = alreadyPassed;
             }
 
-            // Find how many of the 8 scheduled trigger points have been reached
             let dueSlot = 0;
             for (let i = 0; i < cfg.triggers.length; i++) {
                 if (absSeconds >= cfg.triggers[i]) dueSlot = i + 1;
@@ -6609,65 +6896,43 @@ function syncRaidAudio(clock) {
             if (dueSlot > lastL5TriggerBucket && dueSlot <= 8) {
                 lastL5TriggerBucket = dueSlot;
 
-                let logs = [];
-                if (state && state.logsJson) {
-                    try { logs = JSON.parse(state.logsJson); } catch (_) {}
-                }
-
+                const logs = state ? parseRosterSafe(state.logsJson) : [];
                 const targetSecs = Math.max(0, absSeconds - cfg.intervalSecs);
                 const targetMin  = targetSecs / 60;
                 let pastL = 0, pastR = 0;
                 let usedTimeline = false;
 
-                // 1. Primary: Team-name-keyed live timeline (Half-Time swap safe & exact to the second)
+                // 1. Primary: Team-keyed live timeline (100% Half-Time swap proof)
                 if (targetSecs > 0 && scoreTimelineByTeam.length > 0 && scoreTimelineByTeam[0].absSeconds <= targetSecs + 15) {
                     let chosen = null;
                     for (const snap of scoreTimelineByTeam) {
                         if (snap.absSeconds > targetSecs) break;
                         chosen = snap;
                     }
-                    if (chosen && chosen.scores[curLName] !== undefined && chosen.scores[curRName] !== undefined) {
-                        pastL = chosen.scores[curLName];
-                        pastR = chosen.scores[curRName];
+                    if (chosen && chosen.scores[curLKey] !== undefined && chosen.scores[curRKey] !== undefined) {
+                        pastL = chosen.scores[curLKey];
+                        pastR = chosen.scores[curRKey];
                         usedTimeline = true;
                     }
                 }
 
-                // 2. Fallback: Match logs (used if overlay was refreshed mid-match)
-                if (!usedTimeline && targetMin > 0 && logs && logs.length > 0) {
-                    const sorted = [...logs].sort((a, b) => parseInt(a.id) - parseInt(b.id));
-                    const swapped = isSidesCurrentlySwapped(data, state);
-
-                    let secondHalfLogsNeedSwap = false;
-                    if (swapped) {
-                        const last2nd = [...sorted].reverse().find(l => {
-                            const ts = String(l.timeStr || '').toLowerCase();
-                            return (ts.includes('2nd') || ts.includes('second')) && l.scoreStr;
-                        });
-                        if (last2nd) {
-                            const p = last2nd.scoreStr.replace(/Score:\s*/i, '').trim().split('-').map(s => parseInt(s.trim()));
-                            if (p.length === 2 && !isNaN(p[0]) && !isNaN(p[1])) {
-                                const directErr  = Math.abs(p[0] - curLScore) + Math.abs(p[1] - curRScore);
-                                const swappedErr = Math.abs(p[1] - curLScore) + Math.abs(p[0] - curRScore);
-                                secondHalfLogsNeedSwap = (swappedErr < directErr);
-                            }
-                        }
-                    }
+                // 2. Fallback: Calibrated match logs (if OBS reloaded mid-match)
+                if (!usedTimeline && targetMin > 0 && logs.length > 0) {
+                    const sorted = [...logs].sort((a, b) => (parseInt(a.id) || 0) - (parseInt(b.id) || 0));
+                    const resolver = buildLogSideResolver(sorted, data, state);
 
                     for (const log of sorted) {
-                        const timeStr = log.timeStr || '';
-                        const is2nd = timeStr.toLowerCase().includes('2nd') || timeStr.toLowerCase().includes('second');
-                        const mMatch = timeStr.match(/(\d+)\s*'/);
-                        const minInHalf = mMatch ? parseInt(mMatch[1]) : 0;
+                        const is2nd = isLogSecondHalf(log);
+                        const mMatch = String(log.timeStr || '').match(/(\d+)\s*'/);
+                        const minInHalf = mMatch ? parseInt(mMatch[1], 10) : 0;
                         const logAbsMinute = is2nd ? (halfMins + minInHalf) : minInHalf;
                         if (logAbsMinute > targetMin) break;
-                        if (log.scoreStr) {
-                            const parts = log.scoreStr.replace(/Score:\s*/i, '').trim().split('-').map(s => parseInt(s.trim()));
-                            if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-                                const flip = swapped && (!is2nd || secondHalfLogsNeedSwap);
-                                pastL = flip ? parts[1] : parts[0];
-                                pastR = flip ? parts[0] : parts[1];
-                            }
+
+                        const pair = parseScoreStrPair(log.scoreStr);
+                        if (pair) {
+                            const flip = is2nd ? resolver.flipH2 : resolver.flipH1;
+                            pastL = flip ? pair[1] : pair[0];
+                            pastR = flip ? pair[0] : pair[1];
                         }
                     }
                 }
@@ -6676,10 +6941,9 @@ function syncRaidAudio(clock) {
                 const diffR = Math.max(0, curRScore - pastR);
 
                 const teamValues = {};
-                teamValues[curLName] = diffL;
-                teamValues[curRName] = diffR;
+                teamValues[curLKey] = diffL;
+                teamValues[curRKey] = diffR;
 
-                // Keep end-of-half / end-of-match banner duration short enough to exit before the buzzer
                 const isEndSlot = (dueSlot === 4 || dueSlot === 8);
                 const holdMs = isEndSlot
                     ? Math.min(8000, Math.max(4000, (cfg.endMarginSecs - 2) * 1000))
@@ -6695,7 +6959,7 @@ function syncRaidAudio(clock) {
                     durationMs: holdMs
                 });
             }
-        } 
+        }
         // ==========================================
         // 🚨 SUSPENSION TIMERS (SMART LOCAL TICKING)
         // ==========================================
@@ -7231,6 +7495,7 @@ function syncRaidAudio(clock) {
                     if (state) {
                         window.latestMatchState = state;
                         window.latestMatchData = data;
+                        syncTeamSwapState(data, state);
 
                         checkCelebrations(state, data);
                         renderDots('left-dot',  state.leftOutIds,  state.leftRosterJson,  leftColor);
@@ -8116,12 +8381,13 @@ function syncRaidAudio(clock) {
             const leftDOD  = raidActive && actualLeftRaid  && leftEmpty  >= 2;
             const rightDOD = raidActive && !actualLeftRaid && rightEmpty >= 2;
 
-            // Remember which team is currently attempting a Do-or-Die raid
+            // Remember which team is currently attempting a Do-or-Die raid (keyed by stable team identity)
             const dNow = window.latestMatchData || {};
+            const dodKeys = getCurrentTeamKeys(dNow, state);
             if (leftDOD) {
-                activeDodRaidInfo = { teamName: String(dNow.left_name || 'TEAM A').trim().toUpperCase(), isLeft: true };
+                activeDodRaidInfo = { teamKey: dodKeys.left, isLeft: true };
             } else if (rightDOD) {
-                activeDodRaidInfo = { teamName: String(dNow.right_name || 'TEAM B').trim().toUpperCase(), isLeft: false };
+                activeDodRaidInfo = { teamKey: dodKeys.right, isLeft: false };
             }
 
             if (leftDOD) {
@@ -8306,26 +8572,18 @@ function syncRaidAudio(clock) {
         function handleEventTimeline(state, data) {
             if (!state.logsJson) return;
             try {
-                const logs = JSON.parse(state.logsJson);
+                const logs = parseRosterSafe(state.logsJson);
                 const d = data || window.latestMatchData || {};
+                const keys = getCurrentTeamKeys(d, state);
+                const curLKey = keys.left;
+                const curRKey = keys.right;
+
                 const curLScore  = parseInt(d.left_score !== undefined ? d.left_score : state.leftScore) || 0;
                 const curRScore  = parseInt(d.right_score !== undefined ? d.right_score : state.rightScore) || 0;
                 const curLAOPts  = parseInt(state.leftAllOutPoints)  || 0;
                 const curRAOPts  = parseInt(state.rightAllOutPoints) || 0;
-                const curLName   = String(d.left_name  || 'TEAM A').trim().toUpperCase();
-                const curRName   = String(d.right_name || 'TEAM B').trim().toUpperCase();
                 const curLEmpty  = parseInt(state.leftEmptyRaids)  || 0;
                 const curREmpty  = parseInt(state.rightEmptyRaids) || 0;
-
-                // Protect deltas across Half-Time team swap
-                if (lastTimelineLeftName && lastTimelineRightName && lastTimelineLeftName !== lastTimelineRightName &&
-                    curLName === lastTimelineRightName && curRName === lastTimelineLeftName) {
-                    [lastTimelineLeftScore, lastTimelineRightScore] = [lastTimelineRightScore, lastTimelineLeftScore];
-                    [lastTimelineLeftAOPts, lastTimelineRightAOPts] = [lastTimelineRightAOPts, lastTimelineLeftAOPts];
-                    [lastLeftEmptyRaids, lastRightEmptyRaids] = [lastRightEmptyRaids, lastLeftEmptyRaids];
-                }
-                lastTimelineLeftName = curLName;
-                lastTimelineRightName = curRName;
 
                 if (!initialLoadDone) {
                     logs.forEach(log => seenLogKeys.add(getLogKey(log)));
@@ -8372,6 +8630,9 @@ function syncRaidAudio(clock) {
                 lastLeftEmptyRaids     = curLEmpty;
                 lastRightEmptyRaids    = curREmpty;
 
+                const resolver = buildLogSideResolver(logs, d, state);
+                const sideToKey = (s) => s === 'left' ? curLKey : (s === 'right' ? curRKey : '');
+
                 const batchEpics = [];
                 const batchDynamicBanners = [];
                 const allOutLogs = [];
@@ -8380,9 +8641,9 @@ function syncRaidAudio(clock) {
                 let emptyLeft = false;
                 let emptyRight = false;
                 let batchHadRaidOutcome = false;
-                let batchDodSuccessTeam = '';
+                let batchDodSuccessKey = '';
                 let batchDodSuccessIsBonusOnly = false;
-                let batchDodUnsuccessTeam = '';
+                let batchDodUnsuccessKey = '';
 
                 for (const log of newLogs) {
                     const title = (log.title || '').toLowerCase();
@@ -8424,37 +8685,46 @@ function syncRaidAudio(clock) {
                         desc.includes('बोनस');
                     const isRaid =
                         isSuperRaid ||
+                        isBonus ||
                         type === 'RAID' ||
                         title.includes('raid') ||
                         title.includes('रेड');
 
-                    // 1. Collect Epic Animations & Dynamic Stat Banners (independent checks so combined logs work too)
+                    // Resolve true current visual side of this log (survives any Half-Time log convention)
+                    let logSide = resolver.resolveSide(log);
+                    if (!isAllOut && pts > 0) {
+                        if (deltaL > 0 && deltaR <= 0) logSide = 'left';
+                        else if (deltaR > 0 && deltaL <= 0) logSide = 'right';
+                    }
+                    const logKey = sideToKey(logSide);
+                    const oppSide = logSide === 'left' ? 'right' : (logSide === 'right' ? 'left' : null);
+                    const oppKey = sideToKey(oppSide);
+
+                    // 1. Collect Epic Animations & Dynamic Stat Banners
                     if (isSuperRaid) {
                         if (!batchEpics.includes('super_raid')) batchEpics.push('super_raid');
                         if (!batchDynamicBanners.includes('super_raids')) batchDynamicBanners.push('super_raids');
-                        const tName = log.isLeftTeam === true ? curLName : (log.isLeftTeam === false ? curRName : '');
-                        if (tName) superRaidsByTeam[tName] = (superRaidsByTeam[tName] || 0) + 1;
+                        if (logKey) superRaidsByTeam[logKey] = (superRaidsByTeam[logKey] || 0) + 1;
                     }
                     if (isSuperTackle) {
                         if (!batchEpics.includes('super_tackle')) batchEpics.push('super_tackle');
                         if (!batchDynamicBanners.includes('super_tackles')) batchDynamicBanners.push('super_tackles');
-                        const tName = log.isLeftTeam === true ? curLName : (log.isLeftTeam === false ? curRName : '');
-                        if (tName) superTacklesByTeam[tName] = (superTacklesByTeam[tName] || 0) + 1;
+                        if (logKey) superTacklesByTeam[logKey] = (superTacklesByTeam[logKey] || 0) + 1;
                     }
                     if (isAllOut) {
                         if (!batchEpics.includes('all_out')) batchEpics.push('all_out');
                         if (!batchDynamicBanners.includes('all_outs')) batchDynamicBanners.push('all_outs');
-                        allOutLogs.push(log);
+                        allOutLogs.push({ log, logSide });
                     }
                     if (!isAllOut && !isSuperTackle && !isSuperRaid) {
                         if (title.includes('substitution') || title.includes('सब्स्टीट्यूशन')) {
-                            triggerSubstitutionGraphic(log.desc || '', log.isLeftTeam);
+                            triggerSubstitutionGraphic(log.desc || '', logSide !== 'right');
                         } else if (isCardEvent(log)) {
-                            triggerCardBanner(log);
+                            triggerCardBanner({ ...log, isLeftTeam: logSide === 'left' });
                         }
                     }
 
-                    // 2. Detect Successful & Unsuccessful Do-or-Die Raids (Bonus + Tackled counts as Unsuccessful)
+                    // 2. Detect Successful & Unsuccessful Do-or-Die Raids (Bonus + Tackled = Unsuccessful)
                     const isSelfOut =
                         type === 'SELF_OUT' ||
                         title.includes('self out') ||
@@ -8475,178 +8745,154 @@ function syncRaidAudio(clock) {
 
                     if (isTackle && !isAllOut) {
                         batchHadRaidOutcome = true;
-                        const tackledRaiderIsLeft = (log.isLeftTeam === false);
-                        const tackledRaiderTeam = (log.isLeftTeam === false)
-                            ? curLName
-                            : (log.isLeftTeam === true ? curRName : '');
+                        const tackledRaiderSide = oppSide;
+                        const tackledRaiderKey  = oppKey;
                         const matchesTrackedDod =
-                            (activeDodRaidInfo.teamName && tackledRaiderTeam && activeDodRaidInfo.teamName === tackledRaiderTeam) ||
-                            (tackledRaiderIsLeft && prevLEmpty >= 2) ||
-                            (log.isLeftTeam === true && prevREmpty >= 2) ||
-                            (lastDodBonusCredit && lastDodBonusCredit.teamName === tackledRaiderTeam && (Date.now() - lastDodBonusCredit.ts) < 15000);
+                            (activeDodRaidInfo.teamKey && tackledRaiderKey && activeDodRaidInfo.teamKey === tackledRaiderKey) ||
+                            (tackledRaiderSide === 'left'  && prevLEmpty >= 2) ||
+                            (tackledRaiderSide === 'right' && prevREmpty >= 2) ||
+                            (lastDodBonusCredit && lastDodBonusCredit.teamKey === tackledRaiderKey && (Date.now() - lastDodBonusCredit.ts) < 15000);
 
-                        if ((mentionsDod || matchesTrackedDod) && tackledRaiderTeam) {
-                            batchDodUnsuccessTeam = tackledRaiderTeam;
-                        } else if (lastDodBonusCredit && tackledRaiderTeam && tackledRaiderTeam !== lastDodBonusCredit.teamName) {
+                        if ((mentionsDod || matchesTrackedDod) && tackledRaiderKey) {
+                            batchDodUnsuccessKey = tackledRaiderKey;
+                        } else if (lastDodBonusCredit && tackledRaiderKey && tackledRaiderKey !== lastDodBonusCredit.teamKey) {
                             lastDodBonusCredit = null;
                         }
                     } else if (isRaid && !isEmptyRaid && !isAllOut && pts > 0) {
                         batchHadRaidOutcome = true;
-                        const raidIsLeft = (log.isLeftTeam === true);
-                        const raidTeamName = raidIsLeft ? curLName : (log.isLeftTeam === false ? curRName : '');
                         const matchesTrackedDod =
-                            (activeDodRaidInfo.teamName && raidTeamName && activeDodRaidInfo.teamName === raidTeamName) ||
-                            (raidIsLeft && prevLEmpty >= 2) ||
-                            (log.isLeftTeam === false && prevREmpty >= 2);
+                            (activeDodRaidInfo.teamKey && logKey && activeDodRaidInfo.teamKey === logKey) ||
+                            (logSide === 'left'  && prevLEmpty >= 2) ||
+                            (logSide === 'right' && prevREmpty >= 2);
 
                         if (mentionsDod || matchesTrackedDod) {
-                            if (raidTeamName) {
+                            if (logKey) {
                                 if (isRaiderOutText) {
-                                    batchDodUnsuccessTeam = raidTeamName;
+                                    batchDodUnsuccessKey = logKey;
                                 } else {
-                                    batchDodSuccessTeam = raidTeamName;
+                                    batchDodSuccessKey = logKey;
                                     batchDodSuccessIsBonusOnly = isBonus && !title.includes('touch') && !title.includes('super raid') && pts === 1;
                                 }
                             }
-                        } else if (lastDodBonusCredit && raidTeamName && raidTeamName !== lastDodBonusCredit.teamName) {
+                        } else if (lastDodBonusCredit && logKey && logKey !== lastDodBonusCredit.teamKey) {
                             lastDodBonusCredit = null;
                         }
                     } else if (isEmptyRaid) {
                         batchHadRaidOutcome = true;
-                        const emptyIsLeft = (log.isLeftTeam === true);
-                        const emptyTeamName = emptyIsLeft
-                            ? curLName
-                            : (log.isLeftTeam === false ? curRName : '');
                         const matchesTrackedDod =
-                            (activeDodRaidInfo.teamName && emptyTeamName && activeDodRaidInfo.teamName === emptyTeamName) ||
-                            (emptyIsLeft && prevLEmpty >= 2) ||
-                            (log.isLeftTeam === false && prevREmpty >= 2);
+                            (activeDodRaidInfo.teamKey && logKey && activeDodRaidInfo.teamKey === logKey) ||
+                            (logSide === 'left'  && prevLEmpty >= 2) ||
+                            (logSide === 'right' && prevREmpty >= 2);
 
-                        if ((mentionsDod || matchesTrackedDod) && emptyTeamName) {
-                            batchDodUnsuccessTeam = emptyTeamName;
-                        } else if (lastDodBonusCredit && emptyTeamName && emptyTeamName !== lastDodBonusCredit.teamName) {
+                        if ((mentionsDod || matchesTrackedDod) && logKey) {
+                            batchDodUnsuccessKey = logKey;
+                        } else if (lastDodBonusCredit && logKey && logKey !== lastDodBonusCredit.teamKey) {
                             lastDodBonusCredit = null;
                         }
                     } else if (!isAllOut && (isSelfOut || (mentionsDod && mentionsDodFail))) {
                         batchHadRaidOutcome = true;
-                        let failedTeam = activeDodRaidInfo.teamName || '';
-                        if (!failedTeam) {
-                            if (prevLEmpty >= 2 && prevREmpty < 2) failedTeam = curLName;
-                            else if (prevREmpty >= 2 && prevLEmpty < 2) failedTeam = curRName;
-                            else if (pts > 0) failedTeam = (log.isLeftTeam === true) ? curRName : (log.isLeftTeam === false ? curLName : '');
-                            else failedTeam = (log.isLeftTeam === true) ? curLName : (log.isLeftTeam === false ? curRName : '');
+                        let failedKey = activeDodRaidInfo.teamKey || '';
+                        if (!failedKey) {
+                            if (prevLEmpty >= 2 && prevREmpty < 2) failedKey = curLKey;
+                            else if (prevREmpty >= 2 && prevLEmpty < 2) failedKey = curRKey;
+                            else failedKey = (pts > 0) ? oppKey : logKey;
                         }
-                        if (failedTeam) {
-                            batchDodUnsuccessTeam = failedTeam;
-                        }
+                        if (failedKey) batchDodUnsuccessKey = failedKey;
                     }
+
                     // 3. Accumulate Non-All-Out Points & Empty Raid Flags
                     if (!isAllOut) {
                         if (pts > 0) {
-                            if (log.isLeftTeam === true) batchPtsL += pts;
-                            else if (log.isLeftTeam === false) batchPtsR += pts;
+                            if (logSide === 'left') batchPtsL += pts;
+                            else if (logSide === 'right') batchPtsR += pts;
                         } else if (isEmptyRaid) {
-                            if (log.isLeftTeam === true) emptyLeft = true;
-                            else if (log.isLeftTeam === false) emptyRight = true;
+                            if (logSide === 'left') emptyLeft = true;
+                            else if (logSide === 'right') emptyRight = true;
                         }
                     }
                 }
-                // If raider scored a Bonus on Do-or-Die AND the defending team also scored in the same snapshot, raider was tackled
-                if (batchDodSuccessTeam && !batchDodUnsuccessTeam && batchDodSuccessIsBonusOnly) {
-                    const oppScored = (batchDodSuccessTeam === curLName && deltaR > 0) ||
-                                      (batchDodSuccessTeam === curRName && deltaL > 0);
-                    if (oppScored) {
-                        batchDodUnsuccessTeam = batchDodSuccessTeam;
-                    }
+
+                // Bonus + Opponent Scored in the same Do-or-Die snapshot -> Tackled (Unsuccessful)
+                if (batchDodSuccessKey && !batchDodUnsuccessKey && batchDodSuccessIsBonusOnly) {
+                    const oppScored = (batchDodSuccessKey === curLKey && deltaR > 0) ||
+                                      (batchDodSuccessKey === curRKey && deltaL > 0);
+                    if (oppScored) batchDodUnsuccessKey = batchDodSuccessKey;
                 }
 
-                // Fallback: catch any Do-or-Die failure where empty streak reset from 2->0 while opponent scored
-                if (!batchDodSuccessTeam && !batchDodUnsuccessTeam) {
+                // Fallback: empty streak reset 2 -> 0 while opponent scored
+                if (!batchDodSuccessKey && !batchDodUnsuccessKey) {
                     if (prevLEmpty >= 2 && curLEmpty === 0 && (deltaR > 0 || batchHadRaidOutcome)) {
-                        batchDodUnsuccessTeam = curLName;
+                        batchDodUnsuccessKey = curLKey;
                     } else if (prevREmpty >= 2 && curREmpty === 0 && (deltaL > 0 || batchHadRaidOutcome)) {
-                        batchDodUnsuccessTeam = curRName;
+                        batchDodUnsuccessKey = curRKey;
                     }
                 }
 
-                // Strict priority: Unsuccessful (Tackled / Self-Out / Empty — even with Bonus) overrides Successful
-                if (batchDodUnsuccessTeam) {
-                    if (lastDodBonusCredit && lastDodBonusCredit.teamName === batchDodUnsuccessTeam) {
-                        dodSuccessByTeam[batchDodUnsuccessTeam] = Math.max(0, (dodSuccessByTeam[batchDodUnsuccessTeam] || 0) - 1);
+                // Strict priority: Unsuccessful overrides Successful (and rolls back provisional Bonus credit)
+                if (batchDodUnsuccessKey) {
+                    if (lastDodBonusCredit && lastDodBonusCredit.teamKey === batchDodUnsuccessKey) {
+                        dodSuccessByTeam[batchDodUnsuccessKey] = Math.max(0, (dodSuccessByTeam[batchDodUnsuccessKey] || 0) - 1);
                         dynamicBannerQueue = dynamicBannerQueue.filter(q => q.type !== 'dod_success');
                         lastDodBonusCredit = null;
                     }
-                    dodUnsuccessByTeam[batchDodUnsuccessTeam] = (dodUnsuccessByTeam[batchDodUnsuccessTeam] || 0) + 1;
+                    dodUnsuccessByTeam[batchDodUnsuccessKey] = (dodUnsuccessByTeam[batchDodUnsuccessKey] || 0) + 1;
                     if (!batchDynamicBanners.includes('dod_unsuccess')) {
                         batchDynamicBanners.push('dod_unsuccess');
                     }
-                    activeDodRaidInfo = { teamName: '', isLeft: null };
-                } else if (batchDodSuccessTeam) {
-                    dodSuccessByTeam[batchDodSuccessTeam] = (dodSuccessByTeam[batchDodSuccessTeam] || 0) + 1;
+                    activeDodRaidInfo = { teamKey: '', isLeft: null };
+                } else if (batchDodSuccessKey) {
+                    dodSuccessByTeam[batchDodSuccessKey] = (dodSuccessByTeam[batchDodSuccessKey] || 0) + 1;
                     if (!batchDynamicBanners.includes('dod_success')) {
                         batchDynamicBanners.push('dod_success');
                     }
                     lastDodBonusCredit = batchDodSuccessIsBonusOnly
-                        ? { teamName: batchDodSuccessTeam, ts: Date.now() }
+                        ? { teamKey: batchDodSuccessKey, ts: Date.now() }
                         : null;
-                    activeDodRaidInfo = { teamName: '', isLeft: null };
+                    activeDodRaidInfo = { teamKey: '', isLeft: null };
                 }
 
-                // Clear active Do-or-Die tracker once that raid finishes
-                if (batchHadRaidOutcome && activeDodRaidInfo.teamName) {
-                    if ((activeDodRaidInfo.isLeft === true && curLEmpty < 2) ||
+                if (batchHadRaidOutcome && activeDodRaidInfo.teamKey) {
+                    if ((activeDodRaidInfo.isLeft === true  && curLEmpty < 2) ||
                         (activeDodRaidInfo.isLeft === false && curREmpty < 2)) {
-                        activeDodRaidInfo = { teamName: '', isLeft: null };
+                        activeDodRaidInfo = { teamKey: '', isLeft: null };
                     }
                 }
 
-                // 4. Credit ALL_OUT (+2) STRICTLY to the Scoring Team (NEVER to the All-Out victim!)
-                for (const aoLog of allOutLogs) {
-                    const aoPts = parseInt(aoLog.points) || 2;
+                // 4. Credit ALL_OUT (+2) STRICTLY to the Scoring Team
+                for (const entry of allOutLogs) {
+                    const aoPts = parseInt(entry.log.points) || 2;
                     let creditedSide = null;
 
-                    if (aoDeltaL > 0 && aoDeltaR === 0) {
-                        creditedSide = 'left';
-                    } else if (aoDeltaR > 0 && aoDeltaL === 0) {
-                        creditedSide = 'right';
-                    } else if (deltaL > 0 && deltaR <= 0) {
-                        creditedSide = 'left';
-                    } else if (deltaR > 0 && deltaL <= 0) {
-                        creditedSide = 'right';
-                    } else if (deltaL - batchPtsL >= aoPts && deltaR - batchPtsR < aoPts) {
-                        creditedSide = 'left';
-                    } else if (deltaR - batchPtsR >= aoPts && deltaL - batchPtsL < aoPts) {
-                        creditedSide = 'right';
-                    } else if (aoLog.isLeftTeam === true) {
-                        // Fallback: aoLog.isLeftTeam is the victim -> credit opposite side
-                        creditedSide = 'right';
-                    } else if (aoLog.isLeftTeam === false) {
-                        creditedSide = 'left';
-                    }
+                    if (aoDeltaL > 0 && aoDeltaR === 0) creditedSide = 'left';
+                    else if (aoDeltaR > 0 && aoDeltaL === 0) creditedSide = 'right';
+                    else if (deltaL > 0 && deltaR <= 0) creditedSide = 'left';
+                    else if (deltaR > 0 && deltaL <= 0) creditedSide = 'right';
+                    else if (deltaL - batchPtsL >= aoPts && deltaR - batchPtsR < aoPts) creditedSide = 'left';
+                    else if (deltaR - batchPtsR >= aoPts && deltaL - batchPtsL < aoPts) creditedSide = 'right';
+                    else if (entry.logSide === 'left') creditedSide = 'right';
+                    else if (entry.logSide === 'right') creditedSide = 'left';
 
                     if (creditedSide === 'left') {
                         batchPtsL += aoPts;
-                        allOutsByTeam[curLName] = (allOutsByTeam[curLName] || 0) + 1;
+                        allOutsByTeam[curLKey] = (allOutsByTeam[curLKey] || 0) + 1;
                     } else if (creditedSide === 'right') {
                         batchPtsR += aoPts;
-                        allOutsByTeam[curRName] = (allOutsByTeam[curRName] || 0) + 1;
+                        allOutsByTeam[curRKey] = (allOutsByTeam[curRKey] || 0) + 1;
                     }
                 }
 
-                // Safety clamp against real scoreboard deltas: a team with 0 points gained can NEVER flash "+N POINTS"
                 if (deltaL > 0 || deltaR > 0) {
                     if (deltaL <= 0) batchPtsL = 0;
                     if (deltaR <= 0) batchPtsR = 0;
                 }
 
-                // 5. Stage Epics FIRST so epicLocked activates BEFORE score digits or banners can fire!
+                // 5. Stage Epics FIRST
                 if (batchEpics.length > 0) {
                     const epicPriority = { super_raid: 1, super_tackle: 1, all_out: 2 };
                     batchEpics.sort((a, b) => (epicPriority[a] || 9) - (epicPriority[b] || 9));
                     batchEpics.forEach(ev => stageEpicAnimation(ev));
                 }
 
-                // Merge numeric points if Super Raid & All Out arrived across separate snapshots during an epic
                 if (batchPtsL > 0 || batchPtsR > 0) {
                     const lastQueued = window.recentScoreQueue[window.recentScoreQueue.length - 1];
                     if (isEpicSequenceActive() && lastQueued && lastQueued._isNumeric) {
@@ -8670,7 +8916,7 @@ function syncRaidAudio(clock) {
                     });
                 }
 
-                // 6. Enqueue Dynamic Stat Count Banners (guarded until all epics & overlays finish)
+                // 6. Enqueue Dynamic Stat Count Banners
                 const bannerPriority = { super_raids: 1, super_tackles: 1, dod_success: 2, dod_unsuccess: 2, all_outs: 3 };
                 batchDynamicBanners
                     .sort((a, b) => (bannerPriority[a] || 9) - (bannerPriority[b] || 9))
