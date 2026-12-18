@@ -356,7 +356,7 @@
             transition: none !important;
         }
         .info-rotator-item.is-match-type {
-            color: #FFD700;
+            color: #FFFFFF;
             text-shadow: 0 0 10px rgba(255, 215, 0, 0.45);
         }
         .info-rotator-item i {
@@ -3317,21 +3317,36 @@
         /* ============================================================
            VIEW D: TOURNAMENT GROUPS (UPCOMING MATCHES BEVELED BAR THEME)
            ============================================================ */
+        /* COMPACT CARD FIT FOR GROUPS VIEW (KILLS TOP & BOTTOM BLANK SPACE) */
+        #tournament-hub-overlay.view-groups-compact .trn-glass-card {
+            height: auto;
+            min-height: 360px;
+            max-height: 785px;
+        }
+        #tournament-hub-overlay.view-groups-compact .trn-body {
+            flex: 0 0 auto;
+            padding: 12px 26px 26px;
+        }
+        #tournament-hub-overlay.view-groups-compact .trn-notch-wrap {
+            margin-bottom: 10px;
+        }
+
         #tournament-hub-overlay .trn-groups-grid {
             display: grid;
             gap: 18px;
             width: 100%;
-            height: 100%;
+            height: auto;
             align-items: stretch;
         }
         #tournament-hub-overlay .trn-groups-grid.gcols-2 { grid-template-columns: repeat(2, 1fr); }
         #tournament-hub-overlay .trn-groups-grid.gcols-3 { grid-template-columns: repeat(3, 1fr); }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; gap: 16px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-8 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 14px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto; gap: 16px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-8 { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; gap: 14px; }
 
         #tournament-hub-overlay .trn-group-card {
             display: flex;
             flex-direction: column;
+            justify-content: flex-start;
             gap: 10px;
             min-height: 0;
             padding: 12px;
@@ -3366,10 +3381,10 @@
             letter-spacing: 1.2px;
         }
         #tournament-hub-overlay .trn-group-list {
-            flex: 1;
+            flex: 0 0 auto;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             gap: 10px;
             min-height: 0;
         }
@@ -3465,15 +3480,15 @@
         }
 
         /* 4 Groups in 1 Row */
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-card { padding: 10px; gap: 9px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-head { height: 42px; padding: 0 14px; font-size: 17px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-card { padding: 12px; gap: 10px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-head { height: 44px; padding: 0 14px; font-size: 17px; }
         #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-head small { font-size: 12.5px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-list { gap: 9px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-row { height: 56px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-rank { width: 54px; font-size: 17px; padding-right: 8px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-group-list { gap: 10px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-row { height: 60px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-rank { width: 54px; font-size: 18px; padding-right: 8px; }
         #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-main { padding: 0 12px 0 22px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-tname { font-size: 18px; }
-        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-pts { width: 78px; font-size: 16.5px; padding-left: 8px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-tname { font-size: 19px; }
+        #tournament-hub-overlay .trn-groups-grid.gcols-4 .trn-grp-pts { width: 80px; font-size: 17px; padding-left: 8px; }
 
         /* 5-8 Groups in 4x2 Grid */
         #tournament-hub-overlay .trn-groups-grid.gcols-8 .trn-group-card { padding: 9px; gap: 6px; }
@@ -5100,7 +5115,7 @@
                 </div>
                 <div class="toss-sub-bar-wrapper">
                     <div class="toss-sub-bar">
-                        <span id="toss-sub-text">MATCH WILL START SOON...</span>
+                        <span id="toss-sub-text">MATCH WILL START VERRY SOON...</span>
                     </div>
                 </div>
             </div>
@@ -7333,57 +7348,118 @@ function syncRaidAudio(clock) {
             lastMatchType: null
         };
 
-        function formatTournamentStageLabel(fx, allFixtures) {
-            if (!fx) return '';
+        function resolveMatchVenue(data, state) {
+            const d = data || {};
+            const s = state || window.latestMatchState || {};
+            const trnId = String(
+                d.tournament_id || d.tournamentId ||
+                s.tournamentId || s.tournament_id || ''
+            ).trim();
+            const trnLoc = (typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data && trnCache.data.location)
+                ? String(trnCache.data.location).trim()
+                : '';
+
+            const candidates = [
+                d.match_location,
+                d.matchLocation,
+                d.venue,
+                d.match_venue,
+                d.location,
+                s.matchLocation,
+                s.match_location,
+                s.venue,
+                s.location,
+                trnLoc
+            ];
+
+            for (const c of candidates) {
+                const v = String(c || '').trim();
+                const lc = v.toLowerCase();
+                if (v && lc !== 'live' && lc !== 'live now' && lc !== 'live match') {
+                    return v;
+                }
+            }
+            return '';
+        }
+
+        function formatTournamentStageInfo(fx, tournament) {
+            if (!fx) return null;
             const stageRaw = String(fx.stage || '').trim();
             const stageLc  = stageRaw.toLowerCase();
-            const list     = Array.isArray(allFixtures) ? allFixtures : [];
+            const fmtLc    = String((tournament && tournament.format) || '').trim().toLowerCase();
+            const list     = (tournament && Array.isArray(tournament.fixtures)) ? tournament.fixtures : [];
+            const fxNum    = Number(fx.matchNumber) || 0;
 
-            const getStageIndex = (matcher) => {
+            const getStageNumber = (matcher) => {
                 const sameStage = list
                     .filter(f => f && matcher(String(f.stage || '').trim().toLowerCase()))
                     .sort((a, b) => (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0));
                 const idx = sameStage.findIndex(f =>
                     (f.id && fx.id && String(f.id) === String(fx.id)) ||
-                    (Number(f.matchNumber) > 0 && Number(f.matchNumber) === Number(fx.matchNumber))
+                    (fxNum > 0 && Number(f.matchNumber) === fxNum)
                 );
-                return { total: sameStage.length, idx };
+                return idx >= 0 ? (idx + 1) : (fxNum > 0 ? fxNum : 1);
             };
 
+            // FINAL -> Only "FINAL" with gold trophy icon just before it
             if (stageLc === 'final' || stageLc === 'grand final') {
-                return 'FINAL';
+                return { text: 'FINAL', showTrophy: true };
             }
+
+            // SEMI FINAL -> "SF - MATCH #1" (no trophy)
             if (stageLc.includes('semi')) {
-                const { total, idx } = getStageIndex(s => s.includes('semi'));
-                return (total > 1 && idx >= 0) ? `SEMI FINAL ${idx + 1}` : 'SEMI FINAL';
+                const num = getStageNumber(s => s.includes('semi'));
+                return { text: `SF - MATCH #${num}`, showTrophy: false };
             }
+
+            // PRE-QUARTER / ROUND OF 16 -> "R16 - MATCH #1" (no trophy)
+            if (stageLc.includes('round of 16') || stageLc === 'r16' || stageLc.includes('pre-quarter') || stageLc.includes('pre quarter')) {
+                const num = getStageNumber(s => s.includes('round of 16') || s === 'r16' || s.includes('pre-quarter') || s.includes('pre quarter'));
+                return { text: `R16 - MATCH #${num}`, showTrophy: false };
+            }
+
+            // QUARTER FINAL -> "QF - MATCH #2" (no trophy)
             if (stageLc.includes('quarter')) {
-                const { total, idx } = getStageIndex(s => s.includes('quarter'));
-                return (total > 1 && idx >= 0) ? `QUARTER FINAL ${idx + 1}` : 'QUARTER FINAL';
+                const num = getStageNumber(s => s.includes('quarter') && !s.includes('pre'));
+                return { text: `QF - MATCH #${num}`, showTrophy: false };
             }
-            if (stageLc.includes('round of 16') || stageLc === 'r16') {
-                const { total, idx } = getStageIndex(s => s.includes('round of 16') || s === 'r16');
-                return (total > 1 && idx >= 0) ? `R16 · MATCH ${idx + 1}` : 'ROUND OF 16';
-            }
+
+            // ROUND OF 32 -> "R32 - MATCH #1" (no trophy)
             if (stageLc.includes('round of 32') || stageLc === 'r32') {
-                const { total, idx } = getStageIndex(s => s.includes('round of 32') || s === 'r32');
-                return (total > 1 && idx >= 0) ? `R32 · MATCH ${idx + 1}` : 'ROUND OF 32';
+                const num = getStageNumber(s => s.includes('round of 32') || s === 'r32');
+                return { text: `R32 - MATCH #${num}`, showTrophy: false };
             }
+
+            // ELIMINATOR / QUALIFIER / 3RD PLACE (no trophy)
             if (stageLc.includes('eliminator')) {
-                const { total, idx } = getStageIndex(s => s.includes('eliminator'));
-                return (total > 1 && idx >= 0) ? `ELIMINATOR ${idx + 1}` : 'ELIMINATOR';
+                const num = getStageNumber(s => s.includes('eliminator'));
+                return { text: `ELIM - MATCH #${num}`, showTrophy: false };
             }
             if (stageLc.includes('qualifier')) {
-                const { total, idx } = getStageIndex(s => s.includes('qualifier'));
-                return (total > 1 && idx >= 0) ? `QUALIFIER ${idx + 1}` : 'QUALIFIER';
+                const num = getStageNumber(s => s.includes('qualifier'));
+                return { text: `QUAL - MATCH #${num}`, showTrophy: false };
             }
-            if (Number(fx.matchNumber) > 0) {
-                return `MATCH #${Number(fx.matchNumber)}`;
+            if (stageLc.includes('3rd') || stageLc.includes('third')) {
+                return { text: '3RD PLACE', showTrophy: false };
             }
-            return stageRaw ? stageRaw.toUpperCase() : '';
+
+            // FORMAT-AWARE EARLY / POOL STAGE PREFIX
+            let prefix = 'GS';
+            if (fmtLc.includes('round robin') || fmtLc.includes('robin')) {
+                prefix = 'RR';
+            } else if (fmtLc.includes('knockout')) {
+                prefix = 'KO';
+            } else if (fmtLc.includes('league') || (fx.groupName && String(fx.groupName).trim()) || (tournament && tournament.groups && tournament.groups.length > 1)) {
+                prefix = 'GS';
+            }
+
+            const matchNum = fxNum > 0
+                ? fxNum
+                : getStageNumber(s => !s.includes('final') && !s.includes('semi') && !s.includes('quarter') && !s.includes('round of'));
+            return { text: `${prefix} - MATCH #${matchNum}`, showTrophy: false };
         }
 
-        function resolveBottomTournamentMatchType(data, state) {
+        function resolveTournamentMatchInfo(data, state) {
             const d = data || {};
             const s = state || window.latestMatchState || {};
             const trnId = String(
@@ -7391,18 +7467,17 @@ function syncRaidAudio(clock) {
                 s.tournamentId || s.tournament_id || ''
             ).trim();
 
-            // Non-tournament match -> never swap
-            if (!trnId) return '';
+            // Non-tournament match -> never show stage label or swap
+            if (!trnId) return null;
 
-            // 1. Resolve exact fixture & stage from cached Cloudflare Worker tournament data
+            // 1. Resolve exact fixture & format from cached Cloudflare Worker tournament data
             if (typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data) {
                 const fx = miFindFixtureObject(trnCache.data, d, s);
                 if (fx) {
-                    const label = formatTournamentStageLabel(fx, trnCache.data.fixtures);
-                    if (label) return label;
+                    const info = formatTournamentStageInfo(fx, trnCache.data);
+                    if (info) return info;
                 }
             } else if (typeof trnCache !== 'undefined' && !trnCache.inFlight) {
-                // Ensure tournament data loads even when OBS opens or reloads mid-match
                 const now = Date.now();
                 if ((now - miTrnFetchLastAttempt) > 8000) {
                     miTrnFetchLastAttempt = now;
@@ -7420,7 +7495,7 @@ function syncRaidAudio(clock) {
                             trnCache.fetchedAt = Date.now();
                             const curD = window.latestMatchData || d;
                             const curS = window.latestMatchState || s;
-                            miUpdateTournamentMatchNo(curD, curS);
+                            miRender(curD, curS);
                             updateBottomLocationRotator(curD, curS);
                         })
                         .catch(err => {
@@ -7435,22 +7510,39 @@ function syncRaidAudio(clock) {
                 d.tournament_match_stage || d.match_stage || d.stage ||
                 s.tournamentMatchStage || s.matchStage || ''
             ).trim();
+            const directFmt = String(
+                d.tournament_format || d.format ||
+                s.tournamentFormat || s.format || ''
+            ).trim().toLowerCase();
             const directNum = parseInt(
                 d.tournament_match_number || d.tournamentMatchNumber || d.match_number || d.matchNumber ||
                 s.tournamentMatchNumber || s.tournament_match_number || s.matchNumber || s.match_number,
                 10
             );
+
             if (directStage) {
                 const lc = directStage.toLowerCase();
-                if (lc.includes('final') || lc.includes('semi') || lc.includes('quarter') ||
-                    lc.includes('round of') || lc.includes('eliminator') || lc.includes('qualifier')) {
-                    return directStage.toUpperCase();
-                }
+                const trailingNum = (directStage.match(/(\d+)\s*$/) || [])[1];
+                const num = trailingNum ? Number(trailingNum) : (!isNaN(directNum) && directNum > 0 ? directNum : 1);
+                if (lc === 'final' || lc === 'grand final') return { text: 'FINAL', showTrophy: true };
+                if (lc.includes('semi'))    return { text: `SF - MATCH #${num}`, showTrophy: false };
+                if (lc.includes('round of 16') || lc === 'r16' || lc.includes('pre-quarter')) return { text: `R16 - MATCH #${num}`, showTrophy: false };
+                if (lc.includes('quarter')) return { text: `QF - MATCH #${num}`, showTrophy: false };
+                if (lc.includes('round of 32') || lc === 'r32') return { text: `R32 - MATCH #${num}`, showTrophy: false };
             }
             if (!isNaN(directNum) && directNum > 0) {
-                return `MATCH #${directNum}`;
+                if (directFmt.includes('round robin') || directFmt.includes('robin')) {
+                    return { text: `RR - MATCH #${directNum}`, showTrophy: false };
+                }
+                if (directFmt.includes('knockout')) {
+                    return { text: `KO - MATCH #${directNum}`, showTrophy: false };
+                }
+                if (directFmt.includes('league')) {
+                    return { text: `GS - MATCH #${directNum}`, showTrophy: false };
+                }
+                return { text: `MATCH #${directNum}`, showTrophy: false };
             }
-            return '';
+            return null;
         }
 
         function stopBottomInfoRotator() {
@@ -7467,8 +7559,9 @@ function syncRaidAudio(clock) {
             const typeEl = document.getElementById('match-type-label');
             if (!locEl || !typeEl) return;
 
-            const locText   = String((data && data.match_location) || '').trim().toUpperCase();
-            const matchType = resolveBottomTournamentMatchType(data, state);
+            const locText   = resolveMatchVenue(data, state).toUpperCase();
+            const matchInfo = resolveTournamentMatchInfo(data, state);
+            const typeSig   = matchInfo ? `${matchInfo.showTrophy ? 'T:' : 'N:'}${matchInfo.text}` : '';
 
             if (locText !== bottomInfoRotator.lastLocation) {
                 bottomInfoRotator.lastLocation = locText;
@@ -7477,15 +7570,19 @@ function syncRaidAudio(clock) {
                     : '';
             }
 
-            if (matchType !== bottomInfoRotator.lastMatchType) {
-                bottomInfoRotator.lastMatchType = matchType;
-                typeEl.innerHTML = matchType
-                    ? `<i class="fa-solid fa-trophy"></i><span class="rot-text">${escapeHtml(matchType)}</span>`
-                    : '';
+            if (typeSig !== bottomInfoRotator.lastMatchType) {
+                bottomInfoRotator.lastMatchType = typeSig;
+                if (matchInfo && matchInfo.text) {
+                    typeEl.innerHTML = matchInfo.showTrophy
+                        ? `<i class="fa-solid fa-trophy" style="color:#FFD700;"></i><span class="rot-text">${escapeHtml(matchInfo.text)}</span>`
+                        : `<span class="rot-text">${escapeHtml(matchInfo.text)}</span>`;
+                } else {
+                    typeEl.innerHTML = '';
+                }
             }
 
             const hasLoc  = locText.length > 0;
-            const hasType = matchType.length > 0;
+            const hasType = !!(matchInfo && matchInfo.text);
 
             // Both location and tournament match type exist -> auto-swap continuously
             if (hasLoc && hasType) {
@@ -7503,12 +7600,10 @@ function syncRaidAudio(clock) {
                         const outgoing = bottomInfoRotator.showingType ? typeEl : locEl;
                         const incoming = bottomInfoRotator.showingType ? locEl : typeEl;
 
-                        // Snap incoming cleanly below viewport before sliding up from bottom
                         incoming.classList.remove('out');
                         incoming.classList.add('below');
                         void incoming.offsetWidth;
 
-                        // Outgoing slides UP out, incoming slides UP from bottom
                         outgoing.classList.remove('below');
                         outgoing.classList.add('out');
                         incoming.classList.remove('below');
@@ -9307,13 +9402,19 @@ function syncRaidAudio(clock) {
         
         function formatMatchDate(dateStr) {
             if (!dateStr) return '';
-            let d;
+            let d = null;
             if (dateStr instanceof Date) {
                 d = dateStr;
             } else {
-                d = new Date(dateStr);
+                const s = String(dateStr).trim();
+                const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+                if (dmy) {
+                    d = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+                } else {
+                    d = new Date(s);
+                }
             }
-            if (isNaN(d.getTime())) return String(dateStr).toUpperCase();
+            if (!d || isNaN(d.getTime())) return String(dateStr).toUpperCase();
 
             const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
             const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -9327,20 +9428,36 @@ function syncRaidAudio(clock) {
             if (typeof ts === 'number') {
                 ms = ts < 10000000000 ? ts * 1000 : ts;
             } else {
-                const n = Number(ts);
-                if (!isNaN(n)) {
+                const s = String(ts).trim();
+                if (/^\d{9,13}$/.test(s)) {
+                    const n = Number(s);
                     ms = n < 10000000000 ? n * 1000 : n;
                 } else {
-                    ms = new Date(ts).getTime();
+                    return formatMatchDate(s);
                 }
             }
             if (isNaN(ms)) return '';
-            const d = new Date(ms);
-            if (isNaN(d.getTime())) return '';
-            const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
-            const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${days[d.getDay()]} ${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
+            return formatMatchDate(new Date(ms));
+        }
+
+        function resolveMatchDateLabel(data, state) {
+            const d = data || {};
+            const s = state || window.latestMatchState || {};
+            const trnId = String(d.tournament_id || d.tournamentId || s.tournamentId || s.tournament_id || '').trim();
+            const trnData = (typeof trnCache !== 'undefined' && trnCache.id === trnId) ? trnCache.data : null;
+
+            const rawDates = [
+                d.match_date, d.matchDate, d.date, d.match_datetime,
+                d.last_updated, d.lastUpdated, d.updated_at, d.updatedAt, d.timestamp, d.created_at, d.createdAt,
+                s.matchDate, s.date, s.lastUpdated, s.timestamp,
+                trnData && trnData.updatedAt, trnData && trnData.startDate
+            ];
+
+            for (const candidate of rawDates) {
+                const formatted = formatMatchDateFromTimestamp(candidate);
+                if (formatted) return formatted;
+            }
+            return formatMatchDate(new Date());
         }
 
         function miRender(data, state) {
@@ -9363,26 +9480,19 @@ function syncRaidAudio(clock) {
             miApplyTeamLogo('mi-left-logo',  state && state.leftRosterJson);
             miApplyTeamLogo('mi-right-logo', state && state.rightRosterJson);
 
-            const venue = String(data.match_location || data.venue || data.match_venue || '').trim();
+            const venue = resolveMatchVenue(data, state);
             const comp  = String(data.match_category || data.match_group || data.match_title || data.tournament || data.tournament_name || '').trim();
             const trnId = String(
                 data.tournament_id || data.tournamentId ||
                 (state && (state.tournamentId || state.tournament_id)) || ''
             ).trim();
             const hasTournamentHeader = !!(trnId || data.tournament_name || data.tournament);
+            const dateFormatted = resolveMatchDateLabel(data, state);
 
-            const lastTs = data.last_updated || data.lastUpdated || data.updated_at || data.updatedAt || data.timestamp;
-            let dateFormatted = formatMatchDateFromTimestamp(lastTs);
-            if (!dateFormatted) {
-                const matchDate = data.match_date || data.matchDate || data.date || data.match_datetime || '';
-                dateFormatted = formatMatchDate(matchDate);
-            }
-
-            // Move tournament name to the top notch; keep venue & date in the bottom bar
             const segs = [];
             if (!hasTournamentHeader && comp) segs.push(comp.toUpperCase());
             segs.push(venue ? ('LIVE FROM ' + venue.toUpperCase()) : 'LIVE MATCH');
-            segs.push(dateFormatted || 'MATCH DATE TBA');
+            segs.push(dateFormatted);
 
             const subEl = document.getElementById('mi-sub-bar');
             if (subEl) subEl.textContent = segs.join('   •   ');
@@ -9439,7 +9549,11 @@ function syncRaidAudio(clock) {
                         if (f.status !== 'COMPLETED' && f.status !== 'BYE') return 1;
                         return 2;
                     };
-                    return rank(a) - rank(b) || (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0);
+                    const ra = rank(a), rb = rank(b);
+                    if (ra !== rb) return ra - rb;
+                    // For completed rematches (e.g. pool + final), prefer the latest (highest) matchNumber
+                    if (ra === 2) return (Number(b.matchNumber) || 0) - (Number(a.matchNumber) || 0);
+                    return (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0);
                 });
 
             return matched.length > 0 ? matched[0] : null;
@@ -9449,7 +9563,7 @@ function syncRaidAudio(clock) {
             const fx = miFindFixtureObject(t, data, state);
             return (fx && Number(fx.matchNumber) > 0) ? Number(fx.matchNumber) : null;
         }
-        
+
         function miUpdateTournamentMatchNo(data, state) {
             const notchEl = document.getElementById('mi-trn-notch');
             const nameEl  = document.getElementById('mi-trn-name-text');
@@ -9477,13 +9591,16 @@ function syncRaidAudio(clock) {
                 pillEl.style.display = 'none';
                 if (panelEl) panelEl.classList.remove('has-trn-notch', 'has-match-no');
             };
-            const showNotch = (title, matchNum) => {
+
+            const showNotch = (title, matchInfo) => {
                 nameEl.textContent = (title || 'TOURNAMENT MATCH').toUpperCase();
                 notchEl.style.display = 'flex';
                 if (panelEl) panelEl.classList.add('has-trn-notch');
 
-                if (matchNum) {
-                    textEl.textContent = `MATCH #${matchNum}`;
+                if (matchInfo && matchInfo.text) {
+                    textEl.innerHTML = matchInfo.showTrophy
+                        ? `<i class="fa-solid fa-trophy" style="color:#FFD700;margin-right:8px;"></i>${escapeHtml(matchInfo.text)}`
+                        : escapeHtml(matchInfo.text);
                     pillEl.style.display = 'block';
                 } else {
                     pillEl.style.display = 'none';
@@ -9496,50 +9613,9 @@ function syncRaidAudio(clock) {
                 return;
             }
 
-            // 1. Direct match number in Firebase payload
-            const directNum = parseInt(
-                d.tournament_match_number || d.tournamentMatchNumber || d.match_number || d.matchNumber ||
-                s.tournamentMatchNumber || s.tournament_match_number || s.matchNumber || s.match_number,
-                10
-            );
-            if (!isNaN(directNum) && directNum > 0) {
-                showNotch(trnName, directNum);
-                return;
-            }
-
-            // 2. Cached tournament data already loaded from Cloudflare Worker
-            if (trnId && typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data) {
-                const resolvedNum = miFindFixtureMatchNumber(trnCache.data, d, s);
-                showNotch(trnName, resolvedNum);
-                return;
-            }
-
-            // 3. Show tournament name immediately while worker resolves match number
-            showNotch(trnName, null);
-
-            const now = Date.now();
-            if (trnId && typeof trnCache !== 'undefined' && !trnCache.inFlight && (now - miTrnFetchLastAttempt) > 8000) {
-                miTrnFetchLastAttempt = now;
-                trnCache.inFlight = true;
-                fetch(`${TOURNAMENT_WORKER_URL}/?id=${encodeURIComponent(trnId)}`, { method: 'GET' })
-                    .then(res => {
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        return res.json();
-                    })
-                    .then(raw => {
-                        trnCache.inFlight = false;
-                        if (!raw) return;
-                        trnCache.id = trnId;
-                        trnCache.data = trnNormalizeTournament(trnId, raw);
-                        trnCache.fetchedAt = Date.now();
-                        miUpdateTournamentMatchNo(window.latestMatchData || d, window.latestMatchState || s);
-                        updateBottomLocationRotator(window.latestMatchData || d, window.latestMatchState || s);
-                    })
-                    .catch(err => {
-                        trnCache.inFlight = false;
-                        window.__kabaddiLog('WARN', 'Team Intro tournament match # fetch failed', err);
-                    });
-            }
+            // Use shared format-aware resolver (also triggers Cloudflare Worker fetch if not cached yet)
+            const matchInfo = resolveTournamentMatchInfo(d, s);
+            showNotch(trnName, matchInfo);
         }
         function miIsMatchNotStarted(data, state) {
             if (!data) return false;
@@ -9768,6 +9844,8 @@ function syncRaidAudio(clock) {
                 id: raw.id || id,
                 name: raw.name || 'KABADDI TOURNAMENT',
                 location: raw.location || '',
+                updatedAt: raw.updatedAt || '',
+                startDate: raw.startDate || '',
                 format: raw.format || 'Round Robin',
                 groupCount: Number(raw.groupCount) || groups.length || 1,
                 teams,
@@ -9861,9 +9939,11 @@ function syncRaidAudio(clock) {
                         trnCache.id = trnId;
                         trnCache.data = trnNormalizeTournament(trnId, raw);
                         trnCache.fetchedAt = Date.now();
-                        if (window.latestMatchData) {
-                            miUpdateTournamentMatchNo(window.latestMatchData, window.latestMatchState);
-                            updateBottomLocationRotator(window.latestMatchData || d, window.latestMatchState || s);
+                        const curD = window.latestMatchData || data;
+                        const curS = window.latestMatchState || state;
+                        if (curD) {
+                            miRender(curD, curS);
+                            updateBottomLocationRotator(curD, curS);
                         }
 
                         // Re-render only if tournament overlay is still active
@@ -9971,6 +10051,7 @@ function syncRaidAudio(clock) {
                 overlayEl.classList.toggle('view-road', viewType === 'road');
                 overlayEl.classList.toggle('view-table-wide', isWideTable);
                 overlayEl.classList.toggle('view-groups-wide', isWideGroups);
+                overlayEl.classList.toggle('view-groups-compact', viewType === 'groups');
             }
 
             const d = window.latestMatchData || {};
