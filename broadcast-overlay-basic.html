@@ -4068,6 +4068,9 @@
                 currentLeftColor  = leftColor;
                 currentRightColor = rightColor;
 
+                window.latestMatchData = data;
+                syncBasicSwapState(data);
+
                 document.getElementById('left-name').innerText  = leftName;
                 document.getElementById('right-name').innerText = rightName;
 
@@ -4115,8 +4118,6 @@
                 handleOverlayScreens(data, leftName, rightName, leftColor, rightColor, leftScore, rightScore);
                 handleRemoteToss(data, leftScore, rightScore, raidClockStr);
                 handleMatchIntroScreen(data, leftScore, rightScore, raidClockStr);
-                window.latestMatchData = data;
-                syncBasicSwapState(data);
 
             }, (error) => {
                 window.__kabaddiLog('ERR', 'DB read error', error);
@@ -4901,6 +4902,7 @@
             const marqueeRow    = document.getElementById('marquee-row');
 
             if (isOver && !lastMatchOver) {
+                hideDynamicBannerImmediate();
                 mainRow.style.display = 'none';
                 topBars.style.display = 'none';
                 meRow.classList.add('show');
@@ -5106,8 +5108,8 @@
             document.getElementById('ts-left-team-name').innerText = leftName;
             document.getElementById('ts-right-team-name').innerText = rightName;
 
-            const lStat = data.team_stats_left  || {};
-            const rStat = data.team_stats_right || {};
+            const lStat = data.team_stats_left  || data.team_stats_left_full  || {};
+            const rStat = data.team_stats_right || data.team_stats_right_full || {};
 
             document.getElementById('ts-left-raid').innerText    = parseInt(data.leftRaidPoints   ?? lStat.raidPoints   ?? 0, 10) || 0;
             document.getElementById('ts-right-raid').innerText   = parseInt(data.rightRaidPoints  ?? rStat.raidPoints  ?? 0, 10) || 0;
@@ -5164,14 +5166,55 @@
         let promoCycleInterval = null;
         let showingPromo = false;
 
-        function formatMatchDateFromTimestamp(ts) {
-            if (!ts) return '';
-            const ms = Number(ts) < 10000000000 ? Number(ts) * 1000 : Number(ts);
-            const d = new Date(ms);
-            if (isNaN(d.getTime())) return '';
+        let lastHadTossResult = false;
+        let remoteTossGraceTimer = null;
+        let tossResultLockUntil = 0;
+
+        function formatMatchDate(dateStr) {
+            if (!dateStr) return '';
+            let d = (dateStr instanceof Date) ? dateStr : null;
+            if (!d) {
+                const s = String(dateStr).trim();
+                const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+                d = dmy ? new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])) : new Date(s);
+            }
+            if (!d || isNaN(d.getTime())) return String(dateStr).toUpperCase();
             const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
             const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
             return `${days[d.getDay()]} ${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function formatMatchDateFromTimestamp(ts) {
+            if (!ts) return '';
+            let ms;
+            if (typeof ts === 'number') {
+                ms = ts < 10000000000 ? ts * 1000 : ts;
+            } else {
+                const s = String(ts).trim();
+                if (/^\d{9,13}$/.test(s)) {
+                    const n = Number(s);
+                    ms = n < 10000000000 ? n * 1000 : n;
+                } else {
+                    return formatMatchDate(s);
+                }
+            }
+            return isNaN(ms) ? '' : formatMatchDate(new Date(ms));
+        }
+
+        function resolveMatchDateLabel(data) {
+            const d = data || {};
+            const trnId = String(d.tournament_id || d.tournamentId || '').trim();
+            const trnData = (typeof trnCache !== 'undefined' && trnCache.id === trnId) ? trnCache.data : null;
+            const rawDates = [
+                d.match_date, d.matchDate, d.date, d.match_datetime,
+                d.lastUpdated, d.last_updated, d.updatedAt, d.updated_at, d.timestamp, d.createdAt,
+                trnData && trnData.updatedAt, trnData && trnData.startDate
+            ];
+            for (const c of rawDates) {
+                const f = formatMatchDateFromTimestamp(c);
+                if (f) return f;
+            }
+            return formatMatchDate(new Date());
         }
 
         // Safe team logo loader: uses uploaded logo if valid, else falls back to player_profile_starting.png
@@ -5190,12 +5233,77 @@
             img.src = isValid ? raw : DEFAULT_TEAM_IMG;
         }
 
+        function miFindFixtureObject(t, data) {
+            if (!t || !Array.isArray(t.fixtures) || t.fixtures.length === 0) return null;
+            const d = data || {};
+            const targetFxId = String(d.tournament_fixture_id || d.fixture_id || d.fixtureId || '').trim();
+            if (targetFxId) {
+                const exact = t.fixtures.find(f => f && String(f.id || '') === targetFxId);
+                if (exact) return exact;
+            }
+            const liveAId = String(d.team_a_id || d.teamAId || '').trim();
+            const liveBId = String(d.team_b_id || d.teamBId || '').trim();
+            const lName = String(d.left_name  || '').trim().toUpperCase();
+            const rName = String(d.right_name || '').trim().toUpperCase();
+
+            const matched = t.fixtures.filter(fx => {
+                if (!fx) return false;
+                if (liveAId && liveBId && ((fx.teamAId === liveAId && fx.teamBId === liveBId) || (fx.teamAId === liveBId && fx.teamBId === liveAId))) return true;
+                const aN = String(fx.teamAName || '').trim().toUpperCase();
+                const bN = String(fx.teamBName || '').trim().toUpperCase();
+                return !!(aN && bN && lName && rName && ((aN === lName && bN === rName) || (aN === rName && bN === lName)));
+            }).sort((a, b) => {
+                const rank = f => f.status === 'PAUSED' ? 0 : ((f.status !== 'COMPLETED' && f.status !== 'BYE') ? 1 : 2);
+                const ra = rank(a), rb = rank(b);
+                if (ra !== rb) return ra - rb;
+                if (ra === 2) return (Number(b.matchNumber) || 0) - (Number(a.matchNumber) || 0);
+                return (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0);
+            });
+            return matched.length > 0 ? matched[0] : null;
+        }
+
+        function miUpdateTournamentMatchNo(data) {
+            const notchEl = document.getElementById('mi-trn-notch');
+            const nameEl  = document.getElementById('mi-trn-name-text');
+            const pillEl  = document.getElementById('mi-match-num-pill');
+            const textEl  = document.getElementById('mi-match-num-text');
+            const panelEl = document.getElementById('mi-panel');
+            if (!notchEl || !nameEl || !pillEl || !textEl) return;
+
+            const d = data || {};
+            const trnId = String(d.tournament_id || d.tournamentId || '').trim();
+            const cachedName = (typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data && trnCache.data.name)
+                ? String(trnCache.data.name).trim() : '';
+            const trnName = cachedName || String(d.tournament_name || d.tournament || d.match_category || d.match_title || '').trim();
+
+            if (!trnId && !d.tournament_name && !d.tournament) {
+                notchEl.style.display = 'none';
+                pillEl.style.display = 'none';
+                if (panelEl) panelEl.classList.remove('has-trn-notch');
+                return;
+            }
+
+            const matchInfo = resolveTournamentMatchInfo(d);
+            nameEl.textContent = (trnName || 'TOURNAMENT MATCH').toUpperCase();
+            notchEl.style.display = 'flex';
+            if (panelEl) panelEl.classList.add('has-trn-notch');
+
+            if (matchInfo && matchInfo.text) {
+                textEl.innerHTML = matchInfo.showTrophy
+                    ? `<i class="fa-solid fa-trophy" style="color:#FFD700;margin-right:8px;"></i>${escapeHtml(matchInfo.text)}`
+                    : escapeHtml(matchInfo.text);
+                pillEl.style.display = 'block';
+            } else {
+                pillEl.style.display = 'none';
+            }
+        }
+
         function miRender(data) {
             const overlay = document.getElementById('match-intro-overlay');
             if (!overlay) return;
 
-            const leftName  = String(data.left_name  || 'TEAM A').trim();
-            const rightName = String(data.right_name || 'TEAM B').trim();
+            const leftName   = String(data.left_name  || 'TEAM A').trim();
+            const rightName  = String(data.right_name || 'TEAM B').trim();
             const leftColor  = data.leftColor  || data.left_color  || '#228B22';
             const rightColor = data.rightColor || data.right_color || '#1976D2';
 
@@ -5208,18 +5316,55 @@
             applyTeamLogoSafe('mi-left-logo',  data.leftLogo);
             applyTeamLogoSafe('mi-right-logo', data.rightLogo);
 
-            const venue = String(data.matchLocation || data.match_location || '').trim();
-            const dateFormatted = formatMatchDateFromTimestamp(data.lastUpdated || data.last_updated || Date.now());
-            const segs = [venue ? ('LIVE FROM ' + venue.toUpperCase()) : 'LIVE MATCH', dateFormatted || 'LIVE NOW'];
+            const venue = resolveMatchVenue(data);
+            const dateFormatted = resolveMatchDateLabel(data);
+            const segs = [venue ? ('LIVE FROM ' + venue.toUpperCase()) : 'LIVE MATCH', dateFormatted];
             document.getElementById('mi-sub-bar').textContent = segs.join('   •   ');
+
+            miUpdateTournamentMatchNo(data);
+        }
+
+        function getTossData(data) {
+            const d = data || {};
+            return {
+                winner: String(d.toss_winner || d.tossWinner || '').trim(),
+                choice: String(d.toss_choice || d.tossChoice || '').trim()
+            };
         }
 
         function tossHasData(data) {
-            if (!data) return false;
-            return String(data.toss_winner || '').trim().length > 0 && String(data.toss_choice || '').trim().length > 0;
+            const t = getTossData(data);
+            return t.winner.length > 0 && t.choice.length > 0;
         }
 
-        function updateTossScreenContent(data, mode) {
+        function forceShowTossResultNow(data) {
+            const tossOverlay = document.getElementById('toss-result-overlay');
+            const miOverlay   = document.getElementById('match-intro-overlay');
+            matchIntroState.active = false;
+            matchIntroState.suspendedForOverlay = false;
+            if (miOverlay) miOverlay.classList.remove('show', 'exit');
+
+            tossResultLockUntil = Date.now() + 20000;
+            updateTossScreenContent(data, 'cycle', true);
+
+            if (tossOverlay) {
+                tossOverlay.classList.remove('exit');
+                if (!tossOverlay.classList.contains('show')) {
+                    void tossOverlay.offsetWidth;
+                    tossOverlay.classList.add('show');
+                }
+            }
+            updateMainStageVisibility();
+
+            preMatchCycle.active = true;
+            preMatchCycle.currentState = 'toss';
+            preMatchCycle.timeRemaining = 120000;
+            preMatchCycle.lastTickTime = performance.now();
+            if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
+            preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+        }
+
+        function updateTossScreenContent(data, mode, forceShowToss = false) {
             const winnerBox    = document.getElementById('toss-winner-box');
             const coinGif      = document.getElementById('toss-coin-gif');
             const choiceText   = document.getElementById('toss-choice-text');
@@ -5229,7 +5374,8 @@
             const tossContent  = document.getElementById('toss-main-content');
             const promoContent = document.getElementById('app-promo-content');
 
-            const hasData = tossHasData(data);
+            const tInfo = getTossData(data);
+            const hasData = tInfo.winner.length > 0 && tInfo.choice.length > 0;
             const isTossHappening = (!hasData && mode === 'remote-confirmed');
 
             const leftName   = (data.left_name  || 'TEAM A').trim().toUpperCase();
@@ -5240,11 +5386,11 @@
             if (hasData) {
                 winnerBox.classList.remove('hidden');
                 coinGif.classList.remove('show');
-                const tossWinner = String(data.toss_winner).trim().toUpperCase();
-                const tossChoice = String(data.toss_choice).trim().toUpperCase();
-                const isLeftWin = tossWinner === leftName;
+                const tossWinner = tInfo.winner.toUpperCase();
+                const tossChoice = tInfo.choice.toUpperCase();
+                const isLeftWin  = tossWinner === leftName;
                 const winnerColor = isLeftWin ? leftColor : rightColor;
-                const otherTeam = isLeftWin ? rightName : leftName;
+                const otherTeam   = isLeftWin ? rightName : leftName;
 
                 accentLeftEl.style.background = `linear-gradient(90deg, ${winnerColor} 0%, rgba(255, 255, 255, 0) 78%)`;
                 winnerText.innerText = `TOSS WON BY ${tossWinner}`;
@@ -5278,20 +5424,23 @@
                 promoContent.style.opacity = '0'; promoContent.style.display = 'none';
                 tossContent.style.display = 'flex';
                 setTimeout(() => tossContent.style.opacity = '1', 50);
-            } else if (!promoCycleInterval) {
-                showingPromo = false;
-                tossContent.style.display = 'flex'; tossContent.style.opacity = '1';
-                promoContent.style.display = 'none'; promoContent.style.opacity = '0';
-                promoCycleInterval = setInterval(() => {
-                    if (showingPromo) {
-                        promoContent.style.opacity = '0';
-                        setTimeout(() => { promoContent.style.display = 'none'; tossContent.style.display = 'flex'; setTimeout(() => tossContent.style.opacity = '1', 50); }, 400);
-                    } else {
-                        tossContent.style.opacity = '0';
-                        setTimeout(() => { tossContent.style.display = 'none'; promoContent.style.display = 'flex'; setTimeout(() => promoContent.style.opacity = '1', 50); }, 400);
-                    }
-                    showingPromo = !showingPromo;
-                }, 10000);
+            } else {
+                if (forceShowToss && promoCycleInterval) { clearInterval(promoCycleInterval); promoCycleInterval = null; }
+                if (!promoCycleInterval) {
+                    showingPromo = false;
+                    tossContent.style.display = 'flex'; tossContent.style.opacity = '1';
+                    promoContent.style.display = 'none'; promoContent.style.opacity = '0';
+                    promoCycleInterval = setInterval(() => {
+                        if (showingPromo) {
+                            promoContent.style.opacity = '0';
+                            setTimeout(() => { promoContent.style.display = 'none'; tossContent.style.display = 'flex'; setTimeout(() => tossContent.style.opacity = '1', 50); }, 400);
+                        } else {
+                            tossContent.style.opacity = '0';
+                            setTimeout(() => { tossContent.style.display = 'none'; promoContent.style.display = 'flex'; setTimeout(() => promoContent.style.opacity = '1', 50); }, 400);
+                        }
+                        showingPromo = !showingPromo;
+                    }, hasData ? 15000 : 10000);
+                }
             }
         }
 
@@ -5303,22 +5452,39 @@
         }
 
         function handleRemoteToss(data, leftScore, rightScore, raidClockStr) {
-            const overlayScreen = String(data.overlay_screen || data.currentOverlayScreen || '').trim().toLowerCase();
-            const isTossScreen  = overlayScreen === 'toss';
-            const tossOverlay   = document.getElementById('toss-result-overlay');
-            const notStarted    = isBasicMatchNotStarted(data, leftScore, rightScore, raidClockStr);
+            const overlayScreen  = String(data.overlay_screen || data.currentOverlayScreen || '').trim().toLowerCase();
+            const isTossScreen   = overlayScreen === 'toss';
+            const isOtherOverlay = (overlayScreen === 'team_stats' || !!resolveTournamentScreenView(overlayScreen));
+            const hasData        = tossHasData(data);
+            const tossOverlay    = document.getElementById('toss-result-overlay');
+            const notStarted     = isBasicMatchNotStarted(data, leftScore, rightScore, raidClockStr);
+
+            if (!hasData) lastHadTossResult = false;
 
             if (!notStarted) {
-                if (remoteTossActive) {
-                    remoteTossActive = false; remoteTossConfirmed = false; remoteTossSavedCycle = null;
-                    if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
-                    if (tossOverlay && tossOverlay.classList.contains('show')) hideTossScreen();
-                }
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
+                if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
+                remoteTossActive = false; remoteTossConfirmed = false; remoteTossSavedCycle = null;
+                tossResultLockUntil = 0;
+                if (tossOverlay && tossOverlay.classList.contains('show')) hideTossScreen();
+                return;
+            }
+
+            const justCompletedToss = hasData && !lastHadTossResult;
+            if (hasData) lastHadTossResult = true;
+
+            if (justCompletedToss) {
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
+                if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
+                remoteTossActive = false; remoteTossConfirmed = false; remoteTossSavedCycle = null;
+                if (isOtherOverlay) { updateTossScreenContent(data, 'cycle', true); hideTossScreen(); return; }
+                forceShowTossResultNow(data);
                 return;
             }
 
             if (isTossScreen) {
                 lastRemoteTossData = data;
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
                 if (!remoteTossActive) {
                     remoteTossActive = true;
                     remoteTossConfirmed = false;
@@ -5340,28 +5506,49 @@
             }
 
             if (!remoteTossActive) return;
-            remoteTossActive = false; remoteTossConfirmed = false;
             if (remoteTossConfirmTimer) { clearTimeout(remoteTossConfirmTimer); remoteTossConfirmTimer = null; }
 
-            if (overlayScreen === 'team_stats') { hideTossScreen(); remoteTossSavedCycle = null; return; }
+            if (isOtherOverlay) {
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
+                remoteTossActive = false; remoteTossConfirmed = false; remoteTossSavedCycle = null;
+                if (hasData) updateTossScreenContent(data, 'cycle', true);
+                hideTossScreen();
+                return;
+            }
 
-            updateTossScreenContent(data, 'cycle');
-            if (tossHasData(data)) {
-                showTossScreen();
-                preMatchCycle.active = true; preMatchCycle.currentState = 'toss';
-                preMatchCycle.timeRemaining = 120000; preMatchCycle.lastTickTime = performance.now();
-                preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
-            } else {
-                const saved = remoteTossSavedCycle; remoteTossSavedCycle = null;
-                preMatchCycle.active = true; preMatchCycle.lastTickTime = performance.now();
-                if (saved && saved.currentState === 'toss') {
-                    preMatchCycle.currentState = 'toss'; preMatchCycle.timeRemaining = Math.max(5000, saved.timeRemaining);
-                    showTossScreen();
-                } else {
-                    preMatchCycle.currentState = 'intro'; preMatchCycle.timeRemaining = Math.max(5000, saved ? saved.timeRemaining : 10000);
-                    hideTossScreen(); showMatchIntro(data);
-                }
-                preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+            if (hasData) {
+                if (remoteTossGraceTimer) { clearTimeout(remoteTossGraceTimer); remoteTossGraceTimer = null; }
+                remoteTossActive = false; remoteTossConfirmed = false; remoteTossSavedCycle = null;
+                forceShowTossResultNow(data);
+                return;
+            }
+
+            // 4s grace period so clearing overlay_screen never flashes Team Intro while Toss Result is syncing
+            if (!remoteTossGraceTimer) {
+                remoteTossGraceTimer = setTimeout(() => {
+                    remoteTossGraceTimer = null;
+                    if (!remoteTossActive) return;
+                    remoteTossActive = false; remoteTossConfirmed = false;
+                    const latest = window.latestMatchData || data;
+                    const ls = parseInt(latest.leftScore ?? latest.left_score ?? 0, 10) || 0;
+                    const rs = parseInt(latest.rightScore ?? latest.right_score ?? 0, 10) || 0;
+                    const rc = latest.raidTimer ?? latest.raid_clock ?? "30";
+                    if (!isBasicMatchNotStarted(latest, ls, rs, rc)) { hideTossScreen(); remoteTossSavedCycle = null; return; }
+                    if (tossHasData(latest)) { remoteTossSavedCycle = null; forceShowTossResultNow(latest); return; }
+
+                    updateTossScreenContent(latest, 'cycle');
+                    const saved = remoteTossSavedCycle; remoteTossSavedCycle = null;
+                    preMatchCycle.active = true; preMatchCycle.lastTickTime = performance.now();
+                    if (saved && saved.currentState === 'toss') {
+                        preMatchCycle.currentState = 'toss'; preMatchCycle.timeRemaining = Math.max(5000, saved.timeRemaining);
+                        showTossScreen();
+                    } else {
+                        preMatchCycle.currentState = 'intro'; preMatchCycle.timeRemaining = Math.max(5000, saved ? saved.timeRemaining : 10000);
+                        hideTossScreen(); showMatchIntro(latest);
+                    }
+                    if (preMatchCycle.rafId) cancelAnimationFrame(preMatchCycle.rafId);
+                    preMatchCycle.rafId = requestAnimationFrame(cyclePreMatchLoop);
+                }, 4000);
             }
         }
 
@@ -5411,7 +5598,7 @@
             const delta = timestamp - preMatchCycle.lastTickTime;
             preMatchCycle.lastTickTime = timestamp;
 
-            if (!matchIntroState.suspendedForOverlay) {
+            if (!matchIntroState.suspendedForOverlay && Date.now() >= tossResultLockUntil) {
                 preMatchCycle.timeRemaining -= delta;
             }
 
@@ -5439,9 +5626,10 @@
         }
 
         function handleMatchIntroScreen(data, leftScore, rightScore, raidClockStr) {
-            if (remoteTossActive) return;
+            if (remoteTossActive || remoteTossGraceTimer) return;
             const overlayScreen = String(data.overlay_screen || data.currentOverlayScreen || '').trim().toLowerCase();
-            const overlayOpen = overlayScreen.length > 0 && overlayScreen !== 'none' && overlayScreen !== 'null';
+            const overlayOpen = overlayScreen.length > 0 && overlayScreen !== 'none' && overlayScreen !== 'null' && overlayScreen !== 'toss';
+            if (!overlayOpen && Date.now() < tossResultLockUntil) return;
             const notStarted = isBasicMatchNotStarted(data, leftScore, rightScore, raidClockStr);
 
             if (!notStarted) {
@@ -5696,15 +5884,14 @@
                         trnCache.data = trnNormalizeTournament(trnId, raw);
                         trnCache.fetchedAt = Date.now();
                         const curD = window.latestMatchData || data;
-                        const curS = window.latestMatchState || state;
                         if (curD) {
-                            miRender(curD, curS);
-                            updateBottomLocationRotator(curD, curS);
+                            miRender(curD);
+                            updateBottomLocationRotator(curD);
                         }
 
                         // Re-render only if tournament overlay is still active
                         if (overlayEl.classList.contains('show')) {
-                            const activeView = resolveTournamentScreenView(window.latestMatchData && (window.latestMatchData.overlay_screen || window.latestMatchData.currentOverlayScreen) || viewType;
+                            const activeView = resolveTournamentScreenView(window.latestMatchData && (window.latestMatchData.overlay_screen || window.latestMatchData.currentOverlayScreen)) || viewType;
                             const activeGrp  = String((window.latestMatchData && (window.latestMatchData.overlay_screen_group || window.latestMatchData.overlay_screen_team)) || '').trim();
                             paintTournamentView(activeView, trnCache.data, activeGrp);
                         }
