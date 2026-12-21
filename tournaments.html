@@ -335,19 +335,25 @@
         }
 
         /* Cyber-Glass Overview Stat Strip (Matching App Overview) */
-        .overview-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        /* Cyber-Glass Overview Stat Strip (Matching App Overview) */
+        .overview-stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
         .glass-stat-box {
             position: relative; border-radius: 16px; padding: 16px 14px; text-align: center;
             background: linear-gradient(180deg, rgba(20, 28, 62, 0.85), rgba(10, 14, 34, 0.92));
             border: 1px solid rgba(56, 189, 248, 0.35);
             box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.08);
+            min-width: 0;
         }
         .glass-stat-box .gs-icon {
             width: 34px; height: 34px; margin: 0 auto 8px; border-radius: 10px;
             background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
             display: flex; align-items: center; justify-content: center; color: var(--neon-cyan); font-size: 0.95rem;
         }
-        .glass-stat-box .gs-val { font-family: var(--font-heading); font-size: 1.65rem; font-weight: 900; color: #fff; line-height: 1.15; }
+        .glass-stat-box .gs-val {
+            font-family: var(--font-heading); font-size: 1.65rem; font-weight: 900; color: #fff; line-height: 1.15;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .glass-stat-box .gs-val.gs-val-name { font-size: 1.15rem; padding-top: 4px; }
         .glass-stat-box .gs-lbl { font-size: 0.78rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 2px; }
 
         /* ============ DETAIL NAVIGATION TABS ============ */
@@ -560,6 +566,17 @@
         .player-info strong { display: block; font-size: 0.9rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .player-info span { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
 
+        .player-avatar {
+            width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+            background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.12), rgba(10,14,34,0.85));
+            border: 1.5px solid rgba(255,255,255,0.18);
+            overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+            margin-left: auto;
+        }
+        .player-avatar img {
+            width: 100%; height: 100%; object-fit: contain; object-position: bottom center; display: block;
+        }
+
         /* ============ 5. GROUPS TAB ============ */
         .groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
         .group-box {
@@ -587,6 +604,16 @@
         .leader-pts { text-align: center; min-width: 72px; }
         .leader-pts strong { display: block; font-size: 1.6rem; font-weight: 900; color: var(--gold); line-height: 1.1; }
         .leader-pts span { font-size: 0.68rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.6px; text-transform: uppercase; }
+        .leader-avatar {
+            width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0;
+            background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.12), rgba(10,14,34,0.9));
+            border: 1.5px solid rgba(0, 255, 255, 0.35);
+            overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+        }
+        .leader-avatar img {
+            width: 100%; height: 100%; object-fit: contain; object-position: bottom center; display: block;
+        }
 
         /* ============ STATES & TOAST ============ */
         .state-box { text-align: center; padding: 64px 20px; color: var(--text-secondary); }
@@ -627,10 +654,11 @@
 
         /* ============ RESPONSIVE ============ */
         @media (max-width: 992px) {
-            .overview-stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .overview-stats-grid { grid-template-columns: repeat(6, 1fr); }
+            .overview-stats-grid .glass-stat-box { grid-column: span 2; }
+            .overview-stats-grid .glass-stat-box:nth-child(4),
+            .overview-stats-grid .glass-stat-box:nth-child(5) { grid-column: span 3; }
             .footer-inner { grid-template-columns: repeat(3, 1fr); }
-            .brand-col { grid-column: 1 / -1; text-align: center; padding-right: 0; align-items: center; margin-bottom: 20px; }
-            .footer-desc { margin: 0 auto 20px auto; }
         }
         @media (max-width: 768px) {
             main.page-main { padding: var(--nav-height) 0 60px; }
@@ -649,6 +677,14 @@
             .tournaments-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 600px) {
+            .overview-stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .overview-stats-grid .glass-stat-box { grid-column: span 1; }
+            .overview-stats-grid .glass-stat-box:nth-child(4),
+            .overview-stats-grid .glass-stat-box:nth-child(5) { grid-column: span 1; }
+            .overview-stats-grid .glass-stat-box:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            .leader-row { gap: 10px; padding: 12px 14px; }
+            .leader-rank { font-size: 1.2rem; min-width: 32px; }
+            .leader-avatar { width: 46px; height: 46px; border-radius: 10px; }
             .footer-inner { grid-template-columns: repeat(2, 1fr); gap: 30px 20px; }
             .footer-col:not(.brand-col) { align-items: center; text-align: center; }
             .footer-links a:hover { transform: none; }
@@ -868,6 +904,7 @@
             '#978F66', '#FF62BB', '#C08552', '#00BCD4', '#954848'
         ];
         const KNOCKOUT_STAGES = new Set(['Round of 16', 'Quarter Final', 'Semi Final', 'Final']);
+        const DEFAULT_PLAYER_IMG = '/images/player_profile_starting.png';
 
         // Navigation & Back-To-Top
         const navbar = document.getElementById('navbar');
@@ -940,6 +977,60 @@
             return TEAM_COLORS[((idx % TEAM_COLORS.length) + TEAM_COLORS.length) % TEAM_COLORS.length];
         }
 
+        function isUsablePhotoUrl(val) {
+            const s = String(val || '').trim();
+            if (!s) return false;
+            return s.startsWith('data:image') || /^https?:\/\//i.test(s) || s.startsWith('/') || s.startsWith('images/');
+        }
+
+        function resolvePlayerPhoto(player, tournament) {
+            if (!player) return DEFAULT_PLAYER_IMG;
+
+            // 1. Direct photo fields on the player / leaderboard object
+            const directFields = [
+                player.imageUri, player.photoUrl, player.playerImage,
+                player.image, player.avatar, player.profilePhoto, player.profilePic
+            ];
+            for (const candidate of directFields) {
+                if (isUsablePhotoUrl(candidate)) return String(candidate).trim();
+            }
+
+            const pid = String(player.playerId || player.id || '').trim();
+            const pNameLc = String(player.playerName || player.name || '').trim().toLowerCase();
+            const pJersey = (player.jerseyNumber !== undefined && player.jerseyNumber !== null)
+                ? String(player.jerseyNumber).trim() : '';
+            const pTeamLc = String(player.teamName || '').trim().toLowerCase();
+
+            // 2. Separated playerPhotos map on the tournament record (if present)
+            if (pid && tournament && tournament.playerPhotos && isUsablePhotoUrl(tournament.playerPhotos[pid])) {
+                return String(tournament.playerPhotos[pid]).trim();
+            }
+
+            // 3. Cross-reference tournament teams[].players[] (fills Top 5 photos from squad roster)
+            if (tournament && Array.isArray(tournament.teams)) {
+                for (const tm of tournament.teams) {
+                    if (!tm || !Array.isArray(tm.players)) continue;
+                    const teamMatches = !pTeamLc || String(tm.name || '').trim().toLowerCase() === pTeamLc;
+                    if (!teamMatches) continue;
+
+                    for (const pl of tm.players) {
+                        if (!pl) continue;
+                        const idHit = pid && String(pl.id || pl.playerId || '').trim() === pid;
+                        const nameHit = pNameLc && String(pl.name || pl.playerName || '').trim().toLowerCase() === pNameLc
+                            && (!pJersey || !pl.jerseyNumber || String(pl.jerseyNumber).trim() === pJersey);
+                        if (idHit || nameHit) {
+                            const squadFields = [pl.imageUri, pl.photoUrl, pl.playerImage, pl.image, pl.avatar];
+                            for (const c of squadFields) {
+                                if (isUsablePhotoUrl(c)) return String(c).trim();
+                            }
+                        }
+                    }
+                }
+            }
+
+            return DEFAULT_PLAYER_IMG;
+        }
+
         // Normalize a raw Firebase public_tournaments entry
         function normalizeTournament(id, raw) {
             const fixtures = safeParse(raw.fixtures, []);
@@ -989,6 +1080,7 @@
                 pointsTable,
                 topRaiders,
                 topDefenders,
+                playerPhotos: raw.playerPhotos || raw.player_photos || {},
                 colorById,
                 colorByName
             };
@@ -1152,9 +1244,14 @@
                         <div class="gs-lbl">Groups</div>
                     </div>
                     <div class="glass-stat-box">
-                        <div class="gs-icon"><i class="fa-solid fa-fire"></i></div>
-                        <div class="gs-val" style="font-size:1.15rem;padding-top:4px;">${t.topRaiders[0] ? esc(t.topRaiders[0].playerName) : 'TBD'}</div>
-                        <div class="gs-lbl">${t.topRaiders[0] ? `Top Raider (${t.topRaiders[0].raidPoints} pts)` : 'Top Raider'}</div>
+                        <div class="gs-icon"><i class="fa-solid fa-fire" style="color:#F59E0B;"></i></div>
+                        <div class="gs-val gs-val-name">${t.topRaiders[0] ? esc(t.topRaiders[0].playerName) : 'TBD'}</div>
+                        <div class="gs-lbl">${t.topRaiders[0] ? `Top Raider (${t.topRaiders[0].raidPoints || 0} pts)` : 'Top Raider'}</div>
+                    </div>
+                    <div class="glass-stat-box">
+                        <div class="gs-icon"><i class="fa-solid fa-shield-halved" style="color:#38BDF8;"></i></div>
+                        <div class="gs-val gs-val-name">${t.topDefenders[0] ? esc(t.topDefenders[0].playerName) : 'TBD'}</div>
+                        <div class="gs-lbl">${t.topDefenders[0] ? `Top Defender (${t.topDefenders[0].tacklePoints || 0} pts)` : 'Top Defender'}</div>
                     </div>
                 </div>`;
         }
@@ -1506,15 +1603,20 @@
             } else {
                 const starters = players.filter((p, i) => p.isStarting7 || i < 7).slice(0, 7);
                 const subs = players.filter(p => !starters.includes(p));
-                const renderList = (list) => list.map((p, idx) => `
+                const renderList = (list) => list.map((p, idx) => {
+                    const photoSrc = resolvePlayerPhoto(p, activeTournament);
+                    return `
                     <div class="player-row">
                         <div class="player-jersey" style="background:${hex}cc;">#${esc(p.jerseyNumber || (idx + 1))}</div>
                         <div class="player-info">
                             <strong>${esc(p.name || 'Player')}</strong>
                             <span>${esc(p.positionOnMat || (p.isStarting7 ? 'Starting 7' : 'Substitute'))}</span>
                         </div>
-                    </div>`).join('');
-
+                        <div class="player-avatar" style="border-color:${hex}88;">
+                            <img src="${esc(photoSrc)}" alt="${esc(p.name || 'Player')}" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_PLAYER_IMG}'">
+                        </div>
+                    </div>`;
+                }).join('');
                 document.getElementById('squadModalBody').innerHTML = `
                     <div class="squad-split">
                         <div>
@@ -1587,12 +1689,16 @@
                         const clr = rankColors[Math.min(idx, 4)];
                         const teamHex = teamColorHex(p.teamColorIndex);
                         const mainPts = isRaiders ? (p.raidPoints || 0) : (p.tacklePoints || 0);
+                        const photoSrc = resolvePlayerPhoto(p, t);
                         const sub = isRaiders
                             ? `${esc(p.teamName)} · ${p.matchesPlayed || 0}M · Super Raids: ${p.superRaids || 0} · Super 10s: ${p.super10s || 0}`
                             : `${esc(p.teamName)} · ${p.matchesPlayed || 0}M · Super Tackles: ${p.superTackles || 0} · High 5s: ${p.high5s || 0}`;
                         return `
                         <div class="leader-row" style="border-color:${clr}66;border-left:4px solid ${teamHex};">
                             <div class="leader-rank" style="color:${clr};">#${idx + 1}</div>
+                            <div class="leader-avatar" style="border-color:${teamHex}99;">
+                                <img src="${esc(photoSrc)}" alt="${esc(p.playerName || 'Player')}" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_PLAYER_IMG}'">
+                            </div>
                             <div class="leader-info">
                                 <h4>${esc(p.playerName)}${p.jerseyNumber ? ` <span style="color:var(--text-muted);font-size:0.85rem;">(#${esc(p.jerseyNumber)})</span>` : ''}</h4>
                                 <p>${sub}</p>
