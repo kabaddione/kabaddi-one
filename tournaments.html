@@ -983,46 +983,86 @@
             return s.startsWith('data:image') || /^https?:\/\//i.test(s) || s.startsWith('/') || s.startsWith('images/');
         }
 
-        function resolvePlayerPhoto(player, tournament) {
-            if (!player) return DEFAULT_PLAYER_IMG;
+        function isPlayerIdUniqueInTournament(pid, tournament) {
+            if (!pid || !tournament || !Array.isArray(tournament.teams)) return true;
+            let teamsWithId = 0;
+            for (const tm of tournament.teams) {
+                if (!tm || !Array.isArray(tm.players)) continue;
+                const found = tm.players.some(pl => pl && String(pl.id || pl.playerId || '').trim() === pid);
+                if (found) {
+                    teamsWithId++;
+                    if (teamsWithId > 1) return false;
+                }
+            }
+            return true;
+        }
 
-            // 1. Direct photo fields on the player / leaderboard object
-            const directFields = [
-                player.imageUri, player.photoUrl, player.playerImage,
-                player.image, player.avatar, player.profilePhoto, player.profilePic
+        function pickDirectPlayerPhoto(obj) {
+            if (!obj) return '';
+            const fields = [
+                obj.imageUri, obj.photoUrl, obj.playerImage,
+                obj.image, obj.avatar, obj.profilePhoto, obj.profilePic
             ];
-            for (const candidate of directFields) {
+            for (const candidate of fields) {
                 if (isUsablePhotoUrl(candidate)) return String(candidate).trim();
             }
+            return '';
+        }
+
+        function resolvePlayerPhoto(player, tournament, options = {}) {
+            if (!player) return DEFAULT_PLAYER_IMG;
+
+            // 1. Direct photo on the player / leaderboard object itself
+            const direct = pickDirectPlayerPhoto(player);
+            if (direct) return direct;
 
             const pid = String(player.playerId || player.id || '').trim();
-            const pNameLc = String(player.playerName || player.name || '').trim().toLowerCase();
-            const pJersey = (player.jerseyNumber !== undefined && player.jerseyNumber !== null)
-                ? String(player.jerseyNumber).trim() : '';
-            const pTeamLc = String(player.teamName || '').trim().toLowerCase();
+            const teamObj = options.team || null;
+            const teamId = String(options.teamId || (teamObj && teamObj.id) || player.teamId || '').trim();
+            const teamNameLc = String(options.teamName || (teamObj && teamObj.name) || player.teamName || '').trim().toLowerCase();
 
-            // 2. Separated playerPhotos map on the tournament record (if present)
-            if (pid && tournament && tournament.playerPhotos && isUsablePhotoUrl(tournament.playerPhotos[pid])) {
-                return String(tournament.playerPhotos[pid]).trim();
+            // 2. Team-scoped photo maps (safe even if multiple teams reuse IDs like "1".."14")
+            if (pid && teamObj && teamObj.playerPhotos && isUsablePhotoUrl(teamObj.playerPhotos[pid])) {
+                return String(teamObj.playerPhotos[pid]).trim();
+            }
+            if (pid && tournament && tournament.playerPhotos) {
+                if (teamId) {
+                    const scopedKey = `${teamId}_${pid}`;
+                    if (isUsablePhotoUrl(tournament.playerPhotos[scopedKey])) {
+                        return String(tournament.playerPhotos[scopedKey]).trim();
+                    }
+                }
+                if (isPlayerIdUniqueInTournament(pid, tournament) && isUsablePhotoUrl(tournament.playerPhotos[pid])) {
+                    return String(tournament.playerPhotos[pid]).trim();
+                }
             }
 
-            // 3. Cross-reference tournament teams[].players[] (fills Top 5 photos from squad roster)
-            if (tournament && Array.isArray(tournament.teams)) {
-                for (const tm of tournament.teams) {
-                    if (!tm || !Array.isArray(tm.players)) continue;
-                    const teamMatches = !pTeamLc || String(tm.name || '').trim().toLowerCase() === pTeamLc;
-                    if (!teamMatches) continue;
+            // 3. Squad modal players already come from their own team's roster — NEVER scan other teams
+            if (options.isSquadPlayer) {
+                return DEFAULT_PLAYER_IMG;
+            }
 
-                    for (const pl of tm.players) {
+            // 4. Leaderboard entries (Top 5 Raiders / Defenders): match ONLY inside the player's exact team
+            if (tournament && Array.isArray(tournament.teams) && (teamId || teamNameLc)) {
+                const pNameLc = String(player.playerName || player.name || '').trim().toLowerCase();
+                const pJersey = (player.jerseyNumber !== undefined && player.jerseyNumber !== null)
+                    ? String(player.jerseyNumber).trim() : '';
+
+                const matchedTeam = tournament.teams.find(tm => {
+                    if (!tm) return false;
+                    if (teamId && String(tm.id || '').trim() === teamId) return true;
+                    return !!(teamNameLc && String(tm.name || '').trim().toLowerCase() === teamNameLc);
+                });
+
+                if (matchedTeam && Array.isArray(matchedTeam.players)) {
+                    for (const pl of matchedTeam.players) {
                         if (!pl) continue;
                         const idHit = pid && String(pl.id || pl.playerId || '').trim() === pid;
                         const nameHit = pNameLc && String(pl.name || pl.playerName || '').trim().toLowerCase() === pNameLc
                             && (!pJersey || !pl.jerseyNumber || String(pl.jerseyNumber).trim() === pJersey);
                         if (idHit || nameHit) {
-                            const squadFields = [pl.imageUri, pl.photoUrl, pl.playerImage, pl.image, pl.avatar];
-                            for (const c of squadFields) {
-                                if (isUsablePhotoUrl(c)) return String(c).trim();
-                            }
+                            const squadPhoto = pickDirectPlayerPhoto(pl);
+                            if (squadPhoto) return squadPhoto;
                         }
                     }
                 }
@@ -1209,6 +1249,14 @@
             const finalFx = t.fixtures.find(f => f.stage === 'Final' && f.status === 'COMPLETED' && f.winnerTeamId);
             const champName = finalFx ? (finalFx.winnerTeamId === finalFx.teamAId ? finalFx.teamAName : finalFx.teamBName) : '';
 
+            const topRaider = t.topRaiders[0] || null;
+            const topDefender = t.topDefenders[0] || null;
+            const formatLeaderWithJersey = (p) => {
+                if (!p) return 'TBD';
+                const j = (p.jerseyNumber !== undefined && p.jerseyNumber !== null)
+                    ? String(p.jerseyNumber).trim() : '';
+                return `${esc(p.playerName || 'Player')}${j ? ` <span style="color:var(--text-muted);font-size:0.88rem;font-weight:700;">(#${esc(j)})</span>` : ''}`;
+            };
             document.getElementById('detailHeroCard').innerHTML = `
                 <div class="detail-hero-top">
                     <div class="detail-title-group">
@@ -1245,13 +1293,13 @@
                     </div>
                     <div class="glass-stat-box">
                         <div class="gs-icon"><i class="fa-solid fa-fire" style="color:#F59E0B;"></i></div>
-                        <div class="gs-val gs-val-name">${t.topRaiders[0] ? esc(t.topRaiders[0].playerName) : 'TBD'}</div>
-                        <div class="gs-lbl">${t.topRaiders[0] ? `Top Raider (${t.topRaiders[0].raidPoints || 0} pts)` : 'Top Raider'}</div>
+                        <div class="gs-val gs-val-name" title="${topRaider ? esc(topRaider.playerName) : 'TBD'}">${formatLeaderWithJersey(topRaider)}</div>
+                        <div class="gs-lbl">${topRaider ? `Top Raider (${topRaider.raidPoints || 0} pts)` : 'Top Raider'}</div>
                     </div>
                     <div class="glass-stat-box">
                         <div class="gs-icon"><i class="fa-solid fa-shield-halved" style="color:#38BDF8;"></i></div>
-                        <div class="gs-val gs-val-name">${t.topDefenders[0] ? esc(t.topDefenders[0].playerName) : 'TBD'}</div>
-                        <div class="gs-lbl">${t.topDefenders[0] ? `Top Defender (${t.topDefenders[0].tacklePoints || 0} pts)` : 'Top Defender'}</div>
+                        <div class="gs-val gs-val-name" title="${topDefender ? esc(topDefender.playerName) : 'TBD'}">${formatLeaderWithJersey(topDefender)}</div>
+                        <div class="gs-lbl">${topDefender ? `Top Defender (${topDefender.tacklePoints || 0} pts)` : 'Top Defender'}</div>
                     </div>
                 </div>`;
         }
@@ -1604,7 +1652,12 @@
                 const starters = players.filter((p, i) => p.isStarting7 || i < 7).slice(0, 7);
                 const subs = players.filter(p => !starters.includes(p));
                 const renderList = (list) => list.map((p, idx) => {
-                    const photoSrc = resolvePlayerPhoto(p, activeTournament);
+                    const photoSrc = resolvePlayerPhoto(p, activeTournament, {
+                        isSquadPlayer: true,
+                        team: tm,
+                        teamId: tm.id,
+                        teamName: tm.name
+                    });
                     return `
                     <div class="player-row">
                         <div class="player-jersey" style="background:${hex}cc;">#${esc(p.jerseyNumber || (idx + 1))}</div>
