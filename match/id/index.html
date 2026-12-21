@@ -359,6 +359,8 @@
         .raider-banner{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(6,10,28,0.55);border:1px solid rgba(0,255,255,0.16);padding:8px 16px;border-radius:100px;margin:0 auto 16px;max-width:max-content;font-size:12px;font-weight:700;color:#fff;transition:all .3s ease}
         .raider-banner.idle{color:var(--text-secondary);font-weight:600}
         .raider-banner.match-over{background:linear-gradient(135deg,rgba(249,213,95,0.2),rgba(202,150,47,0.12));border-color:rgba(249,213,95,0.55);color:#FDE047;font-weight:900;font-size:13px;padding:10px 22px;box-shadow:0 4px 22px rgba(249,213,95,0.22)}
+        .raider-banner-avatar{width:26px;height:26px;border-radius:50%;overflow:hidden;flex-shrink:0;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,0.14),rgba(10,14,34,0.9));border:1.5px solid currentColor;display:inline-flex;align-items:flex-end;justify-content:center}
+        .raider-banner-avatar img{width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block}
         .live-meta{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11.5px;color:var(--text-secondary);margin:12px 0 8px;font-weight:600;flex-wrap:wrap}
         .live-meta-sep{opacity:.5;color:var(--neon-cyan)}
 
@@ -474,9 +476,9 @@
         .player-card:hover{border-color:rgba(0,255,255,0.28)}
         .player-card:last-child{margin-bottom:0}
         .player-card-head{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}
-        .player-avatar-wrap{width:44px;height:44px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(0,255,255,0.16)}
-        .player-avatar-wrap img{width:100%;height:100%;object-fit:cover}
-        .player-avatar-wrap i{color:var(--text-muted);font-size:20px}
+        .player-avatar-wrap{width:44px;height:44px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,0.10),rgba(10,14,34,0.88));display:flex;align-items:flex-end;justify-content:center;flex-shrink:0;border:1.5px solid rgba(0,255,255,0.22)}
+        .player-avatar-wrap img{width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block}
+        .player-avatar-wrap i{align-self:center;color:var(--text-muted);font-size:20px}
         .player-main{min-width:0}
         .player-main-name{font-size:14px;font-weight:800;color:#fff;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
         .captain-badge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--neon-gradient);color:var(--app-dark-purple);font-size:9px;font-weight:900;flex-shrink:0}
@@ -1096,6 +1098,8 @@ window.teamStatsLeft = null;
 window.teamStatsRight = null;
 window.leftRoster = [];
 window.rightRoster = [];
+window.currentPlayerPhotos = {};
+window.lastPlayerPhotosSig = '';
 window.isBasicModeActive = false;
 window.basicModeInitialized = false;
 window.basicLogsForGraph = [];
@@ -1181,6 +1185,225 @@ function formatOnMatTime(s){
 }
 function num(v){ const n=parseInt(v); return isNaN(n)?0:n; }
 function numF(v){ const n=parseFloat(v); return isNaN(n)?0:n; }
+
+// ============================================================
+// SWAP-PROOF, TEAM-SCOPED PLAYER PHOTO RESOLVER (LIVE + TOURNAMENT)
+// ============================================================
+function escAttr(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function normalizeTeamNameKey(name) {
+  return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function isUsablePhotoUrl(val) {
+  const s = String(val || '').trim();
+  if (!s) return false;
+  return s.startsWith('data:image') || /^https?:\/\//i.test(s) || s.startsWith('/') || s.startsWith('images/');
+}
+
+function pickDirectPlayerPhoto(obj) {
+  if (!obj) return '';
+  const fields = [
+    obj.imageUri, obj.photoUrl, obj.playerImage,
+    obj.image, obj.avatar, obj.profilePhoto, obj.profilePic
+  ];
+  for (const candidate of fields) {
+    if (isUsablePhotoUrl(candidate)) return String(candidate).trim();
+  }
+  return '';
+}
+
+function isLivePlayerIdSharedAcrossSides(pid) {
+  if (!pid) return false;
+  const inLeft  = (window.leftRoster  || []).some(p => p && String(p.id || p.playerId || '').trim() === pid);
+  const inRight = (window.rightRoster || []).some(p => p && String(p.id || p.playerId || '').trim() === pid);
+  return inLeft && inRight;
+}
+
+function isTrnPlayerIdUnique(pid, trnData) {
+  if (!pid || !trnData || !Array.isArray(trnData.teams)) return false;
+  let count = 0;
+  for (const tm of trnData.teams) {
+    if (!tm || !Array.isArray(tm.players)) continue;
+    if (tm.players.some(pl => pl && String(pl.id || pl.playerId || '').trim() === pid)) {
+      count++;
+      if (count > 1) return false;
+    }
+  }
+  return count === 1;
+}
+
+function resolveTournamentTeamForSide(side, data, state, sideRoster, trnData) {
+  if (!trnData || !Array.isArray(trnData.teams) || trnData.teams.length === 0) return null;
+  const d = data || {};
+  const s = state || {};
+
+  // 1. Direct side team ID (if provided by DB/state)
+  const explicitSideId = String(
+    side === 'left'
+      ? (d.left_team_id || d.leftTeamId || s.leftTeamId || '')
+      : (d.right_team_id || d.rightTeamId || s.rightTeamId || '')
+  ).trim();
+  if (explicitSideId) {
+    const byId = trnData.teams.find(tm => tm && String(tm.id || '').trim() === explicitSideId);
+    if (byId) return byId;
+  }
+
+  // Narrow candidates to the two fixture teams when team_a_id / team_b_id are present
+  const teamAId = String(d.team_a_id || d.teamAId || s.teamAId || '').trim();
+  const teamBId = String(d.team_b_id || d.teamBId || s.teamBId || '').trim();
+  const fixtureTeams = trnData.teams.filter(tm => {
+    const id = String((tm && tm.id) || '').trim();
+    return id && (id === teamAId || id === teamBId);
+  });
+  const searchPools = fixtureTeams.length > 0 ? [fixtureTeams, trnData.teams] : [trnData.teams];
+
+  // 2. Roster player ID overlap (100% immune to team-name typos & Half-Time side swaps)
+  const sideUniqueIds = new Set(
+    (sideRoster || [])
+      .map(p => String((p && (p.id || p.playerId)) || '').trim())
+      .filter(id => id && !isLivePlayerIdSharedAcrossSides(id) && isTrnPlayerIdUnique(id, trnData))
+  );
+  if (sideUniqueIds.size > 0) {
+    for (const pool of searchPools) {
+      let bestTeam = null, bestOverlap = 0, tie = false;
+      for (const tm of pool) {
+        if (!tm || !Array.isArray(tm.players)) continue;
+        let overlap = 0;
+        for (const pl of tm.players) {
+          const pid = String((pl && (pl.id || pl.playerId)) || '').trim();
+          if (pid && sideUniqueIds.has(pid)) overlap++;
+        }
+        if (overlap > bestOverlap) { bestOverlap = overlap; bestTeam = tm; tie = false; }
+        else if (overlap > 0 && overlap === bestOverlap) { tie = true; }
+      }
+      if (bestTeam && bestOverlap > 0 && !tie) return bestTeam;
+    }
+  }
+
+  // 3. Exact normalized team name match (fixture teams checked first, then all tournament teams)
+  const sideNameKey = normalizeTeamNameKey(side === 'left' ? d.left_name : d.right_name);
+  if (sideNameKey) {
+    for (const pool of searchPools) {
+      const nameMatches = pool.filter(tm => tm && normalizeTeamNameKey(tm.name) === sideNameKey);
+      if (nameMatches.length === 1) return nameMatches[0];
+    }
+  }
+
+  // 4. Roster player name + jersey overlap fallback (handles renamed teams when IDs differ)
+  const sideNameJerseys = new Set(
+    (sideRoster || [])
+      .map(p => {
+        const nm = normalizeTeamNameKey(p && p.name);
+        const j  = (p && p.jerseyNumber !== undefined && p.jerseyNumber !== null) ? String(p.jerseyNumber).trim() : '';
+        return nm ? `${nm}|${j}` : '';
+      })
+      .filter(Boolean)
+  );
+  if (sideNameJerseys.size > 0) {
+    for (const pool of searchPools) {
+      let bestTeam = null, bestHits = 0, tie = false;
+      for (const tm of pool) {
+        if (!tm || !Array.isArray(tm.players)) continue;
+        let hits = 0;
+        for (const pl of tm.players) {
+          const nm = normalizeTeamNameKey(pl && (pl.name || pl.playerName));
+          const j  = (pl && pl.jerseyNumber !== undefined && pl.jerseyNumber !== null) ? String(pl.jerseyNumber).trim() : '';
+          if (nm && sideNameJerseys.has(`${nm}|${j}`)) hits++;
+        }
+        if (hits > bestHits) { bestHits = hits; bestTeam = tm; tie = false; }
+        else if (hits > 0 && hits === bestHits) { tie = true; }
+      }
+      if (bestTeam && bestHits >= 2 && !tie) return bestTeam;
+    }
+  }
+
+  return null;
+}
+
+function resolveLivePlayerPhoto(player, side) {
+  if (!player) return '';
+
+  // 1. Direct photo stored on the live roster player object
+  const direct = pickDirectPlayerPhoto(player);
+  if (direct) return direct;
+
+  const pid = String(player.id || player.playerId || '').trim();
+  const data = window.latestMatchData || {};
+  const state = window.latestGlobalState || {};
+  const sideRoster = side === 'left' ? (window.leftRoster || []) : (window.rightRoster || []);
+  const trnData = (typeof embeddedTrnState !== 'undefined') ? embeddedTrnState.data : null;
+  const matchedTrnTeam = resolveTournamentTeamForSide(side, data, state, sideRoster, trnData);
+  const trnTeamId = matchedTrnTeam ? String(matchedTrnTeam.id || '').trim() : '';
+
+  // 2. Live match separated player_photos map (strictly guarded against shared IDs across teams)
+  const livePhotos = window.currentPlayerPhotos || {};
+  if (pid) {
+    const scopedKeys = [
+      trnTeamId ? `${trnTeamId}_${pid}` : '',
+      side ? `${side}_${pid}` : ''
+    ].filter(Boolean);
+    for (const key of scopedKeys) {
+      if (isUsablePhotoUrl(livePhotos[key])) return String(livePhotos[key]).trim();
+    }
+    if (!isLivePlayerIdSharedAcrossSides(pid) && isUsablePhotoUrl(livePhotos[pid])) {
+      return String(livePhotos[pid]).trim();
+    }
+  }
+
+  // 3. Linked tournament team squad (ONLY searches the exact resolved team for this side)
+  if (matchedTrnTeam) {
+    if (pid && matchedTrnTeam.playerPhotos && isUsablePhotoUrl(matchedTrnTeam.playerPhotos[pid])) {
+      return String(matchedTrnTeam.playerPhotos[pid]).trim();
+    }
+    if (pid && trnData && trnData.playerPhotos) {
+      if (trnTeamId && isUsablePhotoUrl(trnData.playerPhotos[`${trnTeamId}_${pid}`])) {
+        return String(trnData.playerPhotos[`${trnTeamId}_${pid}`]).trim();
+      }
+      if (isTrnPlayerIdUnique(pid, trnData) && isUsablePhotoUrl(trnData.playerPhotos[pid])) {
+        return String(trnData.playerPhotos[pid]).trim();
+      }
+    }
+
+    if (Array.isArray(matchedTrnTeam.players)) {
+      const pNameKey = normalizeTeamNameKey(player.name || player.playerName);
+      const pJersey = (player.jerseyNumber !== undefined && player.jerseyNumber !== null)
+        ? String(player.jerseyNumber).trim() : '';
+
+      // 3a. Exact ID match inside this team's squad
+      if (pid) {
+        const byId = matchedTrnTeam.players.find(pl => pl && String(pl.id || pl.playerId || '').trim() === pid);
+        const byIdPhoto = pickDirectPlayerPhoto(byId);
+        if (byIdPhoto) return byIdPhoto;
+      }
+
+      // 3b. Exact Name + Jersey match inside this team's squad
+      if (pNameKey) {
+        const byNameJersey = matchedTrnTeam.players.find(pl => {
+          if (!pl) return false;
+          const nm = normalizeTeamNameKey(pl.name || pl.playerName);
+          const j  = (pl.jerseyNumber !== undefined && pl.jerseyNumber !== null) ? String(pl.jerseyNumber).trim() : '';
+          return nm === pNameKey && (!pJersey || !j || j === pJersey);
+        });
+        const njPhoto = pickDirectPlayerPhoto(byNameJersey);
+        if (njPhoto) return njPhoto;
+
+        // 3c. Unique Name match inside this team's squad (if jersey changed)
+        const byNameOnly = matchedTrnTeam.players.filter(pl => pl && normalizeTeamNameKey(pl.name || pl.playerName) === pNameKey);
+        if (byNameOnly.length === 1) {
+          const namePhoto = pickDirectPlayerPhoto(byNameOnly[0]);
+          if (namePhoto) return namePhoto;
+        }
+      }
+    }
+  }
+
+  return '';
+}
 
 // ============================================================
 // ROBUST ENGLISH LOGIC & ICON RESOLUTION
@@ -2006,8 +2229,9 @@ function renderLineups(state){
     const tackUnsDeg   = st.totalTack>0 ? (st.unsuccTack/st.totalTack)*360 : 0;
     const tackSuperDeg = st.totalTack>0 ? (st.superTack/st.totalTack)*360 : 0;
 
-    const imgContent = (player.imageUri && player.imageUri.startsWith("data:image"))
-      ? `<img src="${player.imageUri}" alt="">`
+    const photoSrc = resolveLivePlayerPhoto(player, teamKey);
+    const imgContent = photoSrc
+      ? `<img src="${escAttr(photoSrc)}" alt="${escAttr(player.name || 'Player')}" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\\'fa-solid fa-user\\'></i>';">`
       : `<i class="fa-solid fa-user"></i>`;
 
     const expandedClass = window.expandedPlayerIds.has(player.id) ? "expanded" : "";
@@ -2668,6 +2892,79 @@ function renderLocalClocks() {
     }
 }
 
+function findActiveRaiderPlayer(data, isLeftRaid) {
+  const roster = isLeftRaid ? (window.leftRoster || []) : (window.rightRoster || []);
+  if (!roster.length) return null;
+
+  const rawId = String(data.active_raider_id || '').trim();
+  const strippedId = rawId.replace(/^(left|right)_/i, '');
+  if (rawId) {
+    const byId = roster.find(p => {
+      const pid = String((p && (p.id || p.playerId)) || '').trim();
+      return pid && (pid === rawId || pid === strippedId);
+    });
+    if (byId) return byId;
+  }
+
+  const raiderNameRaw = String(data.active_raider_name || '').trim();
+  if (!raiderNameRaw) return null;
+  const jerseyMatch = raiderNameRaw.match(/\((\d+)\)\s*$/);
+  const targetJersey = jerseyMatch ? jerseyMatch[1] : '';
+  const cleanNameKey = normalizeTeamNameKey(raiderNameRaw.replace(/\(\d+\)\s*$/, ''));
+
+  const exact = roster.find(p => {
+    if (!p) return false;
+    const nm = normalizeTeamNameKey(p.name);
+    const j  = (p.jerseyNumber !== undefined && p.jerseyNumber !== null) ? String(p.jerseyNumber).trim() : '';
+    return nm === cleanNameKey && (!targetJersey || !j || j === targetJersey);
+  });
+  return exact || roster.find(p => p && normalizeTeamNameKey(p.name) === cleanNameKey) || null;
+}
+
+function renderActiveRaiderBanner(data, state, leftColor, rightColor, matchOverFlag) {
+  const banner = document.getElementById('uiActiveRaider');
+  if (!banner || !data || !state) return;
+
+  if (matchOverFlag) {
+    const result = (data.match_result && data.match_result.trim())
+      ? data.match_result.trim()
+      : (num(data.left_score) === num(data.right_score) ? 'Match Tied'
+        : (num(data.left_score) > num(data.right_score)
+          ? (data.left_name || 'Left Team') + ' won'
+          : (data.right_name || 'Right Team') + ' won'));
+    banner.classList.remove('idle');
+    banner.classList.add('match-over');
+    banner.innerHTML = `<i class="fa-solid fa-flag-checkered"></i> <span>${escAttr(result)}</span>`;
+    return;
+  }
+
+  if (data.active_raider_name && String(data.active_raider_name).trim() !== '') {
+    banner.classList.remove('match-over', 'idle');
+    let isLeftRaid;
+    const rawTeam = state.currentRaidTeamsLeft !== undefined ? state.currentRaidTeamsLeft : state.currentRaidTeamIsLeft;
+    if (rawTeam === true || rawTeam === 1 || rawTeam === '1' || rawTeam === 'true') isLeftRaid = true;
+    else if (rawTeam === false || rawTeam === 0 || rawTeam === '0' || rawTeam === 'false') isLeftRaid = false;
+    else if (data.active_raider_team === 'left') isLeftRaid = true;
+    else if (data.active_raider_team === 'right') isLeftRaid = false;
+    else {
+      const arid = String(data.active_raider_id || '');
+      if (arid.startsWith('left_')) isLeftRaid = true;
+      else if (arid.startsWith('right_')) isLeftRaid = false;
+      else isLeftRaid = true;
+    }
+
+    const side = isLeftRaid ? 'left' : 'right';
+    const c = isLeftRaid ? leftColor : rightColor;
+    const raiderObj = findActiveRaiderPlayer(data, isLeftRaid);
+    const photoSrc = raiderObj ? resolveLivePlayerPhoto(raiderObj, side) : '';
+    const leadVisual = photoSrc
+      ? `<span class="raider-banner-avatar" style="color:${c};"><img src="${escAttr(photoSrc)}" alt="" onerror="this.onerror=null;this.parentElement.outerHTML='<i class=\\'fa-solid fa-person-running\\' style=\\'color:${c};\\'></i>';"></span>`
+      : `<i class="fa-solid fa-person-running" style="color:${c};"></i>`;
+
+    banner.innerHTML = `${leadVisual} <span style="color:${c};">${escAttr(data.active_raider_name)}</span> is on raid`;
+  }
+}
+
 function processMatchData(data) {
     if (!data) return;
     window.latestMatchData = data;
@@ -2844,6 +3141,15 @@ function processMatchData(data) {
     window.teamStatsLeft  = data.team_stats_left  || null;
     window.teamStatsRight = data.team_stats_right || null;
 
+    // 1. Capture separated player_photos map before checking state_json
+    window.currentPlayerPhotos = data.player_photos || data.playerPhotos || {};
+    const curPhotosSig = Object.keys(window.currentPlayerPhotos)
+        .sort()
+        .map(k => k + ':' + String(window.currentPlayerPhotos[k] || '').length)
+        .join('|');
+    const photosChanged = (curPhotosSig !== window.lastPlayerPhotosSig);
+    window.lastPlayerPhotosSig = curPhotosSig;
+
     if (data.state_json && data.state_json !== lastProcessedState) {
         lastProcessedState = data.state_json;
 
@@ -2860,40 +3166,15 @@ function processMatchData(data) {
             document.getElementById('uiLeftSubs').innerText      = state.leftSubs     || 0;
             document.getElementById('uiRightSubs').innerText     = state.rightSubs    || 0;
 
-            const banner = document.getElementById('uiActiveRaider');
-            if(matchOverFlag){
-                const result = (data.match_result && data.match_result.trim())
-                    ? data.match_result.trim()
-                    : (num(data.left_score) === num(data.right_score) ? 'Match Tied'
-                      : (num(data.left_score) > num(data.right_score)
-                        ? (data.left_name||'Left Team')+' won'
-                        : (data.right_name||'Right Team')+' won'));
-                banner.classList.remove('idle');
-                banner.classList.add('match-over');
-                banner.innerHTML = `<i class="fa-solid fa-flag-checkered"></i> <span>${result}</span>`;
-            } else if(data.active_raider_name && data.active_raider_name!==""){
-                banner.classList.remove('match-over','idle');
-                let isLeftRaid;
-                const rawTeam = state.currentRaidTeamsLeft !== undefined ? state.currentRaidTeamsLeft : state.currentRaidTeamIsLeft;
-                if (rawTeam === true  || rawTeam === 1 || rawTeam === '1' || rawTeam === 'true')  isLeftRaid = true;
-                else if (rawTeam === false || rawTeam === 0 || rawTeam === '0' || rawTeam === 'false') isLeftRaid = false;
-                else if (data.active_raider_team === 'left')  isLeftRaid = true;
-                else if (data.active_raider_team === 'right') isLeftRaid = false;
-                else {
-                    const arid = String(data.active_raider_id || '');
-                    if (arid.startsWith('left_'))  isLeftRaid = true;
-                    else if (arid.startsWith('right_')) isLeftRaid = false;
-                    else isLeftRaid = true;
-                }
-                const c = isLeftRaid ? leftColor : rightColor;
-                banner.innerHTML = `<i class="fa-solid fa-person-running" style="color:${c};"></i> <span style="color:${c};">${data.active_raider_name}</span> is on raid`;
-            }
-
+            // 2. Parse rosters FIRST so the active raider banner can find the player's photo
             let lR = [], rR = [];
             try { lR = JSON.parse(state.leftRosterJson  || '[]'); } catch(e){}
             try { rR = JSON.parse(state.rightRosterJson || '[]'); } catch(e){}
             window.leftRoster  = lR;
             window.rightRoster = rR;
+
+            // 3. Replaces the old inline `const banner = document.getElementById('uiActiveRaider')` block
+            renderActiveRaiderBanner(data, state, leftColor, rightColor, matchOverFlag);
 
             renderMatDots(state, lR, rR, leftColor, rightColor);
 
@@ -2935,6 +3216,18 @@ function processMatchData(data) {
         }
     } else if (isBasicPayload) {
         renderBasicModeData(data, leftColor, rightColor, matchOverFlag);
+    } else if (window.latestGlobalState) {
+        // 4. Refresh photos / active raider even on ticks where state_json didn't change
+        if (photosChanged) {
+            renderLineups(window.latestGlobalState);
+        }
+        renderActiveRaiderBanner(data, window.latestGlobalState, leftColor, rightColor, matchOverFlag);
+    }
+    if (!isBasicPayload && window.latestGlobalState) {
+        if (photosChanged) {
+            renderLineups(window.latestGlobalState);
+        }
+        renderActiveRaiderBanner(data, window.latestGlobalState, leftColor, rightColor, matchOverFlag);
     }
 
     if (document.getElementById('tab-graph').classList.contains('active')) { drawGraph(); }
@@ -3110,6 +3403,7 @@ function normalizeEmbeddedTournament(id, raw) {
         groups,
         fixtures,
         pointsTable,
+        playerPhotos: raw.playerPhotos || raw.player_photos || {},
         colorById,
         colorByName
     };
@@ -3435,6 +3729,16 @@ async function refreshEmbeddedTournament() {
         renderEmbeddedTableTab(embeddedTrnState.data);
         renderEmbeddedRoadTab(embeddedTrnState.data);
         renderEmbeddedFixturesTab(embeddedTrnState.data);
+
+        // Immediately hydrate Lineup & Active Raider photos from tournament squads
+        if (!window.isBasicModeActive && window.latestGlobalState && window.latestMatchData) {
+            renderLineups(window.latestGlobalState);
+            const d = window.latestMatchData;
+            const hs = String(d.half_status || '').toLowerCase();
+            const brk = String(d.break_clock_title || '').trim() && String(d.break_clock_time || '').trim() && d.break_clock_time !== '00:00';
+            const over = !brk && (hs.includes('over') || hs.includes('full time') || hs.includes('ended') || !!(d.match_result && String(d.match_result).trim()));
+            renderActiveRaiderBanner(d, window.latestGlobalState, window.leftTeamColorForGraph, window.rightTeamColorForGraph, over);
+        }
     } catch (err) {
         window.__kabaddiLog('WARN', 'Tournament tab fetch failed', err.message);
         if (!embeddedTrnState.data) {
