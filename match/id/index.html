@@ -1282,23 +1282,6 @@
     </script>
 
     <script>
-// ============================================================
-// BUILD MARKER
-// ============================================================
-window.KABADDI_BUILD = 'v11';
-function updateBuildMarker(){
-  let el = document.getElementById('kbBuildMarker');
-  if(!el){
-    el = document.createElement('div');
-    el.id = 'kbBuildMarker';
-    el.style.cssText = 'position:fixed;top:4px;right:4px;z-index:99999;' +
-                       'background:#39FF14;color:#000;font:700 9px monospace;' +
-                       'padding:2px 6px;border-radius:4px;opacity:.8;' +
-                       'pointer-events:none;letter-spacing:.5px;';
-    el.textContent = 'BUILD ' + window.KABADDI_BUILD;
-    document.body.appendChild(el);
-  }
-}
 
 // ============================================================
 // GLOBAL STATE
