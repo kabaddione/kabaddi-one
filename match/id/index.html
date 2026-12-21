@@ -747,6 +747,138 @@
         .state-box h3 { color: #fff; font-size: 1.05rem; margin-bottom: 6px; }
         .spinner { width: 34px; height: 34px; border: 3px solid rgba(0, 255, 255, 0.18); border-top-color: var(--neon-cyan); border-radius: 50%; margin: 0 auto 12px; animation: trnSpin 0.85s linear infinite; }
         @keyframes trnSpin { to { transform: rotate(360deg); } }
+
+        /* ============ SMART TOURNAMENT INFO CARD (INFO TAB) ============ */
+        .info-card.trn-info-card {
+            border-color: rgba(240, 192, 64, 0.42);
+            background: radial-gradient(125% 95% at 50% 0%, rgba(46, 34, 14, 0.55) 0%, rgba(11, 14, 34, 0.96) 78%);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(249, 213, 95, 0.16);
+        }
+        .info-card.trn-info-card .info-card-title {
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom-color: rgba(240, 192, 64, 0.18);
+        }
+        .trn-card-title-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .trn-card-title-left i { color: var(--gold) !important; }
+
+        .trn-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            background: rgba(57, 255, 20, 0.14);
+            border: 1px solid rgba(57, 255, 20, 0.42);
+            color: var(--neon-green);
+        }
+        .trn-live-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green);
+            animation: livePulse 1.5s ease-in-out infinite;
+        }
+        .trn-live-pill.is-done {
+            background: rgba(240, 192, 64, 0.16);
+            border-color: rgba(240, 192, 64, 0.48);
+            color: #FDE047;
+        }
+        .trn-live-pill.is-done::before {
+            background: #FDE047;
+            box-shadow: none;
+            animation: none;
+        }
+
+        .info-card.trn-info-card .info-icon.gold-icon {
+            background: rgba(240, 192, 64, 0.14);
+            color: var(--gold);
+            border-color: rgba(240, 192, 64, 0.34);
+        }
+
+        .trn-progress-wrap {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .trn-progress-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 7px;
+        }
+        .trn-progress-head strong { color: #fff; font-weight: 800; }
+        .trn-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+        .trn-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            background: var(--neon-gradient);
+            transition: width 0.5s ease;
+        }
+
+        .trn-info-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .trn-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 10px;
+            border-radius: 11px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #fff;
+            background: rgba(0, 255, 255, 0.08);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            text-align: center;
+            white-space: nowrap;
+        }
+        .trn-action-btn:hover {
+            background: rgba(0, 255, 255, 0.16);
+            border-color: var(--neon-cyan);
+            transform: translateY(-1px);
+        }
+        .trn-action-btn.primary {
+            background: linear-gradient(90deg, rgba(249, 213, 95, 0.22), rgba(202, 150, 47, 0.16));
+            border-color: rgba(249, 213, 95, 0.5);
+            color: #FDE047;
+        }
+        .trn-action-btn.primary:hover {
+            background: linear-gradient(90deg, rgba(249, 213, 95, 0.34), rgba(202, 150, 47, 0.26));
+        }
+        @media (max-width: 480px) {
+            .trn-info-actions { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -926,8 +1058,99 @@
         </div>
         <div class="tab-content" id="tab-details">
             <div class="details-panel">
-                <div class="info-card"><div class="info-card-title"><i class="fa-solid fa-circle-info"></i> Match Information</div><div class="info-grid"><div class="info-item full"><div class="info-icon"><i class="fa-solid fa-people-group"></i></div><div class="info-text"><div class="info-label">Teams</div><div class="info-value" id="dtTeams">Loading...</div></div></div><div class="info-item"><div class="info-icon"><i class="fa-solid fa-hashtag"></i></div><div class="info-text"><div class="info-label">Match ID</div><div class="info-value" id="dtMatchId">------</div></div></div><div class="info-item"><div class="info-icon"><i class="fa-solid fa-calendar-day"></i></div><div class="info-text"><div class="info-label">Date</div><div class="info-value" id="dtDate">Loading...</div></div></div><div class="info-item full"><div class="info-icon"><i class="fa-solid fa-location-dot"></i></div><div class="info-text"><div class="info-label">Venue</div><div class="info-value" id="dtVenue">Live Kabaddi Arena</div></div></div></div></div>
-                <div class="info-card"><div class="info-card-title"><i class="fa-solid fa-sliders"></i> Match Settings</div><div class="info-grid"><div class="info-item"><div class="info-icon"><i class="fa-solid fa-stopwatch"></i></div><div class="info-text"><div class="info-label">Half Duration</div><div class="info-value" id="dtDuration">20 Minutes</div></div></div><div class="info-item"><div class="info-icon"><i class="fa-solid fa-mug-hot"></i></div><div class="info-text"><div class="info-label">Break Duration</div><div class="info-value" id="dtBreak">5 Minutes</div></div></div><div class="info-item"><div class="info-icon"><i class="fa-solid fa-users"></i></div><div class="info-text"><div class="info-label">Players/Side</div><div class="info-value" id="dtPlayers">7 Players</div></div></div><div class="info-item"><div class="info-icon"><i class="fa-solid fa-right-left"></i></div><div class="info-text"><div class="info-label">Max Subs</div><div class="info-value" id="dtSubs">5</div></div></div><div class="info-item"><div class="info-icon"><i class="fa-solid fa-clock"></i></div><div class="info-text"><div class="info-label">Max Timeouts</div><div class="info-value" id="dtTimeouts">2</div></div></div><div class="info-item"><div class="info-icon"><i class="fa-solid fa-hourglass-half"></i></div><div class="info-text"><div class="info-label">Timeout Duration</div><div class="info-value" id="dtTimeoutDur">60 Seconds</div></div></div></div></div>
+
+                <!-- SMART TOURNAMENT CARD (AUTO-SHOWN ONLY FOR TOURNAMENT MATCHES) -->
+                <div class="info-card trn-info-card" id="dtTournamentCard" style="display:none;">
+                    <div class="info-card-title">
+                        <span class="trn-card-title-left"><i class="fa-solid fa-trophy"></i> Tournament Information</span>
+                        <span class="trn-live-pill" id="dtTrnStatusBadge">Ongoing Tournament</span>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item full">
+                            <div class="info-icon gold-icon"><i class="fa-solid fa-trophy"></i></div>
+                            <div class="info-text">
+                                <div class="info-label">Tournament</div>
+                                <div class="info-value" id="dtTrnName">—</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-flag"></i></div>
+                            <div class="info-text">
+                                <div class="info-label">Stage / Round</div>
+                                <div class="info-value" id="dtTrnStage">Tournament Match</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-list-ol"></i></div>
+                            <div class="info-text">
+                                <div class="info-label">Fixture</div>
+                                <div class="info-value" id="dtTrnMatchNo">Live Fixture</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fa-solid fa-layer-group"></i></div>
+                            <div class="info-text">
+                                <div class="info-label">Format</div>
+                                <div class="info-value" id="dtTrnFormat">—</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon gold-icon"><i class="fa-solid fa-hashtag"></i></div>
+                            <div class="info-text">
+                                <div class="info-label">Tournament ID</div>
+                                <div class="info-value" id="dtTrnId">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="trn-progress-wrap" id="dtTrnProgressWrap" style="display:none;">
+                        <div class="trn-progress-head">
+                            <span id="dtTrnProgressLabel">Tournament Progress</span>
+                            <strong id="dtTrnProgressCount">0 / 0 Played</strong>
+                        </div>
+                        <div class="trn-progress-track">
+                            <div class="trn-progress-fill" id="dtTrnProgressFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="trn-info-actions">
+                        <button type="button" class="trn-action-btn" onclick="openEmbeddedTrnTab('trn-table')">
+                            <i class="fa-solid fa-ranking-star"></i> Points Table
+                        </button>
+                        <button type="button" class="trn-action-btn" onclick="openEmbeddedTrnTab('trn-road')">
+                            <i class="fa-solid fa-trophy"></i> Road to Final
+                        </button>
+                        <a href="/tournaments.html" class="trn-action-btn primary" id="dtTrnHubLink">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Full Hub
+                        </a>
+                    </div>
+                </div>
+
+                <!-- MATCH INFORMATION CARD -->
+                <div class="info-card">
+                    <div class="info-card-title"><i class="fa-solid fa-circle-info"></i> Match Information</div>
+                    <div class="info-grid">
+                        <div class="info-item full"><div class="info-icon"><i class="fa-solid fa-people-group"></i></div><div class="info-text"><div class="info-label">Teams</div><div class="info-value" id="dtTeams">Loading...</div></div></div>
+                        <div class="info-item"><div class="info-icon"><i class="fa-solid fa-hashtag"></i></div><div class="info-text"><div class="info-label">Match ID</div><div class="info-value" id="dtMatchId">------</div></div></div>
+                        <div class="info-item"><div class="info-icon"><i class="fa-solid fa-calendar-day"></i></div><div class="info-text"><div class="info-label">Date</div><div class="info-value" id="dtDate">Loading...</div></div></div>
+                        <div class="info-item full" id="dtTossRow" style="display:none;"><div class="info-icon"><i class="fa-solid fa-coins"></i></div><div class="info-text"><div class="info-label">Toss</div><div class="info-value" id="dtTossValue">—</div></div></div>
+                        <div class="info-item full"><div class="info-icon"><i class="fa-solid fa-location-dot"></i></div><div class="info-text"><div class="info-label">Venue</div><div class="info-value" id="dtVenue">Live Kabaddi Arena</div></div></div>
+                    </div>
+                </div>
+
+                <!-- MATCH SETTINGS CARD -->
+                <div class="info-card">
+                    <div class="info-card-title"><i class="fa-solid fa-sliders"></i> Match Settings</div>
+                    <div class="info-grid">
+                        <div class="info-item"><div class="info-icon"><i class="fa-solid fa-stopwatch"></i></div><div class="info-text"><div class="info-label">Half Duration</div><div class="info-value" id="dtDuration">20 Minutes</div></div></div>
+                        <div class="info-item"><div class="info-icon"><i class="fa-solid fa-mug-hot"></i></div><div class="info-text"><div class="info-label">Break Duration</div><div class="info-value" id="dtBreak">5 Minutes</div></div></div>
+                        <div class="info-item"><div class="info-icon"><i class="fa-solid fa-users"></i></div><div class="info-text"><div class="info-label">Players/Side</div><div class="info-value" id="dtPlayers">7 Players</div></div></div>
+                        <div class="info-item"><div class="info-icon"><i class="fa-solid fa-right-left"></i></div><div class="info-text"><div class="info-label">Max Subs</div><div class="info-value" id="dtSubs">5</div></div></div>
+                        <div class="info-item"><div class="info-icon"><i class="fa-solid fa-clock"></i></div><div class="info-text"><div class="info-label">Max Timeouts</div><div class="info-value" id="dtTimeouts">2</div></div></div>
+                        <div class="info-item"><div class="info-icon"><i class="fa-solid fa-hourglass-half"></i></div><div class="info-text"><div class="info-label">Timeout Duration</div><div class="info-value" id="dtTimeoutDur">60 Seconds</div></div></div>
+                    </div>
+                </div>
 
                 <!-- ADSTERRA BANNER (Native) -->
                 <div class="ad-wrap ad-inline">
@@ -2986,6 +3209,7 @@ function processMatchData(data) {
     if (data.tournament_id && String(data.tournament_id).trim()) {
         enableTournamentTabsForMatch(String(data.tournament_id).trim());
     }
+    renderSmartInfoTab(data, window.latestGlobalState);
 
     const halfStatusRaw   = String(data.half_status || '').trim();
     const halfStatusLower = halfStatusRaw.toLowerCase();
@@ -3398,6 +3622,9 @@ function normalizeEmbeddedTournament(id, raw) {
         name: raw.name || 'Kabaddi Tournament',
         location: raw.location || '',
         format: raw.format || 'Round Robin',
+        status: raw.status || 'ACTIVE',
+        endDate: Number(raw.endDate) || 0,
+        totalTeamsTarget: Number(raw.totalTeamsTarget) || teams.length,
         groupCount: Number(raw.groupCount) || groups.length || 1,
         teams,
         groups,
@@ -3711,6 +3938,178 @@ function renderEmbeddedFixturesTab(t) {
     });
 }
 
+function openEmbeddedTrnTab(tabId) {
+    const btn = document.getElementById('tabBtn-' + tabId);
+    if (btn && btn.style.display !== 'none') {
+        switchTab(tabId, btn);
+        const tabsBar = document.getElementById('mainTabsBar');
+        if (tabsBar) tabsBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+}
+
+function findLiveFixtureInTournament(t, data, state) {
+    if (!t || !Array.isArray(t.fixtures) || t.fixtures.length === 0) return null;
+    const d = data || {};
+    const s = state || {};
+
+    // 1. Direct fixture ID match
+    const targetFxId = String(
+        d.tournament_fixture_id || d.fixture_id || d.fixtureId ||
+        s.tournamentFixtureId || s.fixtureId || ''
+    ).trim();
+    if (targetFxId) {
+        const exact = t.fixtures.find(f => f && String(f.id || '') === targetFxId);
+        if (exact) return exact;
+    }
+
+    // 2. Match by team IDs or team names
+    const teamAId = String(d.team_a_id || d.teamAId || s.teamAId || '').trim();
+    const teamBId = String(d.team_b_id || d.teamBId || s.teamBId || '').trim();
+    const lName = String(d.left_name  || '').trim().toUpperCase();
+    const rName = String(d.right_name || '').trim().toUpperCase();
+
+    const matched = t.fixtures.filter(fx => {
+        if (!fx) return false;
+        if (teamAId && teamBId && ((fx.teamAId === teamAId && fx.teamBId === teamBId) || (fx.teamAId === teamBId && fx.teamBId === teamAId))) {
+            return true;
+        }
+        const aN = String(fx.teamAName || '').trim().toUpperCase();
+        const bN = String(fx.teamBName || '').trim().toUpperCase();
+        return !!(aN && bN && lName && rName && ((aN === lName && bN === rName) || (aN === rName && bN === lName)));
+    }).sort((a, b) => {
+        const rank = f => f.status === 'PAUSED' ? 0 : ((f.status !== 'COMPLETED' && f.status !== 'BYE') ? 1 : 2);
+        const ra = rank(a), rb = rank(b);
+        if (ra !== rb) return ra - rb;
+        if (ra === 2) return (Number(b.matchNumber) || 0) - (Number(a.matchNumber) || 0);
+        return (Number(a.matchNumber) || 0) - (Number(b.matchNumber) || 0);
+    });
+
+    return matched.length > 0 ? matched[0] : null;
+}
+
+function renderSmartInfoTab(data, state) {
+    const d = data || window.latestMatchData || {};
+    const s = state || window.latestGlobalState || {};
+
+    // 1. Smart Toss Row inside Match Information
+    const tossRow = document.getElementById('dtTossRow');
+    const tossVal = document.getElementById('dtTossValue');
+    const tossWinner = String(d.toss_winner || d.tossWinner || s.tossWinner || '').trim();
+    const tossChoice = String(d.toss_choice || d.tossChoice || s.tossChoice || '').trim();
+    if (tossRow && tossVal) {
+        if (tossWinner) {
+            tossVal.textContent = tossChoice
+                ? `${tossWinner} won the toss & chose ${tossChoice}`
+                : `${tossWinner} won the toss`;
+            tossRow.style.display = '';
+        } else {
+            tossRow.style.display = 'none';
+        }
+    }
+
+    // 2. Smart Tournament Information Card
+    const card = document.getElementById('dtTournamentCard');
+    if (!card) return;
+
+    const trnId = String(d.tournament_id || d.tournamentId || s.tournamentId || '').trim();
+    const rawTrnName = String(d.tournament_name || d.tournament || '').trim();
+    const isTournamentMatch = !!(trnId || rawTrnName);
+
+    if (!isTournamentMatch) {
+        card.style.display = 'none';
+        return;
+    }
+
+    card.style.display = '';
+    const t = (embeddedTrnState.data && (!trnId || embeddedTrnState.data.id === trnId))
+        ? embeddedTrnState.data : null;
+
+    const trnName = (t && t.name) ? t.name : (rawTrnName || 'KabaddiOne Tournament');
+    document.getElementById('dtTrnName').textContent = trnName;
+    document.getElementById('dtTrnId').textContent   = trnId || (t ? t.id : '—');
+
+    const hubLink = document.getElementById('dtTrnHubLink');
+    if (hubLink) {
+        hubLink.href = trnId
+            ? `/tournaments.html?id=${encodeURIComponent(trnId)}`
+            : '/tournaments.html';
+    }
+
+    // Fallback venue from tournament city if match_location wasn't set
+    const locRaw = String(d.match_location || d.matchLocation || '').trim();
+    if (!locRaw && t && t.location) {
+        const venueEl = document.getElementById('dtVenue');
+        if (venueEl) venueEl.textContent = t.location;
+    }
+
+    // Stage & Fixture Number
+    const fx = t ? findLiveFixtureInTournament(t, d, s) : null;
+    const directStage = String(d.match_type || d.tournament_match_stage || d.match_stage || '').trim();
+    let stageText = directStage || 'Tournament Match';
+    if (fx && fx.stage) {
+        stageText = fx.groupName ? `${fx.stage} · ${fx.groupName}` : fx.stage;
+    } else if (!directStage && d.match_category && String(d.match_category).includes('•')) {
+        stageText = String(d.match_category).split('•').slice(1).join('•').trim() || stageText;
+    }
+    document.getElementById('dtTrnStage').textContent = stageText;
+
+    const totalFx = t ? t.fixtures.length : 0;
+    const doneFx  = t ? t.fixtures.filter(f => f.status === 'COMPLETED').length : 0;
+    const directMatchNo = parseInt(d.tournament_match_number || d.match_number || d.matchNumber, 10);
+    const fxNum = (fx && Number(fx.matchNumber) > 0) ? Number(fx.matchNumber) : (!isNaN(directMatchNo) && directMatchNo > 0 ? directMatchNo : 0);
+
+    document.getElementById('dtTrnMatchNo').textContent = fxNum > 0
+        ? (totalFx > 0 ? `Match #${fxNum} of ${totalFx}` : `Match #${fxNum}`)
+        : (totalFx > 0 ? `${totalFx} Total Matches` : 'Ongoing Fixture');
+
+    // Format & Team Count
+    if (t) {
+        const fmtParts = [t.format];
+        if (t.format === 'League' && t.groupCount > 1) fmtParts.push(`${t.groupCount} Groups`);
+        if (t.teams.length > 0) fmtParts.push(`${t.teams.length} Teams`);
+        document.getElementById('dtTrnFormat').textContent = fmtParts.join(' · ');
+    } else {
+        document.getElementById('dtTrnFormat').textContent = String(d.tournament_format || 'Tournament');
+    }
+
+    // Ongoing vs Completed Tournament Badge + Progress Bar
+    const badgeEl = document.getElementById('dtTrnStatusBadge');
+    const progWrap = document.getElementById('dtTrnProgressWrap');
+    if (t && totalFx > 0) {
+        const finalFx = t.fixtures.find(f => f.stage === 'Final' && f.status === 'COMPLETED' && f.winnerTeamId);
+        const champName = finalFx
+            ? (finalFx.winnerTeamId === finalFx.teamAId ? finalFx.teamAName : finalFx.teamBName)
+            : '';
+
+        if (badgeEl) {
+            if (champName) {
+                badgeEl.classList.add('is-done');
+                badgeEl.textContent = `Champion: ${champName}`;
+            } else {
+                badgeEl.classList.remove('is-done');
+                badgeEl.textContent = 'Ongoing Tournament';
+            }
+        }
+
+        if (progWrap) {
+            const pct = Math.round((doneFx / totalFx) * 100);
+            const endTxt = t.endDate
+                ? ` · Ends ${new Date(t.endDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}`
+                : '';
+            document.getElementById('dtTrnProgressLabel').textContent = `Tournament Progress${endTxt}`;
+            document.getElementById('dtTrnProgressCount').textContent = `${doneFx} / ${totalFx} Played (${pct}%)`;
+            document.getElementById('dtTrnProgressFill').style.width = `${pct}%`;
+            progWrap.style.display = '';
+        }
+    } else {
+        if (badgeEl) {
+            badgeEl.classList.remove('is-done');
+            badgeEl.textContent = 'Ongoing Tournament';
+        }
+        if (progWrap) progWrap.style.display = 'none';
+    }
+}
+
 async function refreshEmbeddedTournament() {
     if (!embeddedTrnState.id) return;
     try {
@@ -3729,6 +4128,7 @@ async function refreshEmbeddedTournament() {
         renderEmbeddedTableTab(embeddedTrnState.data);
         renderEmbeddedRoadTab(embeddedTrnState.data);
         renderEmbeddedFixturesTab(embeddedTrnState.data);
+        renderSmartInfoTab(window.latestMatchData, window.latestGlobalState);
 
         // Immediately hydrate Lineup & Active Raider photos from tournament squads
         if (!window.isBasicModeActive && window.latestGlobalState && window.latestMatchData) {
