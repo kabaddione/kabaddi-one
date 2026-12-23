@@ -4351,6 +4351,29 @@
            TIE-BREAKER & GOLDEN RAID — CIRCLE DOTS, BANNER & RULES UI
            ============================================================ */
 
+        /* 0. Full-Width Scoreboard Backdrop Moods (Behind Main Scoreboard) */
+        .scoreboard-full-bg.tb-mode {
+            background: linear-gradient(
+                to bottom,
+                #EF4444 0%,
+                #DC2626 12%,
+                #991B1B 32%,
+                #7F1D1D 60%,
+                #450A0A 100%
+            );
+            box-shadow: inset 0 2px 6px rgba(254, 202, 202, 0.50), 0 -8px 28px rgba(220, 38, 38, 0.55);
+        }
+        .scoreboard-full-bg.golden-mode {
+            background: linear-gradient(
+                to bottom,
+                #FFFBEB 0%,
+                #FDE047 12%,
+                #F59E0B 34%,
+                #B45309 66%,
+                #78350F 100%
+            );
+            box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.75), 0 -10px 36px rgba(253, 224, 71, 0.65);
+        }
         /* 1. Center Info Bar Moods (Live Scoreboard) */
         .center-info-inner.tb-mode {
             background: linear-gradient(to bottom, #B91C1C, #450A0A) !important;
@@ -5449,6 +5472,8 @@
         let lastRightColor = null;
         let lastMatchOver = false;
         let lastCelebratedMatchWin = false;
+        window.pendingMatchEndArgs = null;
+        let pendingMatchEndTimer = null;
         let currentLeftColor = '#009900';
         let currentRightColor = '#0055ff';
         let previousRaidActive = null;
@@ -7581,7 +7606,7 @@ function handleRemoteToss(data) {
             }
 
             // 3. Dynamic Stat Banner (Waits until Epics, Score Update, Recent Score & Celebrations all finish)
-            if (dynamicBannerQueue.length > 0 && !dynamicBannerActive && !busy && !lastMatchOver && !window.isRecentScoreActive && !isCelebrationActive) {
+            if (dynamicBannerQueue.length > 0 && !dynamicBannerActive && !busy && !lastMatchOver && !window.pendingMatchEndArgs && !window.isRecentScoreActive && !isCelebrationActive) {
                 const d = window.latestMatchData || {};
                 const breakTitle = (d.break_clock_title || '').trim();
                 const breakTime  = (d.break_clock_time  || '').trim();
@@ -7860,6 +7885,8 @@ function handleRemoteToss(data) {
             const marqueeRow    = document.getElementById('marquee-row');
 
             if (!isOver) {
+                window.pendingMatchEndArgs = null;
+                if (pendingMatchEndTimer) { clearTimeout(pendingMatchEndTimer); pendingMatchEndTimer = null; }
                 if (lastMatchOver) {
                     mainRow.style.display = '';
                     topBars.style.display = '';
@@ -7872,6 +7899,14 @@ function handleRemoteToss(data) {
                 lastCelebratedMatchWin = false;
                 return;
             }
+
+            // Hold victory banner & firecrackers until any staged/playing Epic finishes
+            if (isEpicSequenceActive() && (!lastMatchOver || !lastCelebratedMatchWin)) {
+                window.pendingMatchEndArgs = { leftName, rightName, ls, rs, leftColor, rightColor, matchResultStr };
+                if (pendingMatchEndTimer) { clearTimeout(pendingMatchEndTimer); pendingMatchEndTimer = null; }
+                return;
+            }
+            window.pendingMatchEndArgs = null;
 
             if (!lastMatchOver) {
                 mainRow.style.display = 'none';
@@ -8242,7 +8277,8 @@ function handleRemoteToss(data) {
         function applyCenterClockAndStatus(data) {
             const timerEl   = document.getElementById('main-timer');
             const statusEl  = document.getElementById('half-status');
-            const infoInner = document.getElementById('center-info-inner');
+            const infoInner  = document.getElementById('center-info-inner');
+            const fullBgEl   = document.getElementById('scoreboard-full-bg');
 
             const breakTitle = (data.break_clock_title || '').trim();
             const breakTime  = (data.break_clock_time  || '').trim();
@@ -8256,6 +8292,7 @@ function handleRemoteToss(data) {
             );
 
             infoInner.classList.remove('break-mode', 'final-mode', 'tb-mode', 'golden-mode');
+            if (fullBgEl) fullBgEl.classList.remove('tb-mode', 'golden-mode');
 
             if (matchOver) {
                 statusEl.innerText = "FULL TIME";
@@ -8266,10 +8303,12 @@ function handleRemoteToss(data) {
                     statusEl.innerText = "GOLDEN RAID";
                     timerEl.innerText  = "00:00";
                     infoInner.classList.add('golden-mode');
+                    if (fullBgEl) fullBgEl.classList.add('golden-mode');
                 } else {
                     statusEl.innerText = "TIE BREAK";
                     timerEl.innerText  = "00:00";
                     infoInner.classList.add('tb-mode');
+                    if (fullBgEl) fullBgEl.classList.add('tb-mode');
                 }
             } else if (hasBreak) {
                 statusEl.innerText = breakTitle.toUpperCase();
@@ -8328,7 +8367,8 @@ function handleRemoteToss(data) {
                     if (i < dotCount) {
                         el.style.display = '';
                         el.classList.add('tb-circle');
-                        const outcome = String(tbArr[i] || 'NONE').toUpperCase();
+                        const tbIdx = isLeft ? i : (dotCount - 1 - i);
+                        const outcome = String(tbArr[tbIdx] || 'NONE').toUpperCase();
                         if (outcome === 'GREEN') {
                             el.classList.add('tb-green');
                         } else if (outcome === 'RED') {
@@ -8771,24 +8811,16 @@ function handleRemoteToss(data) {
                 activeDodRaidInfo = { teamKey: dodKeys.right, isLeft: false };
             }
 
-            if (leftDOD) {
-                dodLeftBanner.classList.add('show');
-                leftBar.classList.add('dod-active');
-                leftWrap.classList.add('dod-active');
-            } else {
-                dodLeftBanner.classList.remove('show');
-                leftBar.classList.remove('dod-active');
-                leftWrap.classList.remove('dod-active');
-            }
-            if (rightDOD) {
-                dodRightBanner.classList.add('show');
-                rightBar.classList.add('dod-active');
-                rightWrap.classList.add('dod-active');
-            } else {
-                dodRightBanner.classList.remove('show');
-                rightBar.classList.remove('dod-active');
-                rightWrap.classList.remove('dod-active');
-            }
+            const leftBarRed  = leftDOD  && !isTB;
+            const rightBarRed = rightDOD && !isTB;
+
+            dodLeftBanner.classList.toggle('show', leftDOD);
+            leftBar.classList.toggle('dod-active', leftBarRed);
+            leftWrap.classList.toggle('dod-active', leftBarRed);
+
+            dodRightBanner.classList.toggle('show', rightDOD);
+            rightBar.classList.toggle('dod-active', rightBarRed);
+            rightWrap.classList.toggle('dod-active', rightBarRed);
 
             // 🚨 DO-OR-DIE AUDIO LOGIC 🚨
             if (leftDOD || rightDOD) {
@@ -9460,8 +9492,9 @@ function handleRemoteToss(data) {
             }
         }
 
-        function lockForEpicSequence() {
+       function lockForEpicSequence() {
             epicLocked = true;
+            if (pendingMatchEndTimer) { clearTimeout(pendingMatchEndTimer); pendingMatchEndTimer = null; }
             document.body.classList.add('epic-playing');
             if (dynamicBannerActive) hideDynamicBannerImmediate();
             if (window.isRecentScoreActive) cancelRecentScoreImmediate();
@@ -9540,6 +9573,17 @@ function handleRemoteToss(data) {
                 updateScoreWithAnimation('right-score', window.pendingRightScore, previousRightScore);
                 previousRightScore = window.pendingRightScore;
                 window.pendingRightScore = undefined;
+            }
+
+            if (window.pendingMatchEndArgs) {
+                if (pendingMatchEndTimer) clearTimeout(pendingMatchEndTimer);
+                pendingMatchEndTimer = setTimeout(() => {
+                    pendingMatchEndTimer = null;
+                    if (!window.pendingMatchEndArgs || isEpicSequenceActive()) return;
+                    const a = window.pendingMatchEndArgs;
+                    window.pendingMatchEndArgs = null;
+                    applyMatchEndBanner(true, a.leftName, a.rightName, a.ls, a.rs, a.leftColor, a.rightColor, a.matchResultStr);
+                }, 650);
             }
         }
 
