@@ -28,7 +28,7 @@
     <link rel="preload" as="image" href="images/all-out-basic.webp">
     <link rel="preload" as="image" href="/images/kabaddione_bg.jpg">
     <script>
-        window.epicGifBlobs = { coin: null };
+        window.epicGifBlobs = { coin: null, tiebreak: null, goldenraid: null };
 
         document.addEventListener('DOMContentLoaded', () => {
             const assetsToLoad = [
@@ -48,9 +48,10 @@
             ];
 
             const gifsToLoad = [
-                { key: 'coin', url: 'images/coin-animation.webp' }
+                { key: 'coin', url: 'images/coin-animation.webp' },
+                { key: 'tiebreak', url: 'images/tie-break.gif' },
+                { key: 'goldenraid', url: 'images/golden-raid.gif' }
             ];
-
             let loadedCount = 0;
             const totalAssets = assetsToLoad.length + gifsToLoad.length;
 
@@ -1287,6 +1288,295 @@
             color: #FFFFFF;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
             white-space: nowrap;
+        }
+
+        /* ============================================================
+           TIE-BREAKER & GOLDEN RAID — CIRCLE DOTS, BANNER & RULES UI
+           ============================================================ */
+
+        /* 0. Full-Width Scoreboard Backdrop Moods (Behind Main Scoreboard) */
+        .scoreboard-full-bg.tb-mode {
+            background: linear-gradient(
+                to bottom,
+                #EF4444 0%,
+                #DC2626 12%,
+                #991B1B 32%,
+                #7F1D1D 60%,
+                #450A0A 100%
+            );
+            box-shadow: inset 0 2px 6px rgba(254, 202, 202, 0.50), 0 -8px 28px rgba(220, 38, 38, 0.55);
+        }
+        .scoreboard-full-bg.golden-mode {
+            background: linear-gradient(
+                to bottom,
+                #FFFBEB 0%,
+                #FDE047 12%,
+                #F59E0B 34%,
+                #B45309 66%,
+                #78350F 100%
+            );
+            box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.75), 0 -10px 36px rgba(253, 224, 71, 0.65);
+        }
+        /* 1. Center Info Bar Moods (Live Scoreboard) */
+        .center-info-inner.tb-mode {
+            background: linear-gradient(to bottom, #B91C1C, #450A0A) !important;
+        }
+        .center-info-inner.golden-mode {
+            background: linear-gradient(to bottom, #D97706, #451A03) !important;
+        }
+        .center-info-inner.golden-mode #half-status {
+            color: #FEF08A;
+            text-shadow: 0 0 12px rgba(253, 224, 71, 0.75);
+        }
+
+        /* 2. Circle Dots Replacing 7 Player Icons on Mat Bar */
+        .dots-left-inner.tb-mode,
+        .dots-right-inner.tb-mode {
+            justify-content: center !important;
+            padding-left: 24px !important;
+            padding-right: 24px !important;
+            padding-top: 4px !important;
+            gap: 14px !important;
+        }
+        .dot.tb-circle {
+            width: 22px !important;
+            height: 22px !important;
+            border-radius: 50% !important;
+            background: rgba(255, 255, 255, 0.16);
+            border: 2.5px solid var(--dot-light-color, rgba(255, 255, 255, 0.85));
+            color: transparent !important;
+            -webkit-text-stroke: 0 !important;
+            transform: scale(1) !important;
+            filter: none !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+        }
+        .dot.tb-circle i {
+            display: none !important;
+        }
+        .dot.tb-circle.tb-gold {
+            width: 25px !important;
+            height: 25px !important;
+            background: rgba(251, 192, 45, 0.25);
+            border-color: #FDE047;
+            box-shadow: 0 0 14px rgba(251, 192, 45, 0.85), 0 2px 6px rgba(0, 0, 0, 0.8);
+        }
+        .dot.tb-circle.tb-green {
+            background: radial-gradient(circle at 35% 30%, #86EFAC 0%, #22C55E 55%, #15803D 100%) !important;
+            border-color: #FFFFFF !important;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.9), 0 2px 6px rgba(0, 0, 0, 0.8) !important;
+            transform: scale(1.08) !important;
+        }
+        .dot.tb-circle.tb-red {
+            background: radial-gradient(circle at 35% 30%, #FCA5A5 0%, #EF4444 55%, #991B1B 100%) !important;
+            border-color: #FFFFFF !important;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.9), 0 2px 6px rgba(0, 0, 0, 0.8) !important;
+            transform: scale(1.08) !important;
+        }
+
+        /* 3. Reused Toss Banner — Tie-Break Mood (Fiery Crimson / Ember) */
+        .toss-overlay.tb-theme-tiebreak .toss-choice-box {
+            background: linear-gradient(135deg, #DC2626 0%, #881337 58%, #3B0712 100%) !important;
+            box-shadow: inset 0 0 28px rgba(251, 146, 60, 0.35);
+        }
+        .toss-overlay.tb-theme-tiebreak .toss-sub-bar {
+            background: linear-gradient(90deg, #FEF3C7 0%, #FB923C 38%, #EA580C 72%, #FACC15 100%) !important;
+            color: #1A0505 !important;
+        }
+        .toss-overlay.tb-theme-tiebreak .toss-coin-gif {
+            width: 66px;
+            height: 66px;
+            filter: drop-shadow(0 0 16px rgba(251, 146, 60, 0.95));
+        }
+
+        /* 4. Reused Toss Banner — Golden Raid Mood (Molten Royal Gold) */
+        .toss-overlay.tb-theme-golden .toss-choice-box {
+            background: linear-gradient(135deg, #B45309 0%, #78350F 48%, #291202 100%) !important;
+            box-shadow: inset 0 0 32px rgba(253, 224, 71, 0.42);
+        }
+        .toss-overlay.tb-theme-golden .toss-text-light {
+            color: #FEF08A !important;
+            text-shadow: 0 0 16px rgba(253, 224, 71, 0.7), 2px 2px 4px rgba(0, 0, 0, 0.9);
+        }
+        .toss-overlay.tb-theme-golden .toss-sub-bar {
+            background: linear-gradient(90deg, #FFFBEB 0%, #FDE047 35%, #F59E0B 72%, #FEF08A 100%) !important;
+            color: #1C0D02 !important;
+        }
+        .toss-overlay.tb-theme-golden .toss-coin-gif {
+            width: 68px;
+            height: 68px;
+            filter: drop-shadow(0 0 20px rgba(253, 224, 71, 1));
+        }
+
+        /* 5. Reused Team Intro Screen — Tie-Break & Golden Raid Rules Mode */
+        #match-intro-overlay.tb-rules-mode .mi-panel {
+            padding: 26px 56px 28px !important;
+            gap: 16px !important;
+        }
+        #match-intro-overlay.tb-rules-mode.show .mi-badge {
+            transform: translateY(0) !important;
+        }
+        #match-intro-overlay.tb-rules-mode .mi-trn-notch,
+        #match-intro-overlay.tb-rules-mode .mi-matchup {
+            display: none !important;
+        }
+        #match-intro-overlay.tb-rules-mode .mi-name-bar {
+            height: 68px;
+        }
+        #match-intro-overlay.tb-rules-mode .mi-name-half {
+            font-size: 36px;
+        }
+        #match-intro-overlay.tb-rules-mode .mi-sub-bar {
+            padding: 7px 46px;
+            font-size: 22px;
+            letter-spacing: 2.8px;
+        }
+
+        /* Tie-Break Rules Panel Mood */
+        #match-intro-overlay.tb-rules-tiebreak .mi-panel {
+            background: linear-gradient(135deg, #450A0A 0%, #7F1D1D 32%, #4C0519 68%, #180614 100%) !important;
+            border: 2px solid rgba(251, 146, 60, 0.72) !important;
+            box-shadow: 0 0 0 8px rgba(220, 38, 38, 0.16), 0 0 110px rgba(220, 38, 38, 0.65), inset 0 0 160px rgba(153, 27, 27, 0.50) !important;
+        }
+        #match-intro-overlay.tb-rules-tiebreak .mi-sub-bar {
+            background: linear-gradient(to bottom, #B91C1C 0%, #450A0A 100%) !important;
+            border-color: rgba(253, 186, 116, 0.75) !important;
+            color: #FED7AA !important;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.75) !important;
+            text-shadow: 0 0 12px rgba(251, 146, 60, 0.85) !important;
+        }
+
+        /* Golden Raid Rules Panel Mood */
+        #match-intro-overlay.tb-rules-golden .mi-panel {
+            background: linear-gradient(135deg, #3B2304 0%, #78350F 34%, #451A03 68%, #160B02 100%) !important;
+            border: 2px solid rgba(253, 224, 71, 0.82) !important;
+            box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.18), 0 0 110px rgba(245, 158, 11, 0.65), inset 0 0 160px rgba(180, 83, 9, 0.50) !important;
+        }
+        #match-intro-overlay.tb-rules-golden .mi-sub-bar {
+            background: linear-gradient(to bottom, #B45309 0%, #451A03 100%) !important;
+            border-color: rgba(253, 224, 71, 0.85) !important;
+            color: #FEF08A !important;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.80) !important;
+            text-shadow: 0 0 12px rgba(253, 224, 71, 0.90) !important;
+        }
+
+        /* Rules Stage Layout inside Team Intro Panel */
+        .mi-rules-stage {
+            display: none;
+            position: relative;
+            z-index: 2;
+            width: 1460px;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.55s ease 0.35s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+        }
+        #match-intro-overlay.tb-rules-mode .mi-rules-stage {
+            display: flex !important;
+        }
+        #match-intro-overlay.tb-rules-mode.show .mi-rules-stage {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #match-intro-overlay.tb-rules-mode.exit .mi-rules-stage {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .mi-rules-hero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px 44px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+        }
+        .mi-rules-icon {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.85));
+        }
+        .mi-rules-title {
+            font-family: 'Montserrat', 'Oswald', sans-serif;
+            font-size: 46px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #FFFFFF;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.9);
+            line-height: 1;
+        }
+        #match-intro-overlay.tb-rules-golden .mi-rules-title {
+            color: #FEF08A;
+        }
+
+        .mi-rules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 22px;
+            width: 100%;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .mi-rule-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 22px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(16, 12, 26, 0.82) 0%, rgba(8, 6, 16, 0.92) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-left: 5px solid #FB923C;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+        }
+        #match-intro-overlay.tb-rules-golden .mi-rule-item {
+            border-left-color: #FDE047;
+        }
+        .mi-rule-item.span-full {
+            grid-column: 1 / -1;
+            justify-content: center;
+        }
+        .mi-rule-bullet {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 19px;
+            font-weight: 900;
+            color: #1A0505;
+            background: linear-gradient(180deg, #FED7AA 0%, #FB923C 100%);
+            box-shadow: 0 0 14px rgba(251, 146, 60, 0.65);
+        }
+        #match-intro-overlay.tb-rules-golden .mi-rule-bullet {
+            color: #1C0D02;
+            background: linear-gradient(180deg, #FEF9C3 0%, #F59E0B 100%);
+            box-shadow: 0 0 14px rgba(253, 224, 71, 0.75);
+        }
+        .mi-rule-copy {
+            font-family: 'Montserrat', 'Mukta', sans-serif;
+            font-size: 21px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #E2E8F0;
+            text-align: left;
+        }
+        .mi-rule-copy strong {
+            color: #FFFFFF;
+            font-weight: 800;
         }
 
 
@@ -3442,6 +3732,15 @@
                 </div>
             </div>
 
+            <!-- REUSED FOR TIE-BREAK & GOLDEN RAID RULES SCREEN -->
+            <div class="mi-rules-stage" id="mi-rules-stage">
+                <div class="mi-rules-hero">
+                    <img id="mi-rules-icon" class="mi-rules-icon" src="images/tie-break.gif" alt="">
+                    <div id="mi-rules-title" class="mi-rules-title">TIE-BREAKER RULES</div>
+                </div>
+                <ul class="mi-rules-grid" id="mi-rules-list"></ul>
+            </div>
+
             <div class="mi-name-bar">
                 <div class="mi-bar-accent left"></div>
                 <div class="mi-bar-accent right"></div>
@@ -3518,6 +3817,9 @@
         let lastLeftColor = null;
         let lastRightColor = null;
         let lastMatchOver = false;
+        let lastCelebratedMatchWin = false;
+        window.pendingMatchEndArgs = null;
+        let pendingMatchEndTimer = null;
         let currentLeftColor = '#228B22';
         let currentRightColor = '#1976D2';
         let previousRaidActive = null;
@@ -4033,7 +4335,8 @@
                 fsDomVisible ||
                 matchIntroState.active ||
                 remoteTossActive ||
-                remoteTossGraceTimer !== null
+                remoteTossGraceTimer !== null ||
+                (typeof tieBreakCycle !== 'undefined' && tieBreakCycle.active)
             );
         }
 
@@ -4265,7 +4568,7 @@
 
         // Works with main_clock (if present) OR Basic's logs_json timeStr ("1st Half: 5'")
         function handleBasicLast5MinutesUpdate(data) {
-            if (!data) return;
+            if (!data || data.is_tie_break === true) return;
             const matchState = parseInt(data.matchState, 10) || 0;
             if (matchState === 0 || matchState === 2 || matchState === 4) return;
 
@@ -4471,7 +4774,7 @@
                 return;
             }
 
-            if (dynamicBannerQueue.length > 0 && !dynamicBannerActive && !busy && !lastMatchOver && !window.isRecentScoreActive) {
+            if (dynamicBannerQueue.length > 0 && !dynamicBannerActive && !busy && !lastMatchOver && !window.pendingMatchEndArgs && !window.isRecentScoreActive) {
                 const d = window.latestMatchData || {};
                 const matchState = parseInt(d.matchState, 10) || 0;
                 if (matchState === 2) return; // Don't pop during Half-Time Break
@@ -4553,13 +4856,15 @@
                 // Detect Epics, Subs, Timeouts & Recent Scores
                 detectBasicEvents(data, leftName, rightName, leftScore, rightScore);
 
+                const isTieBreakNow = (data.is_tie_break === true);
+
                 // Dots, Raid Timer, Do-or-Die, Bonus/Super Tackle Popup
-                renderBasicDots('left-dot',  leftActive,  leftColor,  true);
-                renderBasicDots('right-dot', rightActive, rightColor, false);
+                renderBasicDots('left-dot',  leftActive,  leftColor,  true,  data);
+                renderBasicDots('right-dot', rightActive, rightColor, false, data);
                 handleRaidTimers(raidClockStr, isLeftRaid, leftColor, rightColor);
-                handleDoOrDie(raidClockStr, isLeftRaid, leftEmpty, rightEmpty);
-                handleDodNextWarning(raidClockStr, isLeftRaid, leftEmpty, rightEmpty);
-                updateRaidEventPopup(raidClockStr, isLeftRaid, leftActive, rightActive, leftEmpty, rightEmpty);
+                handleDoOrDie(raidClockStr, isLeftRaid, leftEmpty, rightEmpty, isTieBreakNow);
+                handleDodNextWarning(raidClockStr, isLeftRaid, leftEmpty, rightEmpty, isTieBreakNow);
+                updateRaidEventPopup(raidClockStr, isLeftRaid, leftActive, rightActive, leftEmpty, rightEmpty, isTieBreakNow);
 
                 if (isEpicSequenceActive()) {
                     window.pendingLeftScore  = leftScore;
@@ -4573,15 +4878,20 @@
 
                 applyCenterStatus(data, id);
 
-                const matchOver = parseInt(data.matchState, 10) === 4
-                    || (data.half_status || '').toLowerCase().includes('over')
-                    || (data.half_status || '').toLowerCase().includes('full time');
-                applyMatchEndBanner(matchOver, leftName, rightName, leftScore, rightScore, leftColor, rightColor);
+                const rawStatusLc = (data.half_status || '').toLowerCase();
+                const matchOver = !isTieBreakNow && (
+                    parseInt(data.matchState, 10) === 4
+                    || !!data.match_result
+                    || rawStatusLc.includes('over')
+                    || rawStatusLc.includes('full time')
+                    || rawStatusLc.includes('tied')
+                );
+                applyMatchEndBanner(matchOver, leftName, rightName, leftScore, rightScore, leftColor, rightColor, data.match_result);
 
                 handleOverlayScreens(data, leftName, rightName, leftColor, rightColor, leftScore, rightScore);
+                handleTieBreakCycle(data, raidClockStr);
                 handleRemoteToss(data, leftScore, rightScore, raidClockStr);
                 handleMatchIntroScreen(data, leftScore, rightScore, raidClockStr);
-
             }, (error) => {
                 window.__kabaddiLog('ERR', 'DB read error', error);
             });
@@ -4812,15 +5122,56 @@
         // ============================================================
         // DOTS RENDERER
         // ============================================================
-        function renderBasicDots(dotClassName, activeCount, teamColor, isLeft) {
+        function renderBasicDots(dotClassName, activeCount, teamColor, isLeft, data) {
             const dots = document.getElementsByClassName(dotClassName);
             if (!dots.length) return;
-            const count = Math.max(0, Math.min(7, isNaN(activeCount) ? 7 : activeCount));
+
+            const containerEl = document.getElementById(isLeft ? 'left-dots-bg' : 'right-dots-bg');
             const lightTeamColor = lightenColor(teamColor, 72);
 
-            for (let i = 0; i < dots.length && i < 7; i++) {
+            for (let i = 0; i < dots.length; i++) {
                 dots[i].style.setProperty('--dot-active-color', teamColor);
                 dots[i].style.setProperty('--dot-light-color', lightTeamColor);
+            }
+
+            // Tie-Breaker (5 circles) & Golden Raid (1 gold circle)
+            if (data && data.is_tie_break === true) {
+                const phase = parseInt(data.tie_break_phase, 10) || 1;
+                const dotCount = (phase === 2) ? 1 : 5;
+                const rawArr = isLeft ? data.tie_break_left_dots : data.tie_break_right_dots;
+                const tbArr = Array.isArray(rawArr) ? rawArr : (rawArr ? Object.values(rawArr) : []);
+
+                if (containerEl) containerEl.classList.add('tb-mode');
+
+                for (let i = 0; i < dots.length; i++) {
+                    const el = dots[i];
+                    el.classList.remove('active', 'tb-green', 'tb-red', 'tb-gold');
+                    if (i < dotCount) {
+                        el.style.display = '';
+                        el.classList.add('tb-circle');
+                        const tbIdx = isLeft ? i : (dotCount - 1 - i);
+                        const outcome = String(tbArr[tbIdx] || 'NONE').toUpperCase();
+                        if (outcome === 'GREEN') {
+                            el.classList.add('tb-green');
+                        } else if (outcome === 'RED') {
+                            el.classList.add('tb-red');
+                        } else if (phase === 2) {
+                            el.classList.add('tb-gold');
+                        }
+                    } else {
+                        el.classList.remove('tb-circle');
+                        el.style.display = 'none';
+                    }
+                }
+                return;
+            }
+
+            // Normal Match — restore 7 player icons cleanly
+            if (containerEl) containerEl.classList.remove('tb-mode');
+            const count = Math.max(0, Math.min(7, isNaN(activeCount) ? 7 : activeCount));
+            for (let i = 0; i < dots.length && i < 7; i++) {
+                dots[i].style.display = '';
+                dots[i].classList.remove('tb-circle', 'tb-green', 'tb-red', 'tb-gold');
                 const isActive = isLeft ? (i < count) : (i >= (7 - count));
                 dots[i].classList.toggle('active', isActive);
             }
@@ -4894,7 +5245,7 @@
         // ============================================================
         // DO-OR-DIE BANNER & NEXT DO-OR-DIE WARNING
         // ============================================================
-        function handleDoOrDie(raidClockStr, isLeftRaid, leftEmpty, rightEmpty) {
+        function handleDoOrDie(raidClockStr, isLeftRaid, leftEmpty, rightEmpty, isTieBreak = false) {
             const dodLeftBanner  = document.getElementById('dod-left');
             const dodRightBanner = document.getElementById('dod-right');
             const leftBar  = document.getElementById('left-team-bg');
@@ -4904,22 +5255,27 @@
 
             const timeInt = parseInt(raidClockStr, 10);
             const raidActive = !isNaN(timeInt) && timeInt > 0 && timeInt < 30;
-            const leftDOD  = raidActive && isLeftRaid  && leftEmpty  >= 2;
-            const rightDOD = raidActive && !isLeftRaid && rightEmpty >= 2;
+            const leftDOD  = raidActive && isLeftRaid  && (isTieBreak || leftEmpty  >= 2);
+            const rightDOD = raidActive && !isLeftRaid && (isTieBreak || rightEmpty >= 2);
             const dodKeys = getCurrentTeamKeys(window.latestMatchData);
-            if (leftDOD) {
-                activeDodRaidInfo = { teamKey: dodKeys.left, isLeft: true };
-            } else if (rightDOD) {
-                activeDodRaidInfo = { teamKey: dodKeys.right, isLeft: false };
+            if (!isTieBreak) {
+                if (leftDOD) {
+                    activeDodRaidInfo = { teamKey: dodKeys.left, isLeft: true };
+                } else if (rightDOD) {
+                    activeDodRaidInfo = { teamKey: dodKeys.right, isLeft: false };
+                }
             }
 
+            const leftBarRed  = leftDOD  && !isTieBreak;
+            const rightBarRed = rightDOD && !isTieBreak;
+
             dodLeftBanner.classList.toggle('show', leftDOD);
-            leftBar.classList.toggle('dod-active', leftDOD);
-            leftWrap.classList.toggle('dod-active', leftDOD);
+            leftBar.classList.toggle('dod-active', leftBarRed);
+            leftWrap.classList.toggle('dod-active', leftBarRed);
 
             dodRightBanner.classList.toggle('show', rightDOD);
-            rightBar.classList.toggle('dod-active', rightDOD);
-            rightWrap.classList.toggle('dod-active', rightDOD);
+            rightBar.classList.toggle('dod-active', rightBarRed);
+            rightWrap.classList.toggle('dod-active', rightBarRed);
 
             if (leftDOD || rightDOD) {
                 if (!dodAudioPlaying) { playEventSound('do-or-die', true); dodAudioPlaying = true; }
@@ -4928,10 +5284,10 @@
             }
         }
 
-        function handleDodNextWarning(raidClockStr, isLeftRaid, leftEmpty, rightEmpty) {
+       function handleDodNextWarning(raidClockStr, isLeftRaid, leftEmpty, rightEmpty, isTieBreak = false) {
             const timeInt = parseInt(raidClockStr, 10);
             const raidActive = !isNaN(timeInt) && timeInt > 0 && timeInt < 30;
-            if (!raidActive) { stopDodRotation('left'); stopDodRotation('right'); return; }
+            if (!raidActive || isTieBreak) { stopDodRotation('left'); stopDodRotation('right'); return; }
 
             const defSide = isLeftRaid ? 'right' : 'left';
             const raidSide = isLeftRaid ? 'left' : 'right';
@@ -5015,7 +5371,7 @@
             if (marqueeRafId) { cancelAnimationFrame(marqueeRafId); marqueeRafId = null; }
         }
 
-        function updateRaidEventPopup(raidClockStr, isLeftRaid, leftActive, rightActive, leftEmpty, rightEmpty) {
+        function updateRaidEventPopup(raidClockStr, isLeftRaid, leftActive, rightActive, leftEmpty, rightEmpty, isTieBreak = false) {
             const popup = document.getElementById('center-popup');
             if (!popup) return;
 
@@ -5030,10 +5386,14 @@
                 return;
             }
 
-            const defenderCount = isLeftRaid ? rightActive : leftActive;
+            const defenderCount = isTieBreak ? 7 : (isLeftRaid ? rightActive : leftActive);
             let type = null, newStateKey = '', labelClass = '', labelText = '', msg = '';
 
-            if (defenderCount >= 6) {
+            if (isTieBreak) {
+                type = 'bonus'; newStateKey = 'tb-baulk-bonus';
+                labelClass = 'rep-label bonus'; labelText = 'BAULK = BONUS';
+                msg = 'Tie-Breaker Rule: All 7 players remain on the mat, every raid is Do-or-Die, and crossing the Baulk line scores a Bonus Point.';
+            } else if (defenderCount >= 6) {
                 type = 'bonus'; newStateKey = 'bonus-' + defenderCount;
                 labelClass = 'rep-label bonus'; labelText = 'BONUS IS ON';
                 msg = 'A Bonus Point is awarded when a raider crosses the bonus line with one foot in the air while 6+ defenders are active.';
@@ -5043,7 +5403,7 @@
                 msg = 'If 3 or less defenders remain on the mat, a super tackle gives the team 2 points.';
             }
 
-            const isDOD = (isLeftRaid && leftEmpty >= 2) || (!isLeftRaid && rightEmpty >= 2);
+            const isDOD = isTieBreak || (isLeftRaid && leftEmpty >= 2) || (!isLeftRaid && rightEmpty >= 2);
             popup.classList.toggle('dod-active', isDOD);
 
             if (!type) {
@@ -5346,17 +5706,37 @@
         function applyCenterStatus(data, id) {
             const statusEl  = document.getElementById('half-status');
             const infoInner = document.getElementById('center-info-inner');
+            const fullBgEl  = document.getElementById('scoreboard-full-bg');
 
-            const rawStatus = (data.half_status || '').toLowerCase();
+            const isTieBreak = (data.is_tie_break === true);
+            const tbPhase    = parseInt(data.tie_break_phase, 10) || 0;
+            const rawStatus  = (data.half_status || '').toLowerCase();
             const matchState = parseInt(data.matchState, 10) || 0;
-            const matchOver = (matchState === 4) || rawStatus.includes('over') || rawStatus.includes('full time');
-            const isBreak   = (matchState === 2) || rawStatus.includes('break') || rawStatus.includes('half time');
+            const isTiedWait = !isTieBreak && rawStatus.includes('tied');
+            const matchOver  = !isTieBreak && (
+                (matchState === 4) || !!data.match_result || rawStatus.includes('over') || rawStatus.includes('full time')
+            );
+            const isBreak    = !isTieBreak && ((matchState === 2) || rawStatus.includes('break') || rawStatus.includes('half time'));
 
-            infoInner.classList.remove('break-mode', 'final-mode');
+            infoInner.classList.remove('break-mode', 'final-mode', 'tb-mode', 'golden-mode');
+            if (fullBgEl) fullBgEl.classList.remove('tb-mode', 'golden-mode');
 
-            if (matchOver) {
+            if (isTiedWait) {
+                statusEl.innerText = "MATCH TIED";
+                infoInner.classList.add('final-mode');
+            } else if (matchOver) {
                 statusEl.innerText = "FULL TIME";
                 infoInner.classList.add('final-mode');
+            } else if (isTieBreak) {
+                if (tbPhase === 2) {
+                    statusEl.innerText = "GOLDEN RAID";
+                    infoInner.classList.add('golden-mode');
+                    if (fullBgEl) fullBgEl.classList.add('golden-mode');
+                } else {
+                    statusEl.innerText = "TIE BREAK";
+                    infoInner.classList.add('tb-mode');
+                    if (fullBgEl) fullBgEl.classList.add('tb-mode');
+                }
             } else if (isBreak) {
                 statusEl.innerText = (data.break_clock_title || "HALF TIME BREAK").toUpperCase();
                 infoInner.classList.add('break-mode');
@@ -5379,7 +5759,7 @@
             }
         }
 
-        function applyMatchEndBanner(isOver, leftName, rightName, ls, rs, leftColor, rightColor) {
+        function applyMatchEndBanner(isOver, leftName, rightName, ls, rs, leftColor, rightColor, matchResultStr = '') {
             const meRow = document.getElementById('match-end-row');
             const mainRow = document.getElementById('main-row');
             const topBars = document.getElementById('top-raid-bars');
@@ -5387,7 +5767,31 @@
             const rightDotsWrap = document.getElementById('right-dots-wrap');
             const marqueeRow    = document.getElementById('marquee-row');
 
-            if (isOver && !lastMatchOver) {
+            if (!isOver) {
+                window.pendingMatchEndArgs = null;
+                if (pendingMatchEndTimer) { clearTimeout(pendingMatchEndTimer); pendingMatchEndTimer = null; }
+                if (lastMatchOver) {
+                    mainRow.style.display = '';
+                    topBars.style.display = '';
+                    meRow.classList.remove('show');
+                    leftDotsWrap.classList.remove('result-hidden');
+                    rightDotsWrap.classList.remove('result-hidden');
+                    marqueeRow.classList.remove('result-hidden');
+                }
+                lastMatchOver = false;
+                lastCelebratedMatchWin = false;
+                return;
+            }
+
+            // Hold victory banner & firecrackers until any staged/playing Epic finishes
+            if (isEpicSequenceActive() && (!lastMatchOver || !lastCelebratedMatchWin)) {
+                window.pendingMatchEndArgs = { leftName, rightName, ls, rs, leftColor, rightColor, matchResultStr };
+                if (pendingMatchEndTimer) { clearTimeout(pendingMatchEndTimer); pendingMatchEndTimer = null; }
+                return;
+            }
+            window.pendingMatchEndArgs = null;
+
+            if (!lastMatchOver) {
                 hideDynamicBannerImmediate();
                 mainRow.style.display = 'none';
                 topBars.style.display = 'none';
@@ -5395,27 +5799,43 @@
                 leftDotsWrap.classList.add('result-hidden');
                 rightDotsWrap.classList.add('result-hidden');
                 marqueeRow.classList.add('result-hidden');
-                if (ls !== rs) { playEventSound('confetti'); triggerConfetti(); }
-            } else if (!isOver && lastMatchOver) {
-                mainRow.style.display = '';
-                topBars.style.display = '';
-                meRow.classList.remove('show');
-                leftDotsWrap.classList.remove('result-hidden');
-                rightDotsWrap.classList.remove('result-hidden');
-                marqueeRow.classList.remove('result-hidden');
             }
-            if (!isOver) { lastMatchOver = false; return; }
             lastMatchOver = true;
+
+            // Detect Coin Toss Winner (ls === rs, match_result = "<TEAM> Wins (Coin Toss)")
+            const resRaw = String(matchResultStr || '').trim();
+            const resLc  = resRaw.toLowerCase();
+            const isCoinTossWin = resLc.includes('coin toss');
+            let coinTossWinnerSide = null;
+            if (isCoinTossWin) {
+                const lClean = String(leftName || '').trim().toLowerCase();
+                const rClean = String(rightName || '').trim().toLowerCase();
+                if (lClean && resLc.startsWith(lClean)) coinTossWinnerSide = 'left';
+                else if (rClean && resLc.startsWith(rClean)) coinTossWinnerSide = 'right';
+                else if (lClean && resLc.includes(lClean)) coinTossWinnerSide = 'left';
+                else if (rClean && resLc.includes(rClean)) coinTossWinnerSide = 'right';
+            }
 
             let winnerColor = '#4A4A4A', winnerSoft = 'rgba(74,74,74,0.4)';
             let scoreText = `${ls} - ${rs}`, resultText = `${leftName} TIED WITH ${rightName}`;
+            let hasWinner = false;
 
             if (ls > rs) {
                 winnerColor = leftColor; winnerSoft = darkenColor(leftColor, 20) + '66';
                 resultText = `${leftName} BEAT ${rightName}`;
+                hasWinner = true;
             } else if (rs > ls) {
                 winnerColor = rightColor; winnerSoft = darkenColor(rightColor, 20) + '66';
                 scoreText = `${rs} - ${ls}`; resultText = `${rightName} BEAT ${leftName}`;
+                hasWinner = true;
+            } else if (coinTossWinnerSide === 'left') {
+                winnerColor = leftColor; winnerSoft = darkenColor(leftColor, 20) + '66';
+                resultText = `${leftName} WINS BY COIN TOSS`;
+                hasWinner = true;
+            } else if (coinTossWinnerSide === 'right') {
+                winnerColor = rightColor; winnerSoft = darkenColor(rightColor, 20) + '66';
+                resultText = `${rightName} WINS BY COIN TOSS`;
+                hasWinner = true;
             }
 
             document.getElementById('me-score').innerText = scoreText;
@@ -5423,6 +5843,13 @@
             const inner = document.getElementById('me-inner');
             inner.style.setProperty('--winner-color', winnerColor);
             inner.style.setProperty('--winner-color-soft', winnerSoft);
+
+            // Fire default firecrackers + victory audio ONLY when there is a winner (never when tied)
+            if (hasWinner && !lastCelebratedMatchWin) {
+                lastCelebratedMatchWin = true;
+                playEventSound('confetti');
+                triggerConfetti();
+            }
         }
 
         // ============================================================
@@ -5443,6 +5870,7 @@
 
         function lockForEpicSequence() {
             epicLocked = true;
+            if (pendingMatchEndTimer) { clearTimeout(pendingMatchEndTimer); pendingMatchEndTimer = null; }
             document.body.classList.add('epic-playing');
             if (dynamicBannerActive) hideDynamicBannerImmediate();
             if (window.isRecentScoreActive) cancelRecentScoreImmediate();
@@ -5512,6 +5940,17 @@
             document.body.classList.remove('epic-active', 'epic-playing');
             epicCooldownUntil = Date.now() + 900;
             flushPendingScores();
+
+            if (window.pendingMatchEndArgs) {
+                if (pendingMatchEndTimer) clearTimeout(pendingMatchEndTimer);
+                pendingMatchEndTimer = setTimeout(() => {
+                    pendingMatchEndTimer = null;
+                    if (!window.pendingMatchEndArgs || isEpicSequenceActive()) return;
+                    const a = window.pendingMatchEndArgs;
+                    window.pendingMatchEndArgs = null;
+                    applyMatchEndBanner(true, a.leftName, a.rightName, a.ls, a.rs, a.leftColor, a.rightColor, a.matchResultStr);
+                }, 650);
+            }
         }
 
         function playEpicAnimation(eventType) {
@@ -5931,6 +6370,7 @@
         }
 
         function isBasicMatchNotStarted(data, leftScore, rightScore, raidClockStr) {
+            if (!data || data.is_tie_break === true) return false;
             const matchState = parseInt(data.matchState, 10) || 0;
             const raidClock  = parseInt(raidClockStr, 10);
             const raidStarted = !isNaN(raidClock) && raidClock > 0 && raidClock < 30;
@@ -5938,6 +6378,7 @@
         }
 
         function handleRemoteToss(data, leftScore, rightScore, raidClockStr) {
+            if (!data || data.is_tie_break === true) return;
             const overlayScreen  = String(data.overlay_screen || data.currentOverlayScreen || '').trim().toLowerCase();
             const isTossScreen   = overlayScreen === 'toss';
             const isOtherOverlay = (overlayScreen === 'team_stats' || !!resolveTournamentScreenView(overlayScreen));
@@ -6112,6 +6553,7 @@
         }
 
         function handleMatchIntroScreen(data, leftScore, rightScore, raidClockStr) {
+            if (!data || data.is_tie_break === true || tieBreakCycle.active) return;
             if (remoteTossActive || remoteTossGraceTimer) return;
             const overlayScreen = String(data.overlay_screen || data.currentOverlayScreen || '').trim().toLowerCase();
             const overlayOpen = overlayScreen.length > 0 && overlayScreen !== 'none' && overlayScreen !== 'null' && overlayScreen !== 'toss';
@@ -6151,6 +6593,297 @@
                 matchIntroState.suspendedForOverlay = false;
                 if (preMatchCycle.currentState === 'intro') showMatchIntro(data);
                 else if (preMatchCycle.currentState === 'toss') showTossScreen();
+            }
+        }
+
+        // ============================================================
+        // TIE-BREAK & GOLDEN RAID PRE-START CYCLE (BANNER <-> RULES)
+        // ============================================================
+        const TIE_BREAK_RULES = [
+            '<strong>5 Alternating Raids Each:</strong> Both teams take 5 alternating raids — 5 different raiders, one raid each.',
+            '<strong>All 7 Players Stay on Mat:</strong> No player leaves the court, no revivals, and no All-Out points apply.',
+            '<strong>Baulk Line = Bonus Line:</strong> Crossing the Baulk line automatically earns 1 Bonus Point for the raider.',
+            '<strong>Every Raid is Do-or-Die:</strong> Scoring is mandatory on every raid — empty raids are not allowed.',
+            '<strong>No Super Tackles:</strong> Tackling the raider awards 1 point to the defending team.',
+            '<strong>Still Tied After 5 Raids?</strong> Match advances to a sudden-death <strong>Golden Raid</strong> via fresh coin toss.'
+        ];
+
+        const GOLDEN_RAID_RULES = [
+            '<strong>Fresh Coin Toss:</strong> A fresh coin toss decides which team attempts the first Golden Raid.',
+            '<strong>7 Players &amp; Baulk = Bonus:</strong> All 7 defenders remain on court and the Baulk line acts as the Bonus line.',
+            '<strong>Sudden-Death Decider:</strong> The team leading after the Golden Raid wins the knockout match immediately.',
+            '<strong>Still Level (e.g. Bonus + Tackle)?</strong> The opponent receives one reply Golden Raid to break the tie.',
+            '<strong>Still Tied After Both Golden Raids?</strong> A final <strong>Coin Toss</strong> officially crowns the knockout winner.'
+        ];
+
+        const tieBreakCycle = {
+            active: false,
+            mode: '',            // 'tiebreak' | 'golden'
+            currentView: 'none', // 'banner' | 'rules'
+            timeRemaining: 0,
+            lastTickTime: 0,
+            rafId: null,
+            suspendedForOverlay: false,
+            activeBlobUrl: ''
+        };
+
+        function countCompletedTbDots(arrRaw) {
+            const arr = Array.isArray(arrRaw) ? arrRaw : (arrRaw ? Object.values(arrRaw) : []);
+            return arr.filter(v => {
+                const s = String(v || '').toUpperCase();
+                return s === 'GREEN' || s === 'RED';
+            }).length;
+        }
+
+        function getTbGifUrl(mode) {
+            const key = (mode === 'golden') ? 'goldenraid' : 'tiebreak';
+            const fallback = (mode === 'golden') ? 'images/golden-raid.gif' : 'images/tie-break.gif';
+            if (window.epicGifBlobs && window.epicGifBlobs[key]) {
+                if (tieBreakCycle.activeBlobUrl) {
+                    try { URL.revokeObjectURL(tieBreakCycle.activeBlobUrl); } catch (_) {}
+                }
+                tieBreakCycle.activeBlobUrl = URL.createObjectURL(window.epicGifBlobs[key]);
+                return tieBreakCycle.activeBlobUrl;
+            }
+            return fallback;
+        }
+
+        function renderTieBreakBannerUI(mode, data) {
+            const tossOverlay  = document.getElementById('toss-result-overlay');
+            const tossContent  = document.getElementById('toss-main-content');
+            const promoContent = document.getElementById('app-promo-content');
+            const winnerBox    = document.getElementById('toss-winner-box');
+            const coinGif      = document.getElementById('toss-coin-gif');
+            const choiceText   = document.getElementById('toss-choice-text');
+            const subText      = document.getElementById('toss-sub-text');
+            if (!tossOverlay) return;
+
+            if (promoCycleInterval) {
+                clearInterval(promoCycleInterval);
+                promoCycleInterval = null;
+            }
+            showingPromo = false;
+            if (promoContent) { promoContent.style.opacity = '0'; promoContent.style.display = 'none'; }
+            if (tossContent)  { tossContent.style.display = 'flex'; tossContent.style.opacity = '1'; }
+            if (winnerBox)    winnerBox.classList.add('hidden');
+
+            tossOverlay.classList.remove('tb-theme-tiebreak', 'tb-theme-golden');
+            tossOverlay.classList.add(mode === 'golden' ? 'tb-theme-golden' : 'tb-theme-tiebreak');
+
+            const gifUrl = getTbGifUrl(mode);
+            if (coinGif) {
+                coinGif.src = gifUrl;
+                coinGif.style.display = 'inline-block';
+                coinGif.classList.add('show');
+            }
+
+            if (mode === 'golden') {
+                if (choiceText) choiceText.innerText = 'GOLDEN RAID COMING UP NEXT';
+                if (subText)    subText.innerText    = 'SUDDEN DEATH DECIDER  •  STARTING SOON...';
+            } else {
+                if (choiceText) choiceText.innerText = 'TIE BREAK COMING UP NEXT';
+                if (subText)    subText.innerText    = '5 ALTERNATING RAIDS EACH  •  STARTING SOON...';
+            }
+        }
+
+        function renderTieBreakRulesUI(mode, data) {
+            const overlay   = document.getElementById('match-intro-overlay');
+            const rulesIcon = document.getElementById('mi-rules-icon');
+            const titleEl   = document.getElementById('mi-rules-title');
+            const listEl    = document.getElementById('mi-rules-list');
+            const subEl     = document.getElementById('mi-sub-bar');
+            const lBarEl    = document.getElementById('mi-left-bar-name');
+            const rBarEl    = document.getElementById('mi-right-bar-name');
+            if (!overlay || !listEl) return;
+
+            const leftName   = String((data && data.left_name)  || 'TEAM A').trim().toUpperCase();
+            const rightName  = String((data && data.right_name) || 'TEAM B').trim().toUpperCase();
+            const leftColor  = (data && (data.leftColor  || data.left_color))  || '#228B22';
+            const rightColor = (data && (data.rightColor || data.right_color)) || '#1976D2';
+
+            overlay.style.setProperty('--mi-left-color', leftColor);
+            overlay.style.setProperty('--mi-right-color', rightColor);
+            if (lBarEl) lBarEl.textContent = leftName;
+            if (rBarEl) rBarEl.textContent = rightName;
+
+            overlay.classList.add('tb-rules-mode');
+            overlay.classList.remove('tb-rules-tiebreak', 'tb-rules-golden');
+            overlay.classList.add(mode === 'golden' ? 'tb-rules-golden' : 'tb-rules-tiebreak');
+
+            if (rulesIcon) rulesIcon.src = getTbGifUrl(mode);
+            if (titleEl)   titleEl.textContent = (mode === 'golden') ? 'GOLDEN RAID RULES' : 'TIE-BREAKER RULES';
+            if (subEl)     subEl.textContent   = (mode === 'golden')
+                ? 'SUDDEN DEATH  •  FRESH COIN TOSS DECIDER'
+                : 'PKL 5-RAID SHOOTOUT  •  KNOCKOUT DECIDER';
+
+            const rules = (mode === 'golden') ? GOLDEN_RAID_RULES : TIE_BREAK_RULES;
+            listEl.innerHTML = rules.map((html, idx) => {
+                const spanFull = (rules.length % 2 === 1 && idx === rules.length - 1) ? ' span-full' : '';
+                return `
+                    <li class="mi-rule-item${spanFull}">
+                        <span class="mi-rule-bullet">${idx + 1}</span>
+                        <span class="mi-rule-copy">${html}</span>
+                    </li>`;
+            }).join('');
+        }
+
+        function showTieBreakBannerView(mode, data) {
+            const miOverlay   = document.getElementById('match-intro-overlay');
+            const tossOverlay = document.getElementById('toss-result-overlay');
+
+            if (miOverlay && miOverlay.classList.contains('show')) {
+                miOverlay.classList.remove('show');
+                miOverlay.classList.add('exit');
+                setTimeout(() => miOverlay.classList.remove('exit'), 450);
+            }
+
+            renderTieBreakBannerUI(mode, data);
+            if (tossOverlay) {
+                tossOverlay.classList.remove('exit', 'show');
+                void tossOverlay.offsetWidth;
+                tossOverlay.classList.add('show');
+            }
+            tieBreakCycle.currentView = 'banner';
+            updateMainStageVisibility();
+        }
+
+        function showTieBreakRulesView(mode, data) {
+            const tossOverlay = document.getElementById('toss-result-overlay');
+            const miOverlay   = document.getElementById('match-intro-overlay');
+
+            if (tossOverlay && tossOverlay.classList.contains('show')) {
+                tossOverlay.classList.remove('show');
+                tossOverlay.classList.add('exit');
+            }
+
+            renderTieBreakRulesUI(mode, data);
+            if (miOverlay) {
+                miOverlay.classList.remove('exit', 'show');
+                void miOverlay.offsetWidth;
+                miOverlay.classList.add('show');
+            }
+            tieBreakCycle.currentView = 'rules';
+            updateMainStageVisibility();
+        }
+
+        function tickTieBreakCycle(timestamp) {
+            if (!tieBreakCycle.active) return;
+            if (!tieBreakCycle.lastTickTime) tieBreakCycle.lastTickTime = timestamp;
+            const delta = timestamp - tieBreakCycle.lastTickTime;
+            tieBreakCycle.lastTickTime = timestamp;
+
+            if (!tieBreakCycle.suspendedForOverlay) {
+                tieBreakCycle.timeRemaining -= delta;
+            }
+
+            if (tieBreakCycle.timeRemaining <= 0) {
+                const latest = window.latestMatchData || {};
+                if (tieBreakCycle.currentView === 'banner') {
+                    showTieBreakRulesView(tieBreakCycle.mode, latest);
+                    tieBreakCycle.timeRemaining = 12000;
+                } else {
+                    showTieBreakBannerView(tieBreakCycle.mode, latest);
+                    tieBreakCycle.timeRemaining = 8000;
+                }
+            }
+            tieBreakCycle.rafId = requestAnimationFrame(tickTieBreakCycle);
+        }
+
+        function stopTieBreakCycle() {
+            if (tieBreakCycle.rafId) {
+                cancelAnimationFrame(tieBreakCycle.rafId);
+                tieBreakCycle.rafId = null;
+            }
+            const wasActive = tieBreakCycle.active;
+            tieBreakCycle.active = false;
+            tieBreakCycle.mode = '';
+            tieBreakCycle.currentView = 'none';
+            tieBreakCycle.suspendedForOverlay = false;
+
+            const tossOverlay = document.getElementById('toss-result-overlay');
+            const coinGif     = document.getElementById('toss-coin-gif');
+            const miOverlay   = document.getElementById('match-intro-overlay');
+
+            if (tossOverlay) {
+                tossOverlay.classList.remove('tb-theme-tiebreak', 'tb-theme-golden', 'show', 'exit');
+            }
+            if (coinGif && wasActive) {
+                coinGif.classList.remove('show');
+                coinGif.style.display = 'none';
+                coinGif.dataset.blobReady = '';
+                coinGif.src = 'images/coin-animation.webp';
+            }
+            if (miOverlay && miOverlay.classList.contains('tb-rules-mode')) {
+                miOverlay.classList.remove('show', 'exit', 'tb-rules-mode', 'tb-rules-tiebreak', 'tb-rules-golden');
+            }
+            if (wasActive) updateMainStageVisibility();
+        }
+
+        function handleTieBreakCycle(data, raidClockStr) {
+            if (!data || data.is_tie_break !== true) {
+                if (tieBreakCycle.active) stopTieBreakCycle();
+                return;
+            }
+
+            const phase      = parseInt(data.tie_break_phase, 10) || 1;
+            const leftDone   = countCompletedTbDots(data.tie_break_left_dots);
+            const rightDone  = countCompletedTbDots(data.tie_break_right_dots);
+            const ls         = parseInt(data.leftScore  ?? data.left_score  ?? 0, 10) || 0;
+            const rs         = parseInt(data.rightScore ?? data.right_score ?? 0, 10) || 0;
+            const raidClk    = parseInt(raidClockStr, 10);
+            const raidActive = !isNaN(raidClk) && raidClk > 0 && raidClk < 30;
+
+            let desiredMode = '';
+            if (phase === 1 && leftDone === 0 && rightDone === 0 && !raidActive) {
+                desiredMode = 'tiebreak';
+            } else if (phase === 1 && leftDone >= 5 && rightDone >= 5 && ls === rs && !raidActive) {
+                desiredMode = 'golden';
+            } else if (phase === 2 && leftDone === 0 && rightDone === 0 && !raidActive) {
+                desiredMode = 'golden';
+            }
+
+            if (!desiredMode) {
+                if (tieBreakCycle.active) stopTieBreakCycle();
+                return;
+            }
+
+            const overlayScreen = String(data.overlay_screen || data.currentOverlayScreen || '').trim().toLowerCase();
+            const otherOverlayOpen =
+                overlayScreen.length > 0 &&
+                overlayScreen !== 'none' &&
+                overlayScreen !== 'null' &&
+                overlayScreen !== 'toss';
+
+            if (otherOverlayOpen) {
+                if (tieBreakCycle.active && !tieBreakCycle.suspendedForOverlay) {
+                    tieBreakCycle.suspendedForOverlay = true;
+                    document.getElementById('toss-result-overlay')?.classList.remove('show');
+                    document.getElementById('match-intro-overlay')?.classList.remove('show');
+                    updateMainStageVisibility();
+                }
+                return;
+            }
+
+            if (!tieBreakCycle.active || tieBreakCycle.mode !== desiredMode) {
+                if (tieBreakCycle.rafId) cancelAnimationFrame(tieBreakCycle.rafId);
+                tieBreakCycle.active = true;
+                tieBreakCycle.mode = desiredMode;
+                tieBreakCycle.suspendedForOverlay = false;
+                tieBreakCycle.timeRemaining = 8000;
+                tieBreakCycle.lastTickTime = performance.now();
+
+                showTieBreakBannerView(desiredMode, data);
+                tieBreakCycle.rafId = requestAnimationFrame(tickTieBreakCycle);
+                return;
+            }
+
+            if (tieBreakCycle.suspendedForOverlay) {
+                tieBreakCycle.suspendedForOverlay = false;
+                tieBreakCycle.lastTickTime = performance.now();
+                if (tieBreakCycle.currentView === 'rules') showTieBreakRulesView(desiredMode, data);
+                else showTieBreakBannerView(desiredMode, data);
+            } else if (tieBreakCycle.currentView === 'rules') {
+                renderTieBreakRulesUI(desiredMode, data);
             }
         }
 
