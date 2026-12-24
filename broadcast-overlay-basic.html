@@ -3313,6 +3313,327 @@
             opacity: 1;
         }
 
+        /* ============================================================
+           TOURNAMENT FINAL CHAMPION BANNER — TROPHIES, SLIDER & FX
+           ============================================================ */
+
+        /* 1. Outer Continuous Celebration Layer Behind Victory Banner */
+        .me-champ-outer-fx {
+            position: absolute;
+            bottom: 34px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1460px;
+            height: 230px;
+            z-index: 9;
+            pointer-events: none;
+            display: none;
+            overflow: visible;
+        }
+        .me-champ-outer-fx.active {
+            display: block;
+        }
+        .me-champ-halo {
+            position: absolute;
+            left: 50%;
+            bottom: 6px;
+            transform: translateX(-50%);
+            width: 92%;
+            height: 118px;
+            border-radius: 50%;
+            background: radial-gradient(
+                ellipse at center,
+                rgba(253, 224, 71, 0.55) 0%,
+                rgba(245, 158, 11, 0.30) 42%,
+                rgba(245, 158, 11, 0) 76%
+            );
+            filter: blur(18px);
+            animation: champHaloPulse 2.6s ease-in-out infinite alternate;
+        }
+        @keyframes champHaloPulse {
+            from { opacity: 0.65; transform: translateX(-50%) scaleX(0.96) scaleY(0.94); }
+            to   { opacity: 1;    transform: translateX(-50%) scaleX(1.04) scaleY(1.08); }
+        }
+        .me-champ-outer-particle {
+            position: absolute;
+            bottom: 24px;
+            opacity: 0;
+            will-change: transform, opacity;
+            animation: champOuterRise var(--dur, 4.2s) ease-out var(--delay, 0s) infinite;
+        }
+        .me-champ-outer-particle.star {
+            width: var(--sz, 12px);
+            height: var(--sz, 12px);
+            background: radial-gradient(circle, #FFFBEB 0%, #FDE047 45%, #F59E0B 100%);
+            clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.95));
+        }
+        .me-champ-outer-particle.ribbon {
+            width: var(--sz, 9px);
+            height: calc(var(--sz, 9px) * 1.9);
+            border-radius: 2px;
+            background: var(--pcol, linear-gradient(180deg, #FFFBEB, #F59E0B));
+            box-shadow: 0 0 8px rgba(253, 224, 71, 0.7);
+        }
+        .me-champ-outer-particle.spark {
+            width: var(--sz, 6px);
+            height: var(--sz, 6px);
+            border-radius: 50%;
+            background: #FEF9C3;
+            box-shadow: 0 0 10px #FDE047, 0 0 18px #F59E0B;
+        }
+        @keyframes champOuterRise {
+            0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.45); opacity: 0; }
+            16%  { opacity: 0.95; }
+            72%  { opacity: 0.85; }
+            100% { transform: translate3d(var(--dx, 0px), var(--dy, -155px), 0) rotate(var(--rot, 240deg)) scale(1.05); opacity: 0; }
+        }
+
+        /* 2. Champion Victory Banner Shell & Inner Background Celebration */
+        .match-end-row.champion-mode {
+            height: 104px;
+            padding: 5px;
+            background: linear-gradient(90deg, #B45309 0%, #FEF08A 22%, #F59E0B 48%, #FFFBEB 65%, #D97706 84%, #FEF08A 100%);
+            box-shadow: 0 0 42px rgba(253, 224, 71, 0.65);
+        }
+        .match-end-inner {
+            position: relative;
+            overflow: hidden;
+        }
+        .match-end-row.champion-mode .match-end-inner {
+            flex-direction: row;
+            gap: 28px;
+            padding: 0 84px;
+            background: linear-gradient(
+                180deg,
+                color-mix(in srgb, var(--winner-color, #14141F) 76%, #F59E0B 24%) 0%,
+                color-mix(in srgb, var(--winner-color, #14141F) 86%, #1A0D02 14%) 54%,
+                color-mix(in srgb, var(--winner-color, #14141F) 65%, #090502 35%) 100%
+            );
+            box-shadow:
+                inset 0 0 38px rgba(253, 224, 71, 0.35),
+                inset 0 2px 0 rgba(255, 251, 235, 0.45),
+                0 0 48px rgba(245, 158, 11, 0.55);
+        }
+
+        /* Inner Background Celebration FX Layer (Sunburst Rays + Sheen + Floating Glints) */
+        .me-champ-bg-fx {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .match-end-row.champion-mode .me-champ-bg-fx {
+            display: block;
+        }
+        .me-champ-rays {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 1400px;
+            height: 1400px;
+            margin-left: -700px;
+            margin-top: -700px;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(253, 224, 71, 0.22) 0deg 9deg,
+                rgba(253, 224, 71, 0) 9deg 22.5deg
+            );
+            opacity: 0.65;
+            mix-blend-mode: screen;
+            animation: champRaysSpin 22s linear infinite;
+        }
+        @keyframes champRaysSpin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        .me-champ-sheen {
+            position: absolute;
+            top: -30%;
+            left: -25%;
+            width: 24%;
+            height: 160%;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(254, 249, 195, 0.32) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-24deg);
+            animation: champSheenSweep 3.4s ease-in-out infinite;
+        }
+        @keyframes champSheenSweep {
+            0%   { left: -30%; opacity: 0; }
+            15%  { opacity: 1; }
+            60%  { left: 118%; opacity: 1; }
+            100% { left: 118%; opacity: 0; }
+        }
+        .me-champ-inner-particles {
+            position: absolute;
+            inset: 0;
+        }
+        .me-inner-glint {
+            position: absolute;
+            bottom: -10px;
+            opacity: 0;
+            will-change: transform, opacity;
+            animation: champInnerFloat var(--dur, 3.2s) linear var(--delay, 0s) infinite;
+        }
+        .me-inner-glint.star {
+            width: var(--sz, 10px);
+            height: var(--sz, 10px);
+            background: #FEF08A;
+            clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+            filter: drop-shadow(0 0 6px #FDE047);
+        }
+        .me-inner-glint.dot {
+            width: var(--sz, 6px);
+            height: var(--sz, 6px);
+            border-radius: 50%;
+            background: #FFFBEB;
+            box-shadow: 0 0 8px #FDE047;
+        }
+        @keyframes champInnerFloat {
+            0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5); opacity: 0; }
+            20%  { opacity: 0.9; }
+            80%  { opacity: 0.75; }
+            100% { transform: translate3d(var(--dx, 12px), -118px, 0) rotate(180deg) scale(1); opacity: 0; }
+        }
+
+        /* 3. Animated Far-Left & Far-Right Trophies */
+        .me-champ-trophy {
+            display: none;
+            position: relative;
+            z-index: 3;
+            width: 66px;
+            height: 66px;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+        }
+        .match-end-row.champion-mode .me-champ-trophy {
+            display: flex;
+        }
+        .me-champ-trophy svg {
+            width: 58px;
+            height: 58px;
+            filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.95)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+        }
+        .me-champ-trophy.left svg {
+            animation: champTrophyBobL 2.2s ease-in-out infinite;
+        }
+        .me-champ-trophy.right svg {
+            animation: champTrophyBobR 2.2s ease-in-out infinite;
+        }
+        @keyframes champTrophyBobL {
+            0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+            50%      { transform: translateY(-6px) rotate(6deg) scale(1.09); }
+        }
+        @keyframes champTrophyBobR {
+            0%, 100% { transform: translateY(0) rotate(6deg) scale(1); }
+            50%      { transform: translateY(-6px) rotate(-6deg) scale(1.09); }
+        }
+        .me-champ-trophy::before,
+        .me-champ-trophy::after {
+            content: '';
+            position: absolute;
+            width: 11px;
+            height: 11px;
+            background: #FFFBEB;
+            clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+            filter: drop-shadow(0 0 6px #FDE047);
+            animation: champStarTwinkle 1.6s ease-in-out infinite;
+        }
+        .me-champ-trophy::before { top: 2px; left: 4px; animation-delay: 0s; }
+        .me-champ-trophy::after  { top: 8px; right: 2px; width: 9px; height: 9px; animation-delay: 0.8s; }
+        @keyframes champStarTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.55) rotate(0deg); }
+            50%      { opacity: 1;    transform: scale(1.15) rotate(45deg); }
+        }
+
+        /* 4. Vertical Auto-Rotating Text Stage (Same Slide-Up / Enter-From-Bottom Engine) */
+        .me-rotator-stage {
+            position: relative;
+            z-index: 3;
+            display: grid;
+            grid-template-areas: "slot";
+            align-items: center;
+            justify-items: center;
+            height: 100%;
+            overflow: hidden;
+        }
+        .me-slide {
+            grid-area: slot;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            width: 100%;
+            transform: translateY(0);
+            opacity: 1;
+            transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.34s ease;
+            will-change: transform, opacity;
+        }
+        .me-slide.out {
+            transform: translateY(-130%);
+            opacity: 0;
+        }
+        .me-slide.below {
+            transform: translateY(130%);
+            opacity: 0;
+            transition: none !important;
+        }
+        #me-slide-champion {
+            display: none;
+        }
+        .match-end-row.champion-mode #me-slide-champion {
+            display: flex;
+        }
+        .me-champ-kicker {
+            font-family: 'Montserrat', 'Oswald', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 3.2px;
+            text-transform: uppercase;
+            color: #FEF08A;
+            text-shadow: 0 0 14px rgba(253, 224, 71, 0.85), 1px 2px 4px rgba(0, 0, 0, 0.95);
+            line-height: 1.05;
+            white-space: nowrap;
+            margin-top: 2px;
+        }
+        .me-champ-headline {
+            font-family: 'Mukta', 'Montserrat', sans-serif;
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #FFFFFF;
+            text-shadow: 2px 3px 8px rgba(0, 0, 0, 0.95), 0 0 18px rgba(253, 224, 71, 0.45);
+            line-height: 1.05;
+            white-space: nowrap;
+            margin-top: -4px;
+        }
+        .me-champ-word {
+            background: linear-gradient(180deg, #FFFBEB 0%, #FDE047 48%, #F59E0B 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.92));
+            margin-left: 10px;
+        }
+
+        /* Subtle Royal-Gold Accent on Center Info Bar During Final Victory */
+        .center-info-inner.champ-final-mode {
+            background: linear-gradient(to bottom, #B45309, #451A03) !important;
+        }
+        .center-info-inner.champ-final-mode #half-status {
+            color: #FEF08A;
+            text-shadow: 0 0 10px rgba(253, 224, 71, 0.8);
+        }
+
     </style>
 </head>
 <body>
@@ -3456,10 +3777,72 @@
 
         </div>
 
+       <!-- CONTINUOUS BEHIND-BANNER CHAMPIONSHIP CELEBRATION LAYER -->
+        <div id="me-champ-outer-fx" class="me-champ-outer-fx" aria-hidden="true">
+            <div class="me-champ-halo"></div>
+            <div id="me-champ-outer-particles"></div>
+        </div>
+
         <div id="match-end-row" class="match-end-row">
             <div class="match-end-inner" id="me-inner">
-                <div class="me-final-score" id="me-score">0 - 0</div>
-                <div class="me-result-text" id="me-result-text">TEAM A BEAT TEAM B</div>
+                <!-- INNER CHAMPIONSHIP BACKGROUND FX (SUNBURST + SHEEN + GLINTS) -->
+                <div class="me-champ-bg-fx" aria-hidden="true">
+                    <div class="me-champ-rays"></div>
+                    <div class="me-champ-sheen"></div>
+                    <div class="me-champ-inner-particles" id="me-champ-inner-particles"></div>
+                </div>
+
+                <!-- FAR-LEFT ANIMATED CHAMPIONSHIP TROPHY -->
+                <div class="me-champ-trophy left" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="champGoldL" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#FFFBEB"/>
+                                <stop offset="32%" stop-color="#FDE047"/>
+                                <stop offset="70%" stop-color="#F59E0B"/>
+                                <stop offset="100%" stop-color="#B45309"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M16 12 H48 V24 C48 34 41 41 32 42 C23 41 16 34 16 24 Z" fill="url(#champGoldL)" stroke="#FFFBEB" stroke-width="1.5"/>
+                        <path d="M16 16 H9 C9 25 12 31 19 32" fill="none" stroke="url(#champGoldL)" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M48 16 H55 C55 25 52 31 45 32" fill="none" stroke="url(#champGoldL)" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="28" y="41" width="8" height="10" rx="2" fill="url(#champGoldL)"/>
+                        <path d="M20 51 H44 L47 57 H17 Z" fill="url(#champGoldL)" stroke="#FFFBEB" stroke-width="1.2"/>
+                        <polygon points="32,17 34.4,22 39.8,22.7 35.8,26.5 36.8,31.8 32,29.2 27.2,31.8 28.2,26.5 24.2,22.7 29.6,22" fill="#FFFBEB" opacity="0.92"/>
+                    </svg>
+                </div>
+
+                <!-- VERTICAL SLIDER: FINAL SCORE/RESULT <-> CHAMPIONS -->
+                <div class="me-rotator-stage" id="me-rotator-stage">
+                    <div class="me-slide" id="me-slide-result">
+                        <div class="me-final-score" id="me-score">0 - 0</div>
+                        <div class="me-result-text" id="me-result-text">TEAM A BEAT TEAM B</div>
+                    </div>
+                    <div class="me-slide below" id="me-slide-champion">
+                        <div class="me-champ-kicker" id="me-champ-kicker">TOURNAMENT GRAND FINAL</div>
+                        <div class="me-champ-headline" id="me-champ-headline">TEAM A <span class="me-champ-word">CHAMPIONS</span></div>
+                    </div>
+                </div>
+
+                <!-- FAR-RIGHT ANIMATED CHAMPIONSHIP TROPHY -->
+                <div class="me-champ-trophy right" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="champGoldR" x1="1" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#FFFBEB"/>
+                                <stop offset="32%" stop-color="#FDE047"/>
+                                <stop offset="70%" stop-color="#F59E0B"/>
+                                <stop offset="100%" stop-color="#B45309"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M16 12 H48 V24 C48 34 41 41 32 42 C23 41 16 34 16 24 Z" fill="url(#champGoldR)" stroke="#FFFBEB" stroke-width="1.5"/>
+                        <path d="M16 16 H9 C9 25 12 31 19 32" fill="none" stroke="url(#champGoldR)" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M48 16 H55 C55 25 52 31 45 32" fill="none" stroke="url(#champGoldR)" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="28" y="41" width="8" height="10" rx="2" fill="url(#champGoldR)"/>
+                        <path d="M20 51 H44 L47 57 H17 Z" fill="url(#champGoldR)" stroke="#FFFBEB" stroke-width="1.2"/>
+                        <polygon points="32,17 34.4,22 39.8,22.7 35.8,26.5 36.8,31.8 32,29.2 27.2,31.8 28.2,26.5 24.2,22.7 29.6,22" fill="#FFFBEB" opacity="0.92"/>
+                    </svg>
+                </div>
             </div>
         </div>
 
@@ -5726,7 +6109,7 @@
                 statusEl.innerText = "MATCH TIED";
                 infoInner.classList.add('final-mode');
             } else if (matchOver) {
-                statusEl.innerText = "FULL TIME";
+                statusEl.innerText = championBannerState.active ? "CHAMPIONS" : "FULL TIME";
                 infoInner.classList.add('final-mode');
             } else if (isTieBreak) {
                 if (tbPhase === 2) {
@@ -5760,6 +6143,201 @@
             }
         }
 
+        // ============================================================
+        // TOURNAMENT FINAL CHAMPION BANNER CONTROLLER
+        // ============================================================
+        const championBannerState = {
+            active: false,
+            timer: null,
+            showingChampion: false,
+            fxPopulated: false,
+            lastSig: ''
+        };
+
+        function isTournamentFinalMatch(data) {
+            const d = data || window.latestMatchData || {};
+            const trnId   = String(d.tournament_id || d.tournamentId || '').trim();
+            const trnName = String(d.tournament_name || d.tournament || '').trim();
+            const cat     = String(d.match_category || '').trim();
+            if (!trnId && !trnName && !cat) return false;
+
+            const isStrictFinal = (str) => {
+                const s = String(str || '').trim().toLowerCase();
+                if (!s) return false;
+                if (s.includes('semi') || s.includes('quarter') || s.includes('3rd') || s.includes('third')) return false;
+                return s === 'final' || s === 'grand final' || /\bgrand\s+final\b/.test(s) || /\bfinal\b/.test(s);
+            };
+
+            const directFields = [
+                d.match_type,
+                d.tournament_match_stage,
+                d.match_stage,
+                d.stage
+            ];
+            for (const f of directFields) {
+                if (isStrictFinal(f)) return true;
+            }
+            if (cat.includes('•')) {
+                if (isStrictFinal(cat.split('•').pop())) return true;
+            }
+            if (typeof resolveTournamentMatchInfo === 'function') {
+                const info = resolveTournamentMatchInfo(d);
+                if (info && (info.showTrophy === true || isStrictFinal(info.text))) return true;
+            }
+            return false;
+        }
+
+        function resolveChampionTournamentLabel(data) {
+            const d = data || window.latestMatchData || {};
+            const trnId = String(d.tournament_id || d.tournamentId || '').trim();
+            const cachedName = (typeof trnCache !== 'undefined' && trnCache.id === trnId && trnCache.data && trnCache.data.name)
+                ? String(trnCache.data.name).trim() : '';
+            const raw = cachedName || String(d.tournament_name || d.tournament || '').trim();
+            if (raw) {
+                const clean = raw.length > 34 ? (raw.slice(0, 33).trim() + '…') : raw;
+                return `${clean.toUpperCase()}  •  GRAND FINAL`;
+            }
+            return 'TOURNAMENT GRAND FINAL';
+        }
+
+        function buildChampionParticlesOnce(winnerColor) {
+            if (championBannerState.fxPopulated) return;
+            championBannerState.fxPopulated = true;
+
+            const innerHost = document.getElementById('me-champ-inner-particles');
+            const outerHost = document.getElementById('me-champ-outer-particles');
+
+            // 1. Inner Banner Floating Golden Stars & Sparkle Dots (Full Banner Width)
+            if (innerHost) {
+                innerHost.innerHTML = '';
+                for (let i = 0; i < 24; i++) {
+                    const el = document.createElement('span');
+                    el.className = 'me-inner-glint ' + (i % 2 === 0 ? 'star' : 'dot');
+                    el.style.left = (4 + (i * 4) + (Math.random() * 2.5)).toFixed(1) + '%';
+                    el.style.setProperty('--sz', (i % 2 === 0 ? (8 + Math.random() * 6) : (4 + Math.random() * 4)).toFixed(1) + 'px');
+                    el.style.setProperty('--dx', ((Math.random() * 34) - 17).toFixed(0) + 'px');
+                    el.style.setProperty('--dur', (2.4 + Math.random() * 2.2).toFixed(2) + 's');
+                    el.style.setProperty('--delay', (-Math.random() * 4.5).toFixed(2) + 's');
+                    innerHost.appendChild(el);
+                }
+            }
+
+            // 2. Behind-Banner Continuous Fountain of Golden Stars, Ribbons & Embers
+            if (outerHost) {
+                outerHost.innerHTML = '';
+                const ribbonPalettes = [
+                    'linear-gradient(180deg, #FFFBEB, #FDE047)',
+                    'linear-gradient(180deg, #FDE047, #F59E0B)',
+                    `linear-gradient(180deg, #FFFFFF, ${winnerColor || '#F59E0B'})`,
+                    'linear-gradient(180deg, #FEF08A, #D97706)'
+                ];
+                for (let i = 0; i < 32; i++) {
+                    const p = document.createElement('span');
+                    const kind = (i % 3 === 0) ? 'star' : ((i % 3 === 1) ? 'ribbon' : 'spark');
+                    p.className = 'me-champ-outer-particle ' + kind;
+                    p.style.left = (6 + (i * 2.8) + (Math.random() * 2)).toFixed(1) + '%';
+                    p.style.setProperty('--sz', (kind === 'star' ? (10 + Math.random() * 8) : (kind === 'ribbon' ? (7 + Math.random() * 4) : (5 + Math.random() * 4))).toFixed(1) + 'px');
+                    p.style.setProperty('--dx', ((Math.random() * 90) - 45).toFixed(0) + 'px');
+                    p.style.setProperty('--dy', (-105 - Math.random() * 105).toFixed(0) + 'px');
+                    p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 220)).toFixed(0) + 'deg');
+                    p.style.setProperty('--dur', (3.0 + Math.random() * 2.6).toFixed(2) + 's');
+                    p.style.setProperty('--delay', (-Math.random() * 5.2).toFixed(2) + 's');
+                    if (kind === 'ribbon') {
+                        p.style.setProperty('--pcol', ribbonPalettes[i % ribbonPalettes.length]);
+                    }
+                    outerHost.appendChild(p);
+                }
+            }
+        }
+
+        function startChampionBannerMode(winnerName, winnerColor, data) {
+            const meRow       = document.getElementById('match-end-row');
+            const outerFx     = document.getElementById('me-champ-outer-fx');
+            const infoInner   = document.getElementById('center-info-inner');
+            const statusEl    = document.getElementById('half-status');
+            const kickerEl    = document.getElementById('me-champ-kicker');
+            const headlineEl  = document.getElementById('me-champ-headline');
+            const slideResult = document.getElementById('me-slide-result');
+            const slideChamp  = document.getElementById('me-slide-champion');
+            if (!meRow || !slideResult || !slideChamp) return;
+
+            const safeWinner = String(winnerName || 'CHAMPION').trim().toUpperCase();
+            const kickerText = resolveChampionTournamentLabel(data);
+            const sig = `${safeWinner}|${kickerText}|${winnerColor}`;
+
+            if (kickerEl) kickerEl.textContent = kickerText;
+            if (headlineEl) {
+                headlineEl.innerHTML = `${escapeHtml(safeWinner)} <span class="me-champ-word">CHAMPIONS</span>`;
+            }
+
+            meRow.classList.add('champion-mode');
+            if (outerFx) outerFx.classList.add('active');
+            if (infoInner) infoInner.classList.add('champ-final-mode');
+            if (statusEl) statusEl.innerText = 'CHAMPIONS';
+
+            buildChampionParticlesOnce(winnerColor);
+
+            if (championBannerState.active && championBannerState.lastSig === sig) return;
+            championBannerState.lastSig = sig;
+
+            if (!championBannerState.active) {
+                championBannerState.active = true;
+                championBannerState.showingChampion = false;
+
+                // Start on Slide 1 (Final Score + BEAT), Slide 2 parked cleanly below
+                slideResult.classList.remove('out', 'below');
+                slideChamp.classList.remove('out');
+                slideChamp.classList.add('below');
+
+                if (championBannerState.timer) clearInterval(championBannerState.timer);
+                championBannerState.timer = setInterval(() => {
+                    if (!championBannerState.active) return;
+                    const outgoing = championBannerState.showingChampion ? slideChamp : slideResult;
+                    const incoming = championBannerState.showingChampion ? slideResult : slideChamp;
+
+                    // Identical vertical slide-up / enter-from-bottom transition as location <-> stage rotator
+                    incoming.classList.remove('out');
+                    incoming.classList.add('below');
+                    void incoming.offsetWidth;
+                    outgoing.classList.remove('below');
+                    outgoing.classList.add('out');
+                    incoming.classList.remove('below');
+
+                    championBannerState.showingChampion = !championBannerState.showingChampion;
+                }, 4800);
+            }
+        }
+
+        function stopChampionBannerMode() {
+            if (championBannerState.timer) {
+                clearInterval(championBannerState.timer);
+                championBannerState.timer = null;
+            }
+            championBannerState.active = false;
+            championBannerState.showingChampion = false;
+            championBannerState.fxPopulated = false;
+            championBannerState.lastSig = '';
+
+            const meRow       = document.getElementById('match-end-row');
+            const outerFx     = document.getElementById('me-champ-outer-fx');
+            const infoInner   = document.getElementById('center-info-inner');
+            const slideResult = document.getElementById('me-slide-result');
+            const slideChamp  = document.getElementById('me-slide-champion');
+            const innerHost   = document.getElementById('me-champ-inner-particles');
+            const outerHost   = document.getElementById('me-champ-outer-particles');
+
+            if (meRow) meRow.classList.remove('champion-mode');
+            if (outerFx) outerFx.classList.remove('active');
+            if (infoInner) infoInner.classList.remove('champ-final-mode');
+            if (slideResult) slideResult.classList.remove('out', 'below');
+            if (slideChamp) {
+                slideChamp.classList.remove('out');
+                slideChamp.classList.add('below');
+            }
+            if (innerHost) innerHost.innerHTML = '';
+            if (outerHost) outerHost.innerHTML = '';
+        }
+
         function applyMatchEndBanner(isOver, leftName, rightName, ls, rs, leftColor, rightColor, matchResultStr = '') {
             const meRow = document.getElementById('match-end-row');
             const mainRow = document.getElementById('main-row');
@@ -5771,6 +6349,7 @@
             if (!isOver) {
                 window.pendingMatchEndArgs = null;
                 if (pendingMatchEndTimer) { clearTimeout(pendingMatchEndTimer); pendingMatchEndTimer = null; }
+                stopChampionBannerMode();
                 if (lastMatchOver) {
                     mainRow.style.display = '';
                     topBars.style.display = '';
@@ -5821,21 +6400,30 @@
             let scoreText = `${ls} - ${rs}`, resultText = `${leftName} TIED WITH ${rightName}`;
             let hasWinner = false;
 
+            let winnerTeamName = '';
             if (ls > rs) {
                 winnerColor = leftColor; winnerSoft = darkenColor(leftColor, 20) + '66';
+                scoreText = `${ls} - ${rs}`;
                 resultText = `${leftName} BEAT ${rightName}`;
+                winnerTeamName = leftName;
                 hasWinner = true;
             } else if (rs > ls) {
                 winnerColor = rightColor; winnerSoft = darkenColor(rightColor, 20) + '66';
-                scoreText = `${rs} - ${ls}`; resultText = `${rightName} BEAT ${leftName}`;
+                scoreText = `${rs} - ${ls}`;
+                resultText = `${rightName} BEAT ${leftName}`;
+                winnerTeamName = rightName;
                 hasWinner = true;
             } else if (coinTossWinnerSide === 'left') {
                 winnerColor = leftColor; winnerSoft = darkenColor(leftColor, 20) + '66';
+                scoreText = `${ls} - ${rs}`;
                 resultText = `${leftName} WINS BY COIN TOSS`;
+                winnerTeamName = leftName;
                 hasWinner = true;
             } else if (coinTossWinnerSide === 'right') {
                 winnerColor = rightColor; winnerSoft = darkenColor(rightColor, 20) + '66';
+                scoreText = `${ls} - ${rs}`;
                 resultText = `${rightName} WINS BY COIN TOSS`;
+                winnerTeamName = rightName;
                 hasWinner = true;
             }
 
@@ -5844,6 +6432,13 @@
             const inner = document.getElementById('me-inner');
             inner.style.setProperty('--winner-color', winnerColor);
             inner.style.setProperty('--winner-color-soft', winnerSoft);
+
+            // Activate Full Tournament Champion Banner ONLY for Tournament Finals with a confirmed winner
+            if (hasWinner && isTournamentFinalMatch(window.latestMatchData)) {
+                startChampionBannerMode(winnerTeamName, winnerColor, window.latestMatchData);
+            } else {
+                stopChampionBannerMode();
+            }
 
             // Fire default firecrackers + victory audio ONLY when there is a winner (never when tied)
             if (hasWinner && !lastCelebratedMatchWin) {
