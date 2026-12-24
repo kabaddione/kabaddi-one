@@ -1035,7 +1035,8 @@
         .mi-logo-frame { position: relative; width: 470px; height: 300px; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(0, 0, 0, 0.38) 100%); border: 2px solid rgba(150, 210, 255, 0.35); box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 42px rgba(120, 80, 255, 0.35); }
         .mi-logo-frame::before { content: ''; position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 70px var(--mi-team-color, #4A9EFF); opacity: 0.5; pointer-events: none; z-index: 2; }
         .mi-logo-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 8, 30, 0.85) 0%, rgba(10, 8, 30, 0) 58%); pointer-events: none; z-index: 3; }
-        .mi-logo-frame img { width: 100%; height: 100%; object-fit: contain; object-position: center; z-index: 1; }
+        .mi-logo-frame img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; z-index: 1; }
+        .mi-logo-frame img.is-team-logo { object-position: center center; padding: 18px; box-sizing: border-box; }
         .mi-team-left  .mi-logo-frame { --mi-team-color: var(--mi-left-color); }
         .mi-team-right .mi-logo-frame { --mi-team-color: var(--mi-right-color); }
 
@@ -6142,20 +6143,83 @@
             return formatMatchDate(new Date());
         }
 
-        // Safe team logo loader: uses uploaded logo if valid, else falls back to player_profile_starting.png
-        function applyTeamLogoSafe(imgId, logoData) {
+        function isValidImgUri(uri) {
+            const s = String(uri || '').trim();
+            return s.startsWith('data:image') || /^https?:\/\//i.test(s);
+        }
+
+        function miFindCachedTournamentTeamBasic(data, isLeft) {
+            const d = data || {};
+            const trnId = String(d.tournament_id || d.tournamentId || '').trim();
+            if (!trnId || typeof trnCache === 'undefined' || trnCache.id !== trnId || !trnCache.data) return null;
+            const teams = Array.isArray(trnCache.data.teams) ? trnCache.data.teams : [];
+            const targetName = String(isLeft ? (d.left_name || '') : (d.right_name || '')).trim().toUpperCase();
+            if (targetName) {
+                const byName = teams.find(tm => tm && String(tm.name || '').trim().toUpperCase() === targetName);
+                if (byName) return byName;
+            }
+            const targetId = String(isLeft ? (d.team_a_id || '') : (d.team_b_id || '')).trim();
+            if (targetId) {
+                const byId = teams.find(tm => tm && String(tm.id || '').trim() === targetId);
+                if (byId) return byId;
+            }
+            return null;
+        }
+
+        /**
+         * Strict Team Intro Image Priority (Fast Mode):
+         * 1. Team Logo (leftLogo / rightLogo or cached tournament team logoUri)
+         * 2. Captain Photo (leftCaptainPhoto / rightCaptainPhoto or cached tournament team players[0] photo)
+         * 3. Default Player Icon (DEFAULT_TEAM_IMG)
+         */
+        function applyTeamLogoSafe(imgId, data, isLeft) {
             const img = document.getElementById(imgId);
             if (!img) return;
-            const raw = String(logoData || '').trim();
-            const isValid = raw.startsWith('data:image') || /^https?:\/\//i.test(raw);
+
+            const d = data || {};
+            const cachedTeam = miFindCachedTournamentTeamBasic(d, isLeft);
+            const directLogo = isLeft ? (d.leftLogo || d.left_logo) : (d.rightLogo || d.right_logo);
+            const cachedLogo = cachedTeam && (cachedTeam.logoUri || cachedTeam.logo);
+
+            let src = '';
+            let isLogo = false;
+
+            if (isValidImgUri(directLogo)) {
+                src = String(directLogo).trim();
+                isLogo = true;
+            } else if (isValidImgUri(cachedLogo)) {
+                src = String(cachedLogo).trim();
+                isLogo = true;
+            } else {
+                const directCaptainPhoto = isLeft
+                    ? (d.leftCaptainPhoto || d.left_captain_photo)
+                    : (d.rightCaptainPhoto || d.right_captain_photo);
+                const cachedPlayers = (cachedTeam && Array.isArray(cachedTeam.players)) ? cachedTeam.players : [];
+                const cachedCaptain = cachedPlayers.find(p => p && p.isCaptain === true) || cachedPlayers[0] || null;
+                const cachedCaptainPhoto = cachedCaptain && (cachedCaptain.imageUri || cachedCaptain.photoUrl);
+
+                if (isValidImgUri(directCaptainPhoto)) {
+                    src = String(directCaptainPhoto).trim();
+                } else if (isValidImgUri(cachedCaptainPhoto)) {
+                    src = String(cachedCaptainPhoto).trim();
+                } else {
+                    src = DEFAULT_TEAM_IMG;
+                }
+            }
+
+            img.classList.toggle('is-team-logo', isLogo);
+
+            if (img.dataset.lastSrc === src) return;
+            img.dataset.lastSrc = src;
 
             img.onerror = function() {
                 img.onerror = null;
+                img.classList.remove('is-team-logo');
                 if (!img.src.endsWith('player_profile_starting.png')) {
                     img.src = DEFAULT_TEAM_IMG;
                 }
             };
-            img.src = isValid ? raw : DEFAULT_TEAM_IMG;
+            img.src = src;
         }
 
         function miFindFixtureObject(t, data) {
@@ -6238,8 +6302,8 @@
             document.getElementById('mi-left-bar-name').textContent  = leftName.toUpperCase();
             document.getElementById('mi-right-bar-name').textContent = rightName.toUpperCase();
 
-            applyTeamLogoSafe('mi-left-logo',  data.leftLogo);
-            applyTeamLogoSafe('mi-right-logo', data.rightLogo);
+            applyTeamLogoSafe('mi-left-logo',  data, true);
+            applyTeamLogoSafe('mi-right-logo', data, false);
 
             const venue = resolveMatchVenue(data);
             const dateFormatted = resolveMatchDateLabel(data);
