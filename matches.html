@@ -511,6 +511,123 @@
             .footer-links a:hover { transform: none; }
         }
         @media (max-width: 380px) { .footer-inner { grid-template-columns: 1fr; } }
+
+        /* ============ TIE-BREAK, GOLDEN RAID, COIN TOSS & TOURNAMENT CARD STATES ============ */
+        .match-card.tiebreak {
+            background: radial-gradient(125% 90% at 50% 0%, rgba(127, 29, 29, 0.92) 0%, rgba(24, 8, 16, 0.97) 82%);
+            border-color: rgba(251, 146, 60, 0.58);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52), 0 0 28px rgba(239, 68, 68, 0.24), inset 0 1px 0 rgba(254, 202, 202, 0.14);
+        }
+        .match-card.tiebreak::before {
+            background: linear-gradient(90deg, transparent, #EF4444, #FB923C, #FACC15, transparent);
+            opacity: 0.95;
+            animation: liveLine 1.8s ease-in-out infinite;
+        }
+        .match-card.golden {
+            background: radial-gradient(125% 90% at 50% 0%, rgba(146, 64, 14, 0.92) 0%, rgba(24, 14, 6, 0.97) 82%);
+            border-color: rgba(253, 224, 71, 0.72);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.56), 0 0 32px rgba(245, 158, 11, 0.34), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+        }
+        .match-card.golden::before {
+            background: linear-gradient(90deg, transparent, #FEF08A, #F59E0B, #FEF08A, transparent);
+            opacity: 1;
+            animation: liveLine 1.6s ease-in-out infinite;
+        }
+        .match-card.coin-toss-win {
+            border-color: rgba(253, 224, 71, 0.58);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(240, 192, 64, 0.2);
+        }
+        .match-card.coin-toss-win::before {
+            background: linear-gradient(90deg, transparent, #FDE047, #F59E0B, transparent);
+            opacity: 0.85;
+        }
+
+        /* Status Pills for Tie-Break, Golden Raid & Coin Toss */
+        .status-pill.tiebreak {
+            background: linear-gradient(135deg, #EF4444, #991B1B);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.5);
+        }
+        .status-pill.tiebreak .dot {
+            width: 6px; height: 6px; border-radius: 50%; background: #FED7AA;
+            animation: livePulse 1.3s ease-in-out infinite;
+        }
+        .status-pill.golden {
+            background: linear-gradient(135deg, #FDE047, #D97706);
+            color: #1C0D02;
+            box-shadow: 0 4px 16px rgba(251, 191, 36, 0.55);
+        }
+        .status-pill.golden .dot {
+            width: 6px; height: 6px; border-radius: 50%; background: #1C0D02;
+            animation: livePulse 1.3s ease-in-out infinite;
+        }
+        .status-pill.coin-toss {
+            background: linear-gradient(135deg, #F59E0B, #78350F);
+            color: #FEF9C3;
+            border: 1px solid rgba(253, 224, 71, 0.55);
+        }
+
+        /* Tournament Tag Ribbon inside Card */
+        .match-trn-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            max-width: 100%; padding: 4px 10px; margin-bottom: 6px; border-radius: 50px;
+            background: rgba(240, 192, 64, 0.12); border: 1px solid rgba(240, 192, 64, 0.34);
+            color: #FDE047; font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .match-trn-tag i { font-size: 10px; flex-shrink: 0; }
+        .match-trn-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Mini Shootout Circle Dots Strip on Live Tie-Break / Golden Raid Cards */
+        .card-tb-strip {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 7px 12px; margin-bottom: 12px; border-radius: 12px;
+            background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .card-tb-dots { display: flex; align-items: center; gap: 6px; }
+        .card-tb-dot {
+            width: 14px; height: 14px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 8px; font-weight: 900;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            color: transparent;
+        }
+        .card-tb-dot.gold-ring {
+            width: 17px; height: 17px; font-size: 9px;
+            border-color: #FDE047; background: rgba(251, 191, 36, 0.22);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+        }
+        .card-tb-dot.green {
+            background: #22C55E; border-color: #fff; color: #052E16;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+        }
+        .card-tb-dot.red {
+            background: #EF4444; border-color: #fff; color: #fff;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+        }
+        .card-tb-sep {
+            font-size: 9.5px; font-weight: 900; letter-spacing: 0.9px;
+            text-transform: uppercase; color: #FED7AA;
+        }
+        .match-card.golden .card-tb-sep { color: #FEF08A; }
+
+        /* Special Winner / Tie-Pending Ribbons */
+        .winner-line.coin-toss {
+            background: linear-gradient(135deg, rgba(253, 224, 71, 0.22), rgba(180, 83, 9, 0.22));
+            border-color: rgba(253, 224, 71, 0.65);
+            color: #FEF08A;
+        }
+        .winner-line.tied-neutral {
+            background: rgba(148, 163, 184, 0.12);
+            border-color: rgba(148, 163, 184, 0.35);
+            color: #E2E8F0;
+        }
+        .winner-line.tb-pending {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: rgba(251, 146, 60, 0.55);
+            color: #FED7AA;
+        }
     </style>
 </head>
 <body>
@@ -915,33 +1032,109 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        function getMatchStatus(d) {
-            if (!d) return 'resulted';
-            const halfStatus  = String(d.half_status || '').toLowerCase();
+        function getMatchStateInfo(d) {
+            if (!d) return { status: 'resulted', subStatus: 'resulted', isCoinTossWin: false };
+
+            const halfStatus  = String(d.half_status || '').trim().toLowerCase();
             const matchResult = String(d.match_result || '').trim();
+            const resLower    = matchResult.toLowerCase();
             const breakTitle  = String(d.break_clock_title || '').trim();
             const breakTime   = String(d.break_clock_time  || '').trim();
             const mainClock   = String(d.main_clock || '').trim();
 
-            if (matchResult) return 'resulted';
-            if (halfStatus.includes('ended early')) return 'early';
-            if (halfStatus.includes('paused')) return 'paused';
-            if (halfStatus.includes('over') || halfStatus.includes('full time')) return 'resulted';
-            if (mainClock === '00:00' && halfStatus.length > 0) return 'resulted';
+            const isCoinTossWin = resLower.includes('coin toss');
+            const isExplicitTB  = (d.is_tie_break === true);
+            const tbPhase       = parseInt(d.tie_break_phase, 10) || 0;
 
-            if (breakTitle && breakTime && breakTime !== '00:00') return 'break';
+            // 1. Ended Early / Paused always take top priority (even if paused during a Tie-Break)
+            if (halfStatus.includes('ended early')) return { status: 'early', subStatus: 'early', isCoinTossWin: false };
+            if (halfStatus.includes('paused')) return { status: 'paused', subStatus: 'paused', isCoinTossWin: false };
 
-            return 'live';
+            // 2. Officially Completed Match (Normal, Tie-Break, Golden Raid, or Final Coin Toss)
+            if (halfStatus.includes('over') || halfStatus.includes('full time') || isCoinTossWin) {
+                return { status: 'resulted', subStatus: isCoinTossWin ? 'coin_toss' : 'resulted', isCoinTossWin };
+            }
+
+            // 3. Live Golden Raid (Sudden Death — Phase 2)
+            if ((isExplicitTB && tbPhase === 2) || halfStatus.includes('golden raid')) {
+                return { status: 'live', subStatus: 'golden', isCoinTossWin: false };
+            }
+
+            // 4. Live 5-Raid Tie-Breaker (Phase 1)
+            if (isExplicitTB || halfStatus.includes('tie break') || halfStatus.includes('tie-break')) {
+                return { status: 'live', subStatus: tbPhase === 2 ? 'golden' : 'tiebreak', isCoinTossWin: false };
+            }
+
+            // 5. Pending Knockout Tie (Fast Mode awaits Tie-Break decision before Match Over)
+            if (halfStatus === 'match tied' || halfStatus.includes('tied')) {
+                return { status: 'live', subStatus: 'tie_pending', isCoinTossWin: false };
+            }
+
+            // 6. Any remaining final match result or 2nd Half at 00:00
+            if (matchResult) return { status: 'resulted', subStatus: 'resulted', isCoinTossWin: false };
+            if (mainClock === '00:00' && (halfStatus.includes('2nd') || halfStatus.includes('second'))) {
+                return { status: 'resulted', subStatus: 'resulted', isCoinTossWin: false };
+            }
+
+            // 7. Half-Time Break / Time-Out Break (Pro break clock OR Basic status text)
+            if ((breakTitle && breakTime && breakTime !== '00:00') || halfStatus.includes('break') || halfStatus.includes('half time')) {
+                return { status: 'break', subStatus: 'break', isCoinTossWin: false };
+            }
+
+            return { status: 'live', subStatus: 'live', isCoinTossWin: false };
         }
 
-        function getWinnerText(d) {
+        function getWinnerInfo(d) {
             const ls = parseInt(d.left_score)  || 0;
             const rs = parseInt(d.right_score) || 0;
-            const result = String(d.match_result || '').trim();
-            if (result) return result;
-            if (ls > rs) return (d.left_name  || 'Left Team')  + ' Won';
-            if (rs > ls) return (d.right_name || 'Right Team') + ' Won';
-            return 'Match Tied';
+            const raw = String(d.match_result || '').trim();
+            const lc  = raw.toLowerCase();
+
+            if (lc.includes('coin toss')) {
+                const team = raw.replace(/\s*\(coin toss\)\s*/i, '').replace(/\s*wins?\s*$/i, '').trim() || raw;
+                return { type: 'coin_toss', text: `${team} Wins by Coin Toss` };
+            }
+            if (ls > rs) return { type: 'win', text: raw || ((d.left_name || 'Left Team') + ' Won') };
+            if (rs > ls) return { type: 'win', text: raw || ((d.right_name || 'Right Team') + ' Won') };
+            if (raw && !lc.includes('tied')) return { type: 'win', text: raw };
+            return { type: 'tied', text: 'Match Tied' };
+        }
+
+        function getTbDotsArr(raw) {
+            if (Array.isArray(raw)) return raw;
+            if (raw && typeof raw === 'object') return Object.values(raw);
+            return [];
+        }
+
+        function renderCardTbStrip(d, subStatus) {
+            const leftArr  = getTbDotsArr(d.tie_break_left_dots);
+            const rightArr = getTbDotsArr(d.tie_break_right_dots);
+            if (!leftArr.length && !rightArr.length) return '';
+
+            const isGolden = (subStatus === 'golden' || parseInt(d.tie_break_phase, 10) === 2);
+            const count = isGolden ? 1 : 5;
+
+            const buildDots = (arr, isLeft) => {
+                let html = '';
+                for (let i = 0; i < count; i++) {
+                    const idx = isLeft ? i : (count - 1 - i);
+                    const val = String(arr[idx] || 'NONE').toUpperCase();
+                    let cls = 'card-tb-dot';
+                    let glyph = '';
+                    if (val === 'GREEN') { cls += ' green'; glyph = '✓'; }
+                    else if (val === 'RED') { cls += ' red'; glyph = '✕'; }
+                    else if (isGolden) { cls += ' gold-ring'; }
+                    html += `<span class="${cls}">${glyph}</span>`;
+                }
+                return html;
+            };
+
+            return `
+                <div class="card-tb-strip">
+                    <div class="card-tb-dots">${buildDots(leftArr, true)}</div>
+                    <span class="card-tb-sep">${isGolden ? 'GOLDEN' : '5-RAID'}</span>
+                    <div class="card-tb-dots">${buildDots(rightArr, false)}</div>
+                </div>`;
         }
 
         function getTimeSince(ts) {
@@ -961,7 +1154,11 @@
         function matchesFilters(m) {
             if (state.filterText) {
                 const txt = state.filterText.toLowerCase();
-                const hay = [m.data.left_name, m.data.right_name, m.data.match_location, m.id].filter(Boolean).join(' ').toLowerCase();
+                const hay = [
+                    m.data.left_name, m.data.right_name, m.data.match_location,
+                    m.data.tournament_name, m.data.match_type, m.data.half_status,
+                    m.data.match_result, m.subStatus, m.id
+                ].filter(Boolean).join(' ').toLowerCase();
                 if (!hay.includes(txt)) return false;
             }
             if (state.filterStatus !== 'all') {
@@ -978,6 +1175,17 @@
             return true;
         }
 
+        function getStatusSortRank(m) {
+            if (m.subStatus === 'golden')      return 0;
+            if (m.subStatus === 'tiebreak')    return 1;
+            if (m.subStatus === 'tie_pending') return 2;
+            if (m.status === 'live')           return 3;
+            if (m.status === 'break')          return 4;
+            if (m.status === 'paused')         return 5;
+            if (m.status === 'resulted')       return 6;
+            return 7;
+        }
+
         // ============================================================
         // RENDER
         // ============================================================
@@ -991,47 +1199,85 @@
             const rightName  = escapeHtml(d.right_name || 'Team B');
             const location   = escapeHtml(d.match_location || '');
             const matchId    = escapeHtml(m.id);
+            const mainClock  = String(d.main_clock || '').trim();
 
+            const trnName = String(d.tournament_name || '').trim();
+            const trnStage = String(d.match_type || '').trim();
+            const trnTagHtml = trnName
+                ? `<div class="match-trn-tag"><i class="fa-solid fa-trophy"></i><span>${escapeHtml(trnStage ? `${trnName} · ${trnStage}` : trnName)}</span></div>`
+                : '';
+
+            let cardExtraClass = m.status;
             let statusPill = '';
-            if (m.status === 'live') {
+            let tbStripHtml = '';
+            let winnerBlock = '';
+            let midLine = '';
+            let viewHintLabel = 'View Live';
+
+            if (m.subStatus === 'golden') {
+                cardExtraClass = 'live golden';
+                statusPill = '<span class="status-pill golden"><span class="dot"></span><i class="fa-solid fa-crown"></i> Golden Raid</span>';
+                tbStripHtml = renderCardTbStrip(d, 'golden');
+                midLine = '<i class="fa-solid fa-crown" style="color:#FDE047;"></i> Golden Raid · Sudden Death';
+            } else if (m.subStatus === 'tiebreak') {
+                cardExtraClass = 'live tiebreak';
+                statusPill = '<span class="status-pill tiebreak"><span class="dot"></span><i class="fa-solid fa-bolt"></i> Tie Break</span>';
+                tbStripHtml = renderCardTbStrip(d, 'tiebreak');
+                midLine = '<i class="fa-solid fa-bolt" style="color:#FB923C;"></i> Tie Break · 5 Raids Each';
+            } else if (m.subStatus === 'tie_pending') {
+                cardExtraClass = 'live tiebreak';
+                statusPill = '<span class="status-pill tiebreak"><span class="dot"></span> Tied</span>';
+                winnerBlock = '<div class="winner-line tb-pending"><i class="fa-solid fa-bolt"></i> Knockout Tied — Tie-Breaker Next</div>';
+                midLine = '<i class="fa-solid fa-bolt" style="color:#FB923C;"></i> Awaiting Tie-Breaker';
+            } else if (m.status === 'live') {
                 statusPill = '<span class="status-pill live"><span class="dot"></span> Live</span>';
+                const halfLbl = escapeHtml(d.half_status || 'Live');
+                midLine = mainClock
+                    ? `<i class="fa-regular fa-clock"></i> ${halfLbl} · ${escapeHtml(mainClock)}`
+                    : `<i class="fa-regular fa-clock"></i> ${halfLbl}`;
             } else if (m.status === 'break') {
-                statusPill = `<span class="status-pill break"><i class="fa-solid fa-mug-hot"></i> ${escapeHtml(d.break_clock_title || 'Break')}</span>`;
+                const brkTitle = escapeHtml(d.break_clock_title || d.half_status || 'Break');
+                const brkTime  = String(d.break_clock_time || '').trim();
+                statusPill = `<span class="status-pill break"><i class="fa-solid fa-mug-hot"></i> ${brkTitle}</span>`;
+                midLine = (brkTime && brkTime !== '00:00')
+                    ? `<i class="fa-solid fa-mug-hot"></i> ${brkTitle} · ${escapeHtml(brkTime)}`
+                    : `<i class="fa-solid fa-mug-hot"></i> ${brkTitle}`;
             } else if (m.status === 'paused') {
                 statusPill = '<span class="status-pill paused"><i class="fa-solid fa-pause"></i> Paused</span>';
+                midLine = '<i class="fa-solid fa-pause"></i> Match Paused';
             } else if (m.status === 'early') {
                 statusPill = '<span class="status-pill early"><i class="fa-solid fa-circle-stop"></i> Ended Early</span>';
+                midLine = '<i class="fa-solid fa-circle-stop"></i> Ended Early';
+                viewHintLabel = 'View Summary';
             } else {
-                statusPill = '<span class="status-pill resulted"><i class="fa-solid fa-flag-checkered"></i> Match Over</span>';
-            }
-
-            let winnerBlock = '';
-            if (m.status === 'resulted' || m.status === 'early') {
-                if (d.match_result && d.match_result.length > 0) {
-                    winnerBlock = `<div class="winner-line"><i class="fa-solid fa-trophy"></i> ${escapeHtml(getWinnerText(d))}</div>`;
+                const winInfo = getWinnerInfo(d);
+                viewHintLabel = 'View Result';
+                if (winInfo.type === 'coin_toss') {
+                    cardExtraClass = 'resulted coin-toss-win';
+                    statusPill = '<span class="status-pill coin-toss"><i class="fa-solid fa-coins"></i> Final · Toss</span>';
+                    winnerBlock = `<div class="winner-line coin-toss"><i class="fa-solid fa-coins"></i> ${escapeHtml(winInfo.text)}</div>`;
+                    midLine = '<i class="fa-solid fa-coins" style="color:#FDE047;"></i> Decided by Coin Toss';
+                } else if (winInfo.type === 'tied') {
+                    statusPill = '<span class="status-pill resulted"><i class="fa-solid fa-flag-checkered"></i> Match Over</span>';
+                    winnerBlock = `<div class="winner-line tied-neutral"><i class="fa-solid fa-handshake"></i> ${escapeHtml(winInfo.text)}</div>`;
+                    midLine = '<i class="fa-solid fa-flag-checkered"></i> Final · Tied';
+                } else {
+                    statusPill = '<span class="status-pill resulted"><i class="fa-solid fa-flag-checkered"></i> Match Over</span>';
+                    winnerBlock = `<div class="winner-line"><i class="fa-solid fa-trophy"></i> ${escapeHtml(winInfo.text)}</div>`;
+                    midLine = '<i class="fa-solid fa-flag-checkered"></i> Final';
                 }
-            }
-
-            let midLine = '';
-            if (m.status === 'live') {
-                midLine = `<i class="fa-regular fa-clock"></i> ${escapeHtml(d.half_status || 'Live')} · ${escapeHtml(d.main_clock || '00:00')}`;
-            } else if (m.status === 'break') {
-                midLine = `<i class="fa-solid fa-mug-hot"></i> ${escapeHtml(d.break_clock_title || 'Break')} · ${escapeHtml(d.break_clock_time || '00:00')}`;
-            } else if (m.status === 'paused') {
-                midLine = `<i class="fa-solid fa-pause"></i> Match Paused`;
-            } else {
-                midLine = `<i class="fa-solid fa-flag-checkered"></i> Final`;
             }
 
             const ts = Number(d.last_updated) || 0;
             const timeSince = getTimeSince(ts);
 
             return `
-                <article class="match-card ${m.status}" data-match-id="${matchId}" role="button" tabindex="0" aria-label="Open ${leftName} vs ${rightName} live score">
+                <article class="match-card ${cardExtraClass}" data-match-id="${matchId}" role="button" tabindex="0" aria-label="Open ${leftName} vs ${rightName} live score">
                     <div class="match-card-top">
                         <span class="match-id">#${matchId.toUpperCase()}</span>
                         ${statusPill}
                     </div>
+                    ${trnTagHtml}
                     <div class="match-card-scores">
                         <div class="team-block">
                             <div class="team-color" style="background:${leftColor}; color:${leftColor}"></div>
@@ -1045,13 +1291,14 @@
                             <div class="team-color" style="background:${rightColor}; color:${rightColor}"></div>
                         </div>
                     </div>
+                    ${tbStripHtml}
                     ${winnerBlock}
                     <div class="match-card-meta">
                         ${location ? `<span><i class="fa-solid fa-location-dot"></i> ${location}</span>` : ''}
                         <span>${midLine}</span>
                         <span class="time-ago" data-ts="${ts}"><i class="fa-regular fa-hourglass-half"></i> ${timeSince}</span>
                     </div>
-                    <span class="view-hint">View Live <i class="fa-solid fa-arrow-right"></i></span>
+                    <span class="view-hint">${viewHintLabel} <i class="fa-solid fa-arrow-right"></i></span>
                 </article>
             `;
         }
@@ -1092,7 +1339,11 @@
 
             const filtered = allMatches
                 .filter(matchesFilters)
-                .sort((a, b) => (Number(b.data.last_updated) || 0) - (Number(a.data.last_updated) || 0));
+                .sort((a, b) => {
+                    const rankDiff = getStatusSortRank(a) - getStatusSortRank(b);
+                    if (rankDiff !== 0) return rankDiff;
+                    return (Number(b.data.last_updated) || 0) - (Number(a.data.last_updated) || 0);
+                });
 
             loadingEl.style.display = 'none';
             errorEl.style.display = 'none';
@@ -1137,11 +1388,16 @@
                 const data = await response.json();
 
                 const matchesObj = data || {};
-                allMatches = Object.entries(matchesObj).map(([id, value]) => ({
-                    id,
-                    data: value || {},
-                    status: getMatchStatus(value)
-                }));
+                allMatches = Object.entries(matchesObj).map(([id, value]) => {
+                    const info = getMatchStateInfo(value);
+                    return {
+                        id,
+                        data: value || {},
+                        status: info.status,
+                        subStatus: info.subStatus,
+                        isCoinTossWin: info.isCoinTossWin
+                    };
+                });
 
                 state.loading = false;
                 state.error = null;
@@ -1155,7 +1411,6 @@
                 }
             }
         }
-
         fetchMatches();
         setInterval(fetchMatches, 12000);
 
