@@ -4048,6 +4048,35 @@
         .mi-logo-frame::before { content: ''; position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 70px var(--mi-team-color, #4A9EFF); opacity: 0.5; pointer-events: none; z-index: 2; }
         .mi-logo-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 8, 30, 0.85) 0%, rgba(10, 8, 30, 0) 58%); pointer-events: none; z-index: 3; }
         .mi-logo-frame img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; z-index: 1; }
+        .mi-logo-frame img.is-team-logo { object-position: center center; padding: 18px; box-sizing: border-box; }
+
+        /* Captain Gold "C" Badge before Jersey Number (Starting 7 / Subs / Player Spotlight) */
+        .captain-c-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            margin: 0 4px 0 6px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #FEF08A 0%, #FBC02D 100%);
+            color: #1A1200;
+            font-family: 'Montserrat', 'Oswald', sans-serif;
+            font-size: 12px;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 0;
+            vertical-align: middle;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+            text-shadow: none !important;
+        }
+        #player-perf-overlay .captain-c-badge {
+            min-width: 26px;
+            height: 26px;
+            font-size: 16px;
+            margin: 0 6px;
+        }
         .mi-team-left  .mi-logo-frame { --mi-team-color: var(--mi-left-color); }
         .mi-team-right .mi-logo-frame { --mi-team-color: var(--mi-right-color); }
 
@@ -9907,9 +9936,10 @@ function handleRemoteToss(data) {
                     subsList.innerHTML = substitutes.map(p => {
                         const jersey = (p.jerseyNumber !== undefined && p.jerseyNumber !== null) ? String(p.jerseyNumber).trim() : '';
                         const pName  = String(p.name || 'Player').trim();
+                        const cBadge = p.isCaptain === true ? '<span class="captain-c-badge" style="margin:0 4px 0 0;">C</span>' : '';
                         return `
                             <div class="s7-sub-chip">
-                                ${jersey ? `<span class="s7-sub-jersey">#${escapeHtml(jersey)}</span>` : ''}
+                                ${jersey ? `<span class="s7-sub-jersey">${cBadge}#${escapeHtml(jersey)}</span>` : ''}
                                 <span class="s7-sub-name">${escapeHtml(pName)}</span>
                             </div>`;
                     }).join('');
@@ -9936,12 +9966,15 @@ function handleRemoteToss(data) {
             }
             const jersey = player.jerseyNumber || '';
             const name = player.name || 'Player';
-            const displayName = jersey ? `${name} (${jersey})` : name;
+            const cBadge = player.isCaptain === true ? '<span class="captain-c-badge">C</span>' : '';
+            const displayHtml = jersey
+                ? `${escapeHtml(name)}${cBadge} (${escapeHtml(jersey)})`
+                : `${escapeHtml(name)}${cBadge}`;
             const imgSrc = resolvePlayerImage(player);
             slotEl.innerHTML = `
                 <div class="s7-avatar"><img src="${imgSrc}" alt=""></div>
                 <div class="s7-name-tag">
-                    <div class="s7-name-top">${escapeHtml(displayName)}</div>
+                    <div class="s7-name-top">${displayHtml}</div>
                     <div class="s7-name-bottom">${escapeHtml(positionLabel)}</div>
                 </div>`;
         }
@@ -10026,9 +10059,15 @@ function handleRemoteToss(data) {
             }
 
             const jersey = player.jerseyNumber !== undefined && player.jerseyNumber !== null ? String(player.jerseyNumber).trim() : '';
-            const displayName = jersey ? `${player.name || 'Player'} (${jersey})` : (player.name || 'Player');
+            const pNameUp = String(player.name || 'Player').toUpperCase();
+            const cBadge = player.isCaptain === true ? '<span class="captain-c-badge">C</span>' : '';
             ppRenderAvatar(player);
-            ppSetText('pp-name-badge', displayName.toUpperCase());
+            const nameBadgeEl = document.getElementById('pp-name-badge');
+            if (nameBadgeEl) {
+                nameBadgeEl.innerHTML = jersey
+                    ? `${escapeHtml(pNameUp)}${cBadge} (${escapeHtml(jersey)})`
+                    : `${escapeHtml(pNameUp)}${cBadge}`;
+            }
             ppSetText('pp-position-badge', String(player.positionOnMat || (player.isStarting7 === true ? 'STARTING 7' : 'SUBSTITUTE')).toUpperCase());
 
             const raidPts = ppNumber(player.raidPoints);
@@ -10093,39 +10132,95 @@ function handleRemoteToss(data) {
             suspendedForOverlay: false
         };
 
-        function miPickTeamLogoPlayer(rosterJsonStr) {
+        function isValidImgUri(uri) {
+            const s = String(uri || '').trim();
+            return s.startsWith('data:image') || /^https?:\/\//i.test(s);
+        }
+
+        function miFindCachedTournamentTeam(data, isLeft) {
+            const d = data || {};
+            const trnId = String(d.tournament_id || d.tournamentId || '').trim();
+            if (!trnId || typeof trnCache === 'undefined' || trnCache.id !== trnId || !trnCache.data) return null;
+            const teams = Array.isArray(trnCache.data.teams) ? trnCache.data.teams : [];
+            const targetName = String(isLeft ? (d.left_name || '') : (d.right_name || '')).trim().toUpperCase();
+            if (targetName) {
+                const byName = teams.find(tm => tm && String(tm.name || '').trim().toUpperCase() === targetName);
+                if (byName) return byName;
+            }
+            const targetId = String(isLeft ? (d.team_a_id || '') : (d.team_b_id || '')).trim();
+            if (targetId) {
+                const byId = teams.find(tm => tm && String(tm.id || '').trim() === targetId);
+                if (byId) return byId;
+            }
+            return null;
+        }
+
+        function miPickCaptainPlayer(rosterJsonStr) {
             let roster = [];
             try { roster = JSON.parse(rosterJsonStr || '[]'); } catch (e) { roster = []; }
             if (!Array.isArray(roster) || roster.length === 0) return null;
-
-            const starters = roster.filter(p => p && p.isStarting7 === true);
-            const pool = starters.length ? starters : roster.filter(Boolean);
-            if (!pool.length) return null;
-
-            const withImage = pool.find(p => getPlayerPhotoUri(p).length > 0);
-            return withImage || pool[0];
+            // Strict Captain selection: explicit isCaptain flag first, else Player #1 (index 0)
+            return roster.find(p => p && p.isCaptain === true) || roster[0] || null;
         }
 
-        function miResolveImage(player) {
-            return resolvePlayerImage(player);
-        }
-
-        function miApplyTeamLogo(imgId, rosterJsonStr) {
+        /**
+         * Strict Team Intro Image Priority:
+         * 1. Team Logo (live Firebase logo or cached tournament team logoUri)
+         * 2. Captain Photo (isCaptain / Player #1 photo from live roster or tournament squad)
+         * 3. Default Player Icon (DEFAULT_PLAYER_IMG)
+         */
+        function miApplyTeamLogo(imgId, data, rosterJsonStr, isLeft) {
             const img = document.getElementById(imgId);
             if (!img) return;
 
-            const player = miPickTeamLogoPlayer(rosterJsonStr);
-            const src = miResolveImage(player);
+            const d = data || {};
+            const cachedTeam = miFindCachedTournamentTeam(d, isLeft);
+
+            // Priority 1: Team Logo
+            const directLogo = isLeft ? (d.left_logo || d.leftLogo) : (d.right_logo || d.rightLogo);
+            const cachedLogo = cachedTeam && (cachedTeam.logoUri || cachedTeam.logo);
+            let src = '';
+            let isLogo = false;
+            let altText = String(isLeft ? (d.left_name || 'Left team') : (d.right_name || 'Right team'));
+
+            if (isValidImgUri(directLogo)) {
+                src = String(directLogo).trim();
+                isLogo = true;
+            } else if (isValidImgUri(cachedLogo)) {
+                src = String(cachedLogo).trim();
+                isLogo = true;
+            } else {
+                // Priority 2: Captain Photo ONLY (never fall back to a random non-captain player)
+                const captain = miPickCaptainPlayer(rosterJsonStr);
+                const captainPhoto = getPlayerPhotoUri(captain);
+                const cachedPlayers = (cachedTeam && Array.isArray(cachedTeam.players)) ? cachedTeam.players : [];
+                const cachedCaptain = cachedPlayers.find(p => p && p.isCaptain === true) || cachedPlayers[0] || null;
+                const cachedCaptainPhoto = cachedCaptain ? getPlayerPhotoUri(cachedCaptain) : '';
+
+                if (isValidImgUri(captainPhoto)) {
+                    src = captainPhoto;
+                    altText = (captain && captain.name) ? String(captain.name) : altText;
+                } else if (isValidImgUri(cachedCaptainPhoto)) {
+                    src = cachedCaptainPhoto;
+                    altText = (cachedCaptain && cachedCaptain.name) ? String(cachedCaptain.name) : altText;
+                } else {
+                    // Priority 3: Default Player Icon
+                    src = DEFAULT_PLAYER_IMG;
+                }
+            }
+
+            img.classList.toggle('is-team-logo', isLogo);
 
             if (img.dataset.lastSrc === src) return;
             img.dataset.lastSrc = src;
 
             img.onerror = function () {
                 img.onerror = null;
+                img.classList.remove('is-team-logo');
                 if (img.getAttribute('src') !== DEFAULT_PLAYER_IMG) img.src = DEFAULT_PLAYER_IMG;
             };
             img.src = src;
-            img.alt = (player && player.name) ? String(player.name) : 'Team logo';
+            img.alt = altText;
         }
 
         
@@ -10206,8 +10301,8 @@ function handleRemoteToss(data) {
             if (lEl) lEl.textContent = leftName.toUpperCase();
             if (rEl) rEl.textContent = rightName.toUpperCase();
 
-            miApplyTeamLogo('mi-left-logo',  state && state.leftRosterJson);
-            miApplyTeamLogo('mi-right-logo', state && state.rightRosterJson);
+            miApplyTeamLogo('mi-left-logo',  data, state && state.leftRosterJson, true);
+            miApplyTeamLogo('mi-right-logo', data, state && state.rightRosterJson, false);
 
             const venue = resolveMatchVenue(data, state);
             const comp  = String(data.match_category || data.match_group || data.match_title || data.tournament || data.tournament_name || '').trim();
