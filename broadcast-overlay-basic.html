@@ -3598,30 +3598,38 @@
             font-weight: 800;
             letter-spacing: 3.2px;
             text-transform: uppercase;
-            color: #FEF08A;
-            text-shadow: 0 0 14px rgba(253, 224, 71, 0.85), 1px 2px 4px rgba(0, 0, 0, 0.95);
+            color: #FFFFFF;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
             line-height: 1.05;
             white-space: nowrap;
             margin-top: 2px;
         }
         .me-champ-headline {
+            display: inline-block;
             font-family: 'Mukta', 'Montserrat', sans-serif;
             font-size: 40px;
             font-weight: 900;
             letter-spacing: 2px;
             text-transform: uppercase;
-            color: #FFFFFF;
-            text-shadow: 2px 3px 8px rgba(0, 0, 0, 0.95), 0 0 18px rgba(253, 224, 71, 0.45);
-            line-height: 1.05;
+            line-height: 1.08;
             white-space: nowrap;
             margin-top: -4px;
-        }
-        .me-champ-word {
-            background: linear-gradient(180deg, #FFFBEB 0%, #FDE047 48%, #F59E0B 100%);
+            padding: 0 6px;
+            background: linear-gradient(
+                180deg,
+                #FFFDF0 0%,
+                #FFE97F 24%,
+                #FFD000 50%,
+                #D99400 74%,
+                #FFF3A1 100%
+            );
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.92));
+            text-shadow: none;
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.90)) drop-shadow(0 0 12px rgba(255, 215, 0, 0.45));
+        }
+        .me-champ-word {
             margin-left: 10px;
         }
 
