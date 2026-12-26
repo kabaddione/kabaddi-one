@@ -13,7 +13,7 @@ date: 2026-12-26
 
 Kabaddi fans eagerly awaiting the winter kickoff of **Pro Kabaddi League (PKL) Season 13** have had to adjust their schedules as 2026 draws to a close. For the first time since the league's launch outside of the 2020 pandemic disruption, the calendar year is ending without a new PKL campaign—leaving **Dabang Delhi K.C.** as reigning champions following their 31–28 Season 12 final victory over Puneri Paltan.
 
-![Pro Kabaddi League Season 13 update and winter 2026 kabaddi mat action](images/73rd-senior-inter-district-kabaddi .jpeg)
+![Pro Kabaddi League Season 13 update and winter 2026 kabaddi mat action](/images/73rd-senior-inter-district-kabaddi.jpeg)
 
 While franchise action pauses ahead of an anticipated mid-2027 return, grassroots, state, and university kabaddi mats across India are hosting intense year-end competition.
 
@@ -33,7 +33,7 @@ Even without PKL on television this month, competitive mat kabaddi across India 
 - **73rd Gujarat State Kabaddi Competition – Senior Boys (Gandhinagar):** Running from **December 26 to 27, 2026** at the Sports Authority of India (SAI) complex in Gandhinagar, top district squads are competing for state honors.
 - **73rd Senior Inter-District Kabaddi Championship (Telangana):** Taking place in Ankapur Village, Nizamabad from **December 25 to 27, 2026**, showcasing top senior district talent.
 
-![Local and university kabaddi tournament live scoreboard management using KabaddiOne](images/kabaddione-app-playstore.jpg)
+![Local and university kabaddi tournament live scoreboard management using KabaddiOne](/images/kabaddione-app-playstore.jpg)
 
 ## Bringing Pro-Level Scoring to Local & University Championships
 
