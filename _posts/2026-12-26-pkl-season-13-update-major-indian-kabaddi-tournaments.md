@@ -13,8 +13,6 @@ date: 2026-12-26
 
 Kabaddi fans eagerly awaiting the winter kickoff of **Pro Kabaddi League (PKL) Season 13** have had to adjust their schedules as 2026 draws to a close. For the first time since the league's launch outside of the 2020 pandemic disruption, the calendar year is ending without a new PKL campaign—leaving **Dabang Delhi K.C.** as reigning champions following their 31–28 Season 12 final victory over Puneri Paltan.
 
-![Pro Kabaddi League Season 13 update and winter 2026 kabaddi mat action](/images/73rd-senior-inter-district-kabaddi.jpeg)
-
 While franchise action pauses ahead of an anticipated mid-2027 return, grassroots, state, and university kabaddi mats across India are hosting intense year-end competition.
 
 ## Why Is PKL Season 13 Delayed Until 2027?
@@ -26,6 +24,8 @@ According to industry reports, the postponement of Season 13 stems from ongoing 
 - **International Showcase:** Before Season 13 begins, PKL stars are scheduled to return to Australia for the **PKL Melbourne Raid** at John Cain Arena on February 19, 2027.
 
 ## Major Indian Kabaddi Tournaments Happening Right Now (Late December 2026)
+
+![Pro Kabaddi League Season 13 update and winter 2026 kabaddi mat action](/images/73rd-senior-inter-district-kabaddi.jpeg)
 
 Even without PKL on television this month, competitive mat kabaddi across India is in full swing during the final week of December:
 
