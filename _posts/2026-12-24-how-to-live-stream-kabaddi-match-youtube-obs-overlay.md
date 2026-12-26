@@ -4,7 +4,7 @@ excerpt: "Step-by-step setup guide for local tournament organizers and sports cr
 category: blog
 image: "images/kabaddione_overlay.webp"
 tags: [live-streaming, obs-overlay, tournament-management, youtube-live]
-author: Gaurav | KabaddiOne Team
+author: KabaddiOne Team
 read_time: "7 min"
 featured: false
 date: 2026-12-26
