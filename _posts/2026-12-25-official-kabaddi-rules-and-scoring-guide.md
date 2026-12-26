@@ -18,7 +18,7 @@ Drawn from standard competitive regulations set by the Amateur Kabaddi Federatio
 
 Standard indoor and outdoor mat kabaddi courts are divided into two equal halves by a **Midline**, with distinct markings that govern every raid:
 
-![Official kabaddi court and mat dimensions diagram showing midline, baulk line, bonus line, and lobbies](/images/kabaddi-court.webp1)
+![Official kabaddi court and mat dimensions diagram showing midline, baulk line, bonus line, and lobbies](/images/kabaddi-court.webp)
 
 - **Men's & Junior Boys' Court:** 13 meters long × 10 meters wide (including 1-meter lobbies on each side).
 - **Women's & Junior Girls' Court:** 12 meters long × 8 meters wide (including 1-meter lobbies on each side).
