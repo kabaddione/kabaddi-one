@@ -1,7 +1,7 @@
 ---
 title: "Official Kabaddi Rules & Scoring Guide: Mat Dimensions, Bonus Lines, Super Tackles & Do-or-Die"
 excerpt: "A complete technical breakdown of standard mat kabaddi rules, court measurements, revival order, Super Tackle criteria, and Do-or-Die raid regulations for players, referees, and tournament organizers."
-category: guides
+category: [blog, featured]
 image: "images/kabaddi-rules.jpeg"
 tags: [kabaddi-rules, scoring-guide, coaching, officiating]
 author: KabaddiOne Team
