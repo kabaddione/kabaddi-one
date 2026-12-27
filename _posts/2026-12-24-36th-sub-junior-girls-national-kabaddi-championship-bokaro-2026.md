@@ -1,11 +1,11 @@
 ---
 title: "36th Sub-Junior Girls National Kabaddi Championship Begins in Bokaro with 556 Players from 25 States"
-excerpt: "Young kabaddi stars from 25 Indian states converge at DPS Bokaro from December 27 to 30, 2026, for the 36th Sub-Junior National Girls' Kabaddi Championship featuring Pro Kabaddi-style mats and LED setups."
+excerpt: "Young kabaddi stars from 25 Indian states converge at DPS Bokaro from December 27 to 30, 2026, for the 36th Sub-Junior National Girls' Kabaddi Championship. Check complete Groups A–H and full 4-day match schedule."
 category: news
 categories: [news, featured]
 tags: [sub-junior-nationals, girls-kabaddi, bokaro-kabaddi, domestic-kabaddi, featured, blog]
 author: KabaddiOne Team
-read_time: "5 min"
+read_time: "7 min"
 featured: true
 image: "images/posts/36th-sub-junior-girls-national-kabaddi-championship-bokaro-2026.jpeg"
 date: 2026-12-24
@@ -15,7 +15,7 @@ Grassroots women's kabaddi takes center stage in Jharkhand today as the **36th S
 
 Organized by the **Kabaddi Association of Jharkhand** under the aegis of the **Amateur Kabaddi Federation of India (AKFI)** and supported by the Jharkhand Department of Sports, Youth Affairs, Art, Culture & Tourism, the championship showcases the next generation of Indian kabaddi talent competing for national glory.
 
-![Young kabaddi athletes competing at the 36th Sub-Junior National Girls Kabaddi Championship in Bokaro](/images/pots/sub-junior-girls-national-kabaddi-bokaro.jpg)
+![Young kabaddi athletes competing at the 36th Sub-Junior National Girls Kabaddi Championship in Bokaro](/images/posts/sub-junior-girls-national-kabaddi-bokaro.jpg)
 
 ## Tournament Highlights & Pro-Style Arena Setup
 
@@ -25,6 +25,72 @@ Hosting officials and organizing committee members confirmed that the Ashwaghosh
 - **Broadcast-Grade Arena:** Matches are being contested on superfine synthetic mats surrounded by 360-degree LED displays and monitored by **10 dedicated cameras** to ensure transparent, error-free officiating.
 - **Format & Schedule:** Teams have been divided into **8 competitive pools** for the opening league phase on December 27 and 28, followed by knockout rounds leading up to the grand finale on **December 30**.
 - **Dignitaries & Mentors:** Three national-level awardees—recipients of the prestigious **Arjuna Award** and **Dronacharya Award**—are attending the tournament to encourage the young raiders and defenders.
+
+## Official Groups & Pools (36th Sub-Junior National Girls Kabaddi 2026)
+
+All 25 participating units have been drawn into **eight groups (Groups A to H)** for the league stage at DPS Sector 4, Bokaro:
+
+| Group | Participating Teams |
+| :--- | :--- |
+| **Group A** | Haryana, Andhra Pradesh, Jammu & Kashmir |
+| **Group B** | Tamil Nadu, Vidarbha, Gujarat |
+| **Group C** | Maharashtra, Karnataka, Madhya Pradesh |
+| **Group D** | Rajasthan, Telangana, Manipur |
+| **Group E** | Himachal Pradesh, Delhi, Jharkhand |
+| **Group F** | SAI, West Bengal, Kerala |
+| **Group G** | Chhattisgarh, Uttar Pradesh, Tripura |
+| **Group H** | Punjab, Bihar, Uttarakhand, Odisha |
+
+## Complete Match Schedule (December 27 – 30, 2026)
+
+League stage fixtures take place across morning and evening sessions on **Day 1 (December 27)** and **Day 2 (December 28)**, followed by knockout rounds on **Day 3 (December 29)** and medal matches on **Day 4 (December 30)**.
+
+### Day 1 – Sunday, December 27, 2026
+
+**Morning Session (Starts 10:00 AM)**
+- Haryana vs. Andhra Pradesh
+- Tamil Nadu vs. Vidarbha
+- Maharashtra vs. Karnataka
+- Rajasthan vs. Telangana
+- Himachal Pradesh vs. Delhi
+- SAI vs. West Bengal
+
+**Evening Session**
+- Chhattisgarh vs. Uttar Pradesh
+- Punjab vs. Bihar
+- Uttarakhand vs. Odisha
+- Haryana vs. Jammu & Kashmir
+- Tamil Nadu vs. Gujarat
+- Maharashtra vs. Madhya Pradesh
+- Rajasthan vs. Manipur
+
+### Day 2 – Monday, December 28, 2026
+
+**Morning Session (Starts 10:00 AM)**
+- Himachal Pradesh vs. Jharkhand
+- SAI vs. Kerala
+- Chhattisgarh vs. Tripura
+- Punjab vs. Uttarakhand
+- Odisha vs. Bihar
+- Andhra Pradesh vs. Jammu & Kashmir
+- Vidarbha vs. Gujarat
+
+**Evening Session**
+- Madhya Pradesh vs. Karnataka
+- Manipur vs. Telangana
+- Jharkhand vs. Delhi
+- Kerala vs. West Bengal
+- Tripura vs. Uttar Pradesh
+- Uttarakhand vs. Bihar
+- Punjab vs. Odisha
+
+### Day 3 – Tuesday, December 29, 2026 (Knockout Stage)
+- **Morning Session:** Pre-Quarterfinal / Knockout Matches
+- **Evening Session:** Quarterfinals
+
+### Day 4 – Wednesday, December 30, 2026 (Championship Day)
+- **Morning Session:** Semi-Finals
+- **Evening Session:** Grand Final
 
 ## Player Welfare & Hospitality Arrangements
 
