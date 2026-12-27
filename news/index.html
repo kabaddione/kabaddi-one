@@ -660,7 +660,17 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
     .featured-side{display:flex;flex-direction:column;gap:20px}
     .featured-small{background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:var(--radius-md);overflow:hidden;transition:var(--transition-smooth);text-decoration:none;color:inherit;display:flex;flex:1}
     .featured-small:hover{transform:translateY(-3px);border-color:var(--neon-cyan)}
-    .featured-small .small-image{width:140px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .featured-small .small-image {
+        width: 140px;
+        min-height: 110px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
     .featured-small .small-image i{font-size:2.2rem;color:rgba(255,255,255,0.85)}
     .featured-small .small-body{padding:16px;flex:1;display:flex;flex-direction:column;justify-content:center}
     .featured-small .small-tag{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--neon-cyan);margin-bottom:6px}
@@ -845,7 +855,7 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                         <span><i class="fa-regular fa-calendar"></i> {{ main.date | date: "%b %d, %Y" }}</span>
                         <span><i class="fa-regular fa-clock"></i> {{ main.read_time | default: "5 min" }}</span>
                         <span><i class="fa-regular fa-user"></i> {{ main.author }}</span>
-                        <span><i class="fa-regular fa-eye"></i> <span data-view-slug="{{ main.slug }}">—</span>
+                        <span><i class="fa-regular fa-eye"></i> <span data-view-slug="{{ main.slug }}">—</span></span>
                     </div>
                     <h2>{{ main.title }}</h2>
                     <p>{{ main.excerpt | strip_html | truncate: 160 }}</p>
@@ -855,17 +865,20 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
             <div class="featured-side">
                 {% for post in featured_posts limit: 3 offset: 1 %}
                     {% assign pcat = site.data.categories | where: "slug", post.category | first %}
+                    {% assign side_img = post.image | strip %}
                     <a href="{{ post.url | relative_url }}" class="featured-small">
-                        <div class="small-image" style="background: {{ pcat.gradient | default: 'linear-gradient(135deg,#4A0E4E,#6C3CE0)' }}">
-                            <i class="fa-solid {{ pcat.icon | default: 'fa-newspaper' }}"></i>
+                        <div class="small-image" style="{% if side_img != '' %}background-image: linear-gradient(135deg, rgba(74,14,78,0.45), rgba(0,255,255,0.15)), url('{{ side_img | relative_url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;{% else %}background: {{ pcat.gradient | default: 'linear-gradient(135deg,#4A0E4E,#6C3CE0)' }};{% endif %}">
+                            {% if side_img == '' %}
+                                <i class="fa-solid {{ pcat.icon | default: 'fa-newspaper' }}"></i>
+                            {% endif %}
                         </div>
                         <div class="small-body">
                             <div class="small-tag">{{ pcat.label | default: post.category }}</div>
                             <h3>{{ post.title }}</h3>
                             <div class="small-date">
-    {{ post.date | date: "%b %d, %Y" }} · {{ post.read_time | default: "5 min" }} ·
-    <i class="fa-regular fa-eye"></i> <span data-view-slug="{{ post.slug }}">—</span>
-</div>
+                                {{ post.date | date: "%b %d, %Y" }} · {{ post.read_time | default: "5 min" }} ·
+                                <i class="fa-regular fa-eye"></i> <span data-view-slug="{{ post.slug }}">—</span>
+                            </div>
                         </div>
                     </a>
                 {% endfor %}
