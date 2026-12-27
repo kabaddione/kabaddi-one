@@ -41,7 +41,15 @@ layout: default
     .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
     .related-card{background:var(--bg-secondary);border:1px solid var(--border-subtle);border-radius:var(--radius-md);overflow:hidden;text-decoration:none;color:inherit;transition:var(--transition-smooth);display:flex;flex-direction:column}
     .related-card:hover{transform:translateY(-4px);border-color:var(--neon-cyan)}
-    .related-card .rc-img{height:120px;display:flex;align-items:center;justify-content:center}
+    .related-card .rc-img {
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
     .related-card .rc-img i{font-size:2rem;color:rgba(255,255,255,0.9)}
     .related-card .rc-body{padding:14px}
     .related-card .rc-tag{font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--neon-cyan);letter-spacing:1px;margin-bottom:6px}
@@ -98,14 +106,15 @@ layout: default
         </span>
     </div>
 
-    {% if page.image %}
-<div class="art-hero" style="background-image: linear-gradient(135deg, rgba(74,14,78,0.75), rgba(0,255,255,0.25)), url('{{ page.image | relative_url }}'); background-size: cover; background-position: center;">
-</div>
-{% else %}
-<div class="art-hero" style="background: {{ cat_gradient }}">
-    <i class="fa-solid {{ cat_icon }}"></i>
-</div>
-{% endif %}
+    {% assign hero_img = page.image | strip %}
+    {% if hero_img != '' %}
+    <div class="art-hero" style="background-image: linear-gradient(135deg, rgba(74,14,78,0.75), rgba(0,255,255,0.25)), url('{{ hero_img | relative_url }}'); background-size: cover; background-position: center;">
+    </div>
+    {% else %}
+    <div class="art-hero" style="background: {{ cat_gradient }}">
+        <i class="fa-solid {{ cat_icon }}"></i>
+    </div>
+    {% endif %}
 
     <div class="art-content">
         {{ content }}
@@ -137,17 +146,22 @@ layout: default
         <div class="related-grid">
             {% for post in related %}
                 {% assign pcat = site.data.categories | where: "slug", post.category | first %}
+                {% assign rc_img = post.image | strip %}
+                {% assign rc_grad = post.hero_gradient | default: pcat.gradient | default: 'linear-gradient(135deg,#4A0E4E,#6C3CE0)' %}
+                {% assign rc_icon = post.hero_icon | default: pcat.icon | default: 'fa-newspaper' %}
                 <a href="{{ post.url | relative_url }}" class="related-card">
-                    <div class="rc-img" style="background: {{ pcat.gradient | default: 'linear-gradient(135deg,#4A0E4E,#6C3CE0)' }}">
-                        <i class="fa-solid {{ pcat.icon | default: 'fa-newspaper' }}"></i>
+                    <div class="rc-img" style="{% if rc_img != '' %}background-image: linear-gradient(135deg, rgba(74,14,78,0.45), rgba(0,255,255,0.15)), url('{{ rc_img | relative_url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;{% else %}background: {{ rc_grad }};{% endif %}">
+                        {% if rc_img == '' %}
+                            <i class="fa-solid {{ rc_icon }}"></i>
+                        {% endif %}
                     </div>
                     <div class="rc-body">
                         <div class="rc-tag">{{ pcat.label | default: post.category }}</div>
                         <h3>{{ post.title }}</h3>
                         <div class="rc-date">
-    {{ post.date | date: "%b %d, %Y" }} · {{ post.read_time | default: "5 min" }} ·
-    <i class="fa-regular fa-eye"></i> <span data-view-slug="{{ post.slug }}">—</span>
-</div>
+                            {{ post.date | date: "%b %d, %Y" }} · {{ post.read_time | default: "5 min" }} ·
+                            <i class="fa-regular fa-eye"></i> <span data-view-slug="{{ post.slug }}">—</span>
+                        </div>
                     </div>
                 </a>
             {% endfor %}
@@ -324,5 +338,4 @@ layout: default
         start();
     }
 })();
-</script>
 </script>
