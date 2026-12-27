@@ -2,7 +2,7 @@
 title: "How to Live Stream a Kabaddi Match on YouTube with a Live Scoreboard Overlay"
 excerpt: "Step-by-step setup guide for local tournament organizers and sports creators to broadcast live kabaddi matches on YouTube using OBS Studio and KabaddiOne's real-time browser overlay."
 category: blog
-image: "images/posts/kabaddione_overlay.webp"
+image: "images/kabaddione_overlay.webp"
 tags: [live-streaming, obs-overlay, tournament-management, youtube-live]
 author: KabaddiOne Team
 read_time: "7 min"
