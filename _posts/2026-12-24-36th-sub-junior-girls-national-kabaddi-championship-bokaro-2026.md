@@ -2,7 +2,7 @@
 title: "36th Sub-Junior Girls National Kabaddi Championship Begins in Bokaro with 556 Players from 25 States"
 excerpt: "Young kabaddi stars from 25 Indian states converge at DPS Bokaro from December 27 to 30, 2026, for the 36th Sub-Junior National Girls' Kabaddi Championship. Check complete Groups A–H and full 4-day match schedule."
 category: news
-categories: [news, featured, tournament]
+categories: [news, featured, kabaddi-tournament]
 tags: [sub-junior-nationals, girls-kabaddi, bokaro-kabaddi, domestic-kabaddi, featured, blog]
 author: KabaddiOne Team
 read_time: "7 min"
