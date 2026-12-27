@@ -2,7 +2,7 @@
 title: "PKL Season 13 Update: Why Pro Kabaddi Is Delayed Until 2027 & Major Indian Tournaments Happening Now"
 excerpt: "Pro Kabaddi League Season 13 is expected to shift to a June–July 2027 window amid media rights negotiations. Meanwhile, major state and inter-university championships are lighting up Indian mats this week."
 category: featured
-image: "images/pkl-2026-postponed-kabaddi-news-update.webp"
+image: "images/posts/pkl-2027-new-update.webp"
 tags: [pro-kabaddi, pkl-season-13, kabaddi-news, domestic-kabaddi]
 author: Gaurav
 read_time: "6 min"
@@ -25,7 +25,7 @@ According to industry reports, the postponement of Season 13 stems from ongoing 
 
 ## Major Indian Kabaddi Tournaments Happening Right Now (Late December 2026)
 
-![Pro Kabaddi League Season 13 update and winter 2026 kabaddi mat action](/images/73rd-senior-inter-district-kabaddi.jpeg)
+![Pro Kabaddi League Season 13 update and winter 2026 kabaddi mat action](/images/posts/73rd-senior-inter-district-kabaddi.jpeg)
 
 Even without PKL on television this month, competitive mat kabaddi across India is in full swing during the final week of December:
 
@@ -35,6 +35,6 @@ Even without PKL on television this month, competitive mat kabaddi across India 
 
 ## Bringing Pro-Level Scoring to Local & University Championships
 
-![Local and university kabaddi tournament live scoreboard management using KabaddiOne](/images/kabaddione-app-playstore.jpg)
+![Local and university kabaddi tournament live scoreboard management using KabaddiOne](/images/posts/kabaddione-app-playstore.jpg)
 
 As district associations and university organizers manage back-to-back knockout fixtures, accurate real-time officiating has become more important than ever. Tournament organizers and local YouTube broadcasters can use the **KabaddiOne App** to automate 30-second raid timers, Super Tackle bonuses, Do-or-Die sirens, and live OBS scoreboard overlays—giving grassroots tournaments the same broadcast polish as the pro stage.
