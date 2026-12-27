@@ -3,7 +3,7 @@ title: "PKL Melbourne Raid 2027: Date, Venue, Aussie Raiders Squad & Live Broadc
 excerpt: "Pro Kabaddi League returns to Australia on February 19, 2027, as PKL All Stars take on Josh Kennedy's Aussie Raiders at John Cain Arena in Melbourne. Check full squads, broadcast info, and 2024 recap."
 category: news
 image: "images/posts/pkl-all-stars-vs-aussie-raiders.avif"
-categories: [blog, featured]
+categories: [news, featured]
 tags: [pro-kabaddi, pkl-melbourne-raid, kabaddi-news, featured, blog]
 author: Gaurav
 read_time: "6 min"
