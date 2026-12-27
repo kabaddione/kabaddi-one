@@ -4,10 +4,10 @@ excerpt: "Plan your kabaddi viewing for 2027! Explore the complete schedule of m
 category: kabaddi-tournament
 categories: [kabaddi-tournament, featured]
 tags: [kabaddi-calendar-2027, pkl-season-13, akfi-calendar, featured, kabaddi-tournament]
-author: Gaurav | KabaddiOne Team
+author: Gaurav
 read_time: "8 min"
 featured: true
-image: "images/posts/kabaddi-calendar-2027.webp"
+image: "images/posts/kabaddi-calendar-2027.jpeg"
 date: 2026-12-27
 ---
 
@@ -15,7 +15,7 @@ After a year dominated by international multi-sport events and domestic champion
 
 Here is a month-by-month guide to the biggest domestic and international kabaddi events scheduled for 2027.
 
-![2027 Kabaddi tournament schedule and mat championship preview](/images/posts/kabaddi-2027-schedule-arena.webp)
+![2027 Kabaddi tournament schedule and mat championship preview](/images/posts/kabaddi-2027-schedule-arena.jpeg)
 
 ## 1. 73rd Senior National Men's Kabaddi Championship (January 2027)
 The domestic calendar opens at full speed with the **73rd Senior National Men's Kabaddi Championship** hosted in **Karnataka**. Featuring top state squads alongside powerhouse teams from Indian Railways and Services, Senior Nationals remains the premier scouting ground for national selectors and PKL franchises.
