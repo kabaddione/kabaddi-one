@@ -29,6 +29,98 @@ layout: default
     .art-content a{color:var(--neon-cyan);text-decoration:none;border-bottom:1px solid rgba(0,255,255,0.3)}
     .art-content img{max-width:100%;border-radius:var(--radius-md);margin:20px 0}
     .art-content blockquote{border-left:3px solid var(--neon-cyan);padding:8px 20px;margin:20px 0;color:var(--text-secondary);font-style:italic}
+    /* =====================================================
+       PROFESSIONAL RESPONSIVE ARTICLE TABLES
+       ===================================================== */
+    .art-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 28px 0;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(0, 255, 255, 0.22);
+        background: linear-gradient(180deg, rgba(16, 22, 50, 0.92) 0%, rgba(10, 12, 28, 0.96) 100%);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .art-table-wrap::-webkit-scrollbar { height: 6px; }
+    .art-table-wrap::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
+    .art-table-wrap::-webkit-scrollbar-thumb { background: rgba(0, 255, 255, 0.28); border-radius: 10px; }
+
+    .art-content table {
+        width: 100%;
+        min-width: 600px;
+        border-collapse: collapse;
+        margin: 0;
+        font-size: 0.94rem;
+        line-height: 1.55;
+        text-align: left;
+    }
+    .art-content > table {
+        margin: 28px 0;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        border: 1px solid rgba(0, 255, 255, 0.22);
+    }
+    .art-content thead th {
+        background: linear-gradient(90deg, rgba(28, 32, 86, 0.98) 0%, rgba(18, 28, 66, 0.98) 100%);
+        color: var(--neon-cyan);
+        font-family: var(--font-heading);
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.9px;
+        padding: 14px 16px;
+        border-bottom: 2px solid rgba(0, 255, 255, 0.35);
+        white-space: nowrap;
+    }
+    .art-content tbody td {
+        padding: 14px 16px;
+        color: #d8d8e8;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        vertical-align: top;
+    }
+    .art-content tbody tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.025);
+    }
+    .art-content tbody tr:hover {
+        background: rgba(0, 255, 255, 0.055);
+        transition: background 0.2s ease;
+    }
+    .art-content tbody tr:last-child td {
+        border-bottom: none;
+    }
+    /* Keep short lead column (e.g. "Match 1") clean & crisp */
+    .art-content tbody td:first-child {
+        color: #ffffff;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .art-content tbody td strong {
+        color: var(--gold, #F0C040);
+        font-weight: 800;
+    }
+    .art-content tbody td:first-child strong {
+        color: #ffffff;
+    }
+    .art-table-hint {
+        display: none;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin: -20px 4px 24px;
+        letter-spacing: 0.3px;
+    }
+    .art-table-hint i { color: var(--neon-cyan); font-size: 0.72rem; }
+    .art-table-hint.visible { display: flex; }
+
+    @media (max-width: 768px) {
+        .art-content table { font-size: 0.86rem; min-width: 560px; }
+        .art-content thead th,
+        .art-content tbody td { padding: 11px 12px; }
+    }
     .art-tags{display:flex;flex-wrap:wrap;gap:10px;margin:40px 0 24px}
     .art-tag{padding:6px 14px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:50px;font-size:0.8rem;color:var(--text-secondary)}
     .art-share{display:flex;gap:12px;align-items:center;margin:32px 0 48px;padding:20px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);flex-wrap:wrap}
@@ -205,6 +297,41 @@ layout: default
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
 
 <script>
+
+/* Auto-wrap Markdown tables for clean horizontal scrolling on mobile */
+    (function enhanceArticleTables() {
+        const tables = document.querySelectorAll('.art-content table');
+        if (!tables.length) return;
+
+        const wrappers = [];
+        tables.forEach(table => {
+            if (table.parentElement && table.parentElement.classList.contains('art-table-wrap')) return;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'art-table-wrap';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+
+            const hint = document.createElement('div');
+            hint.className = 'art-table-hint';
+            hint.innerHTML = '<i class="fa-solid fa-arrows-left-right"></i> Swipe horizontally to view full table';
+            wrap.insertAdjacentElement('afterend', hint);
+
+            wrappers.push({ wrap, hint });
+        });
+
+        function updateHints() {
+            wrappers.forEach(({ wrap, hint }) => {
+                const overflows = wrap.scrollWidth > wrap.clientWidth + 4;
+                hint.classList.toggle('visible', overflows);
+            });
+        }
+
+        updateHints();
+        window.addEventListener('resize', updateHints, { passive: true });
+    })();
+
+    
 /* =====================================================
    ARTICLE VIEW COUNTER — Isolated Named Firebase App
    ===================================================== */
