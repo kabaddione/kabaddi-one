@@ -2,7 +2,7 @@
 title: "Official Kabaddi Rules & Scoring Guide: Mat Dimensions, Bonus Lines, Super Tackles & Do-or-Die"
 excerpt: "A complete technical breakdown of standard mat kabaddi rules, court measurements, revival order, Super Tackle criteria, and Do-or-Die raid regulations for players, referees, and tournament organizers."
 category: [blog, featured]
-image: "images/kabaddi-rules.jpeg"
+image: "images/posts/kabaddi-rules.jpeg"
 tags: [kabaddi-rules, scoring-guide, coaching, officiating]
 author: KabaddiOne Team
 read_time: "9 min"
@@ -18,7 +18,7 @@ Drawn from standard competitive regulations set by the Amateur Kabaddi Federatio
 
 Standard indoor and outdoor mat kabaddi courts are divided into two equal halves by a **Midline**, with distinct markings that govern every raid:
 
-![Official kabaddi court and mat dimensions diagram showing midline, baulk line, bonus line, and lobbies](/images/kabaddi-court.webp)
+![Official kabaddi court and mat dimensions diagram showing midline, baulk line, bonus line, and lobbies](/images/posts/kabaddi-court.webp)
 
 - **Men's & Junior Boys' Court:** 13 meters long × 10 meters wide (including 1-meter lobbies on each side).
 - **Women's & Junior Girls' Court:** 12 meters long × 8 meters wide (including 1-meter lobbies on each side).
@@ -37,7 +37,7 @@ Standard indoor and outdoor mat kabaddi courts are divided into two equal halves
 
 In kabaddi, scoring is directly tied to player revival. Every valid point earned by a team **revives one eliminated player** from their bench in the exact chronological order they were put out.
 
-![KabaddiOne digital scoreboard displaying Super Tackle and Do-or-Die raid points](/images/kabaddi-match-rules.jpeg)
+![KabaddiOne digital scoreboard displaying Super Tackle and Do-or-Die raid points](/images/posts/kabaddi-match-rules.jpeg)
 
 - **Touch Point (+1 per defender):** Awarded to the raiding team for every defender the raider touches before returning safely to their own half without losing their cant (*"Kabaddi"* chant).
 - **Bonus Point (+1):** Active only when the defending team has **6 or 7 players on the mat**. To claim a bonus, the raider must completely cross the bonus line with one foot planted across the line while the trailing foot is in the air, prior to any defender contact.
