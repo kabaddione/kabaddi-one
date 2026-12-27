@@ -7,7 +7,7 @@ tags: [commonwealth-kabaddi, ahmedabad, international-kabaddi, kabaddi-tournamen
 author: Gaurav | KabaddiOne Team
 read_time: "5 min"
 featured: false
-image: "images/posts/commonwealth-kabaddi-2026.commonwealth-kabaddi-2026"
+image: "images/posts/commonwealth-kabaddi-2026.jpeg"
 date: 2026-12-25
 ---
 
