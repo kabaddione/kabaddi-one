@@ -17,7 +17,7 @@ Following the historic success of the inaugural Australian showcase in December 
 
 ## PKL Melbourne Raid 2027: Key Match & Broadcast Details
 
-With the main [Pro Kabaddi League Season 13 campaign](/news/2026-12-26-pkl-season-13-update-major-indian-kabaddi-tournaments) projected for a mid-2027 window, the Melbourne showcase gives kabaddi fans worldwide an early-year international spectacle to look forward to:
+With the main [Pro Kabaddi League Season 13 campaign](/news/2026/12/26/pkl-season-13-update-major-indian-kabaddi-tournaments.html) projected for a mid-2027 window, the Melbourne showcase gives kabaddi fans worldwide an early-year international spectacle to look forward to:
 
 - **Date & Day:** Friday, February 19, 2027
 - **Venue:** John Cain Arena, Melbourne Park, Australia
