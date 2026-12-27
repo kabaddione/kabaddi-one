@@ -2,7 +2,7 @@
 title: "PKL Season 13 Update: Why Pro Kabaddi Is Delayed Until 2027 & Major Indian Tournaments Happening Now"
 excerpt: "Pro Kabaddi League Season 13 is expected to shift to a June–July 2027 window amid media rights negotiations. Meanwhile, major state and inter-university championships are lighting up Indian mats this week."
 category: featured
-categories: [news, pro kabaddi]
+categories: [news, pro-kabaddi]
 image: "images/posts/pkl-2027-new-update.webp"
 tags: [pro-kabaddi, pkl-season-13, kabaddi-news, domestic-kabaddi]
 author: Gaurav
