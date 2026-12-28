@@ -317,6 +317,100 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
     }
 
+    /* =========================================================
+       📈 TRENDING NEWS TICKER STRIP (RIGHT BELOW HERO SLIDER)
+       ========================================================= */
+    .ticker-strip {
+        position: relative;
+        width: 100%;
+        background: linear-gradient(90deg, rgba(11, 14, 30, 0.98) 0%, rgba(18, 22, 48, 0.98) 50%, rgba(11, 14, 30, 0.98) 100%);
+        border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+        margin-bottom: 24px;
+        z-index: 2;
+    }
+    .ticker-container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .ticker-label {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 13px;
+        border-radius: 50px;
+        background: var(--neon-gradient);
+        color: #2b0038;
+        font-family: var(--font-heading);
+        font-size: 0.74rem;
+        font-weight: 900;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+        box-shadow: 0 0 16px rgba(0, 255, 255, 0.28);
+        white-space: nowrap;
+    }
+    .ticker-label i {
+        font-size: 0.8rem;
+    }
+    .ticker-wrapper {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        position: relative;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%);
+    }
+    .ticker-inner {
+        display: inline-flex;
+        align-items: center;
+        width: max-content;
+        will-change: transform;
+        animation: kbTickerScroll var(--ticker-duration, 42s) linear infinite;
+    }
+    .ticker-wrapper:hover .ticker-inner,
+    .ticker-wrapper:focus-within .ticker-inner {
+        animation-play-state: paused;
+    }
+    .ticker-item {
+        display: inline-flex;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: var(--transition-fast);
+        padding: 4px 0;
+    }
+    .ticker-item:hover {
+        color: var(--neon-cyan);
+    }
+    .ticker-sep {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 18px;
+        font-size: 0.65rem;
+        color: var(--neon-cyan);
+        opacity: 0.75;
+        user-select: none;
+    }
+    @keyframes kbTickerScroll {
+        0%   { transform: translate3d(0, 0, 0); }
+        100% { transform: translate3d(-50%, 0, 0); }
+    }
+    @media (max-width: 640px) {
+        .ticker-container { padding: 0 14px; height: 42px; gap: 10px; }
+        .ticker-label { padding: 4px 10px; font-size: 0.68rem; gap: 5px; }
+        .ticker-item { font-size: 0.82rem; }
+        .ticker-sep { margin: 0 14px; }
+    }
+
     /* Compact Search Bar (preserves existing search functionality) */
     /* Compact Search Bar — paired cleanly between Live Matches & Filter Pills */
     .news-search-strip {
@@ -632,13 +726,48 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
 
     
 
-    .filter-bar { display: flex; gap: 10px; overflow-x: auto; padding: 14px 0 20px; position: relative; z-index: 1; }
-    .filter-bar::-webkit-scrollbar{display:none}
-    .filter-bar-inner{max-width:var(--max-width);margin:0 auto;padding:0 24px;display:flex;gap:10px;width:100%}
-    .filter-pill{flex-shrink:0;padding:10px 20px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:50px;color:var(--text-secondary);font-weight:600;font-size:0.85rem;cursor:pointer;transition:var(--transition-fast);font-family:inherit;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-    .filter-pill:hover{border-color:var(--neon-cyan);color:var(--neon-cyan)}
-    .filter-pill.active{background:var(--neon-gradient);color:#3A004A;border-color:transparent;box-shadow:0 4px 15px rgba(57,255,20,0.3)}
-    .filter-pill i{font-size:0.8rem}
+    .filter-bar {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 14px 0 20px;
+        position: relative;
+        z-index: 1;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-bar-inner {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 10px;
+        width: max-content;
+        min-width: 100%;
+        padding: 0 24px;
+    }
+    .filter-pill {
+        flex-shrink: 0;
+        padding: 10px 20px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 50px;
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+    .filter-pill:first-child { margin-left: auto; }
+    .filter-pill:last-child  { margin-right: auto; }
+    .filter-pill:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+    .filter-pill.active { background: var(--neon-gradient); color: #3A004A; border-color: transparent; box-shadow: 0 4px 15px rgba(57, 255, 20, 0.3); }
+    .filter-pill i { font-size: 0.8rem; }
 
     .row-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding:0 4px}
     .row-head h2{font-family:var(--font-heading);font-size:1.5rem;font-weight:800;display:flex;align-items:center;gap:10px;letter-spacing:-0.5px}
@@ -794,6 +923,30 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         {% endif %}
     </div>
 </section>
+{% endif %}
+
+<!-- 📈 TRENDING NEWS TICKER (Seamless Auto-Loop) -->
+{% assign trending_posts = site.posts | slice: 0, 10 %}
+{% if trending_posts.size > 0 %}
+<div class="ticker-strip" aria-label="Trending Kabaddi Headlines">
+    <div class="ticker-container">
+        <span class="ticker-label">
+            <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> Trending
+        </span>
+        <div class="ticker-wrapper">
+            <div class="ticker-inner" id="trendingTickerTrack">
+                {% for post in trending_posts %}
+                    <a href="{{ post.url | relative_url }}" class="ticker-item">{{ post.title }}</a>
+                    <span class="ticker-sep" aria-hidden="true">◆</span>
+                {% endfor %}
+                {% for post in trending_posts %}
+                    <a href="{{ post.url | relative_url }}" class="ticker-item" aria-hidden="true" tabindex="-1">{{ post.title }}</a>
+                    <span class="ticker-sep" aria-hidden="true">◆</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
 {% endif %}
 
 
@@ -1260,6 +1413,21 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
 
     /* Initialize */
     startAutoplay();
+})();
+
+    /* Steady reading speed for Trending Ticker regardless of headline count */
+(function () {
+    const track = document.getElementById('trendingTickerTrack');
+    if (!track) return;
+    function syncSpeed() {
+        const halfWidth = track.scrollWidth / 2;
+        if (halfWidth > 0) {
+            const seconds = Math.max(18, Math.round(halfWidth / 65));
+            track.style.setProperty('--ticker-duration', seconds + 's');
+        }
+    }
+    syncSpeed();
+    window.addEventListener('resize', syncSpeed, { passive: true });
 })();
 </script>
 
