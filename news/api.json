@@ -1,0 +1,37 @@
+---
+layout: null
+permalink: /news/api.json
+---
+{
+  "generatedAt": {{ site.time | date: "%s" | times: 1000 }},
+  "categories": [
+    {% for cat in site.data.categories %}
+    {% unless cat.slug == "featured" %}
+    {
+      "slug": {{ cat.slug | jsonify }},
+      "label": {{ cat.label | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+    {% endunless %}
+    {% endfor %}
+  ],
+  "posts": [
+    {% for post in site.posts limit: 60 %}
+    {% assign pcat = site.data.categories | where: "slug", post.category | first %}
+    {
+      "slug": {{ post.slug | jsonify }},
+      "title": {{ post.title | jsonify }},
+      "description": {{ post.description | default: post.excerpt | strip_html | strip_newlines | truncate: 220 | jsonify }},
+      "category": {{ post.category | default: "news" | jsonify }},
+      "categoryLabel": {{ pcat.label | default: post.category | default: "News" | jsonify }},
+      "date": {{ post.date | date: "%b %d, %Y" | jsonify }},
+      "timestamp": {{ post.date | date: "%s" | times: 1000 }},
+      "readTime": {{ post.read_time | default: "5 min" | jsonify }},
+      "author": {{ post.author | default: "KabaddiOne Desk" | jsonify }},
+      "featured": {% if post.featured %}true{% else %}false{% endif %},
+      "image": {{ post.image | default: "" | jsonify }},
+      "url": {{ post.url | jsonify }},
+      "contentHtml": {{ post.content | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
