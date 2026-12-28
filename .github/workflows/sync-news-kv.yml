@@ -1,0 +1,122 @@
+name: Sync News Feed to Private Cloudflare KV
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '_posts/**'
+      - '_data/categories.yml'
+      - '_config.yml'
+  workflow_dispatch:
+
+jobs:
+  sync-kv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Markdown & YAML parsers
+        run: npm install --no-save gray-matter js-yaml marked
+
+      - name: Build JSON & upload to Cloudflare KV
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_KV_NAMESPACE_ID: ${{ secrets.CF_KV_NAMESPACE_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          const matter = require('gray-matter');
+          const yaml = require('js-yaml');
+          const { marked } = require('marked');
+
+          marked.setOptions({ gfm: true, breaks: false });
+
+          // 1. Load categories from _data/categories.yml
+          let categories = [];
+          const catMap = {};
+          const catFile = path.join('_data', 'categories.yml');
+          if (fs.existsSync(catFile)) {
+            const parsedCats = yaml.load(fs.readFileSync(catFile, 'utf8')) || [];
+            if (Array.isArray(parsedCats)) {
+              parsedCats.forEach(c => {
+                if (!c || !c.slug || !c.label) return;
+                catMap[String(c.slug).trim()] = String(c.label).trim();
+                if (c.slug !== 'featured') {
+                  categories.push({ slug: String(c.slug).trim(), label: String(c.label).trim() });
+                }
+              });
+            }
+          }
+
+          // 2. Parse _posts/*.md
+          const postsDir = '_posts';
+          const files = fs.existsSync(postsDir)
+            ? fs.readdirSync(postsDir).filter(f => /\.(md|markdown)$/i.test(f))
+            : [];
+
+          const stripHtml = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+          const fmtDate = d => d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
+
+          const posts = files.map(file => {
+            const raw = fs.readFileSync(path.join(postsDir, file), 'utf8');
+            const { data, content } = matter(raw);
+            const match = file.match(/^(\d{4}-\d{2}-\d{2})-(.+)\.(md|markdown)$/i);
+            const fileDateStr = match ? match[1] : '';
+            const fileSlug = match ? match[2] : file.replace(/\.(md|markdown)$/i, '');
+
+            const slug = String(data.slug || fileSlug).trim();
+            const dt = data.date ? new Date(data.date) : (fileDateStr ? new Date(fileDateStr + 'T00:00:00Z') : new Date());
+            const timestamp = isNaN(dt.getTime()) ? Date.now() : dt.getTime();
+            const category = String(data.category || (Array.isArray(data.categories) ? data.categories[0] : 'news') || 'news').trim();
+            const contentHtml = marked.parse(content || '');
+            const rawDesc = data.description ? String(data.description) : stripHtml(contentHtml);
+            const description = rawDesc.length > 220 ? rawDesc.slice(0, 217).trim() + '...' : rawDesc;
+            const url = data.permalink ? String(data.permalink) : `/news/${slug}/`;
+
+            return {
+              slug,
+              title: String(data.title || slug).trim(),
+              description,
+              category,
+              categoryLabel: catMap[category] || category,
+              date: fmtDate(dt),
+              timestamp,
+              readTime: String(data.read_time || '5 min').trim(),
+              author: String(data.author || 'KabaddiOne Desk').trim(),
+              featured: Boolean(data.featured),
+              image: String(data.image || '').trim(),
+              url,
+              contentHtml
+            };
+          })
+          .sort((a, b) => b.timestamp - a.timestamp)
+          .slice(0, 60);
+
+          const payload = JSON.stringify({ generatedAt: Date.now(), categories, posts });
+
+          (async () => {
+            const endpoint = `https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/storage/kv/namespaces/${process.env.CF_KV_NAMESPACE_ID}/values/feed`;
+            const res = await fetch(endpoint, {
+              method: 'PUT',
+              headers: {
+                'Authorization': `Bearer ${process.env.CF_API_TOKEN}`,
+                'Content-Type': 'application/json'
+              },
+              body: payload
+            });
+            const text = await res.text();
+            if (!res.ok) {
+              console.error('KV upload failed:', res.status, text);
+              process.exit(1);
+            }
+            console.log(`Synced ${posts.length} articles to Cloudflare KV.`);
+          })();
+          EOF
