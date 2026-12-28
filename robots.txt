@@ -5,5 +5,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://kabaddione.com/sitemap.xml
-
-Disallow: /news/api.json
