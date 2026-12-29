@@ -380,6 +380,10 @@
         .mat-dot.alive{background:var(--dot-color,#fff);box-shadow:0 0 8px var(--dot-color,#fff),inset 0 -2px 3px rgba(0,0,0,0.3);border:1.5px solid rgba(255,255,255,0.28)}
         .mat-dot.alive::after{content:'';position:absolute;top:2px;left:2px;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,0.6)}
         .mat-dot.out{background:color-mix(in srgb,var(--dot-color,#888) 25%,transparent);border:1.5px solid color-mix(in srgb,var(--dot-color,#888) 55%,transparent);opacity:.7;box-shadow:none}
+        .mat-dot.out.card-yellow{background:rgba(251,192,45,0.28);border:2px solid #FBC02D;opacity:1;box-shadow:0 0 8px rgba(251,192,45,0.55)}
+        .mat-dot.out.card-red{background:rgba(239,68,68,0.3);border:2px solid #EF4444;opacity:1;box-shadow:0 0 8px rgba(239,68,68,0.65)}
+        .mat-dot-cell.is-card-yellow .mat-dot-jersey{color:#FBC02D;opacity:1}
+        .mat-dot-cell.is-card-red .mat-dot-jersey{color:#EF4444;opacity:1}
 
         /* ============ QUICK STATS STRIP ============ */
         .quick-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -2990,31 +2994,113 @@ function getTieBreakIdleBannerInfo(data) {
 // ============================================================
 // MAT DOTS (PRO MODE)
 // ============================================================
+function getPlayerCardOutState(player, isLeftTeam, state) {
+  if (!player) return '';
+  const pid = String(player.id || '').trim();
+  const redCards = num(player.redCards);
+  const yellowCards = num(player.yellowCards);
+
+  // 1. Red Card / Disqualified / 2+ Yellow Cards -> permanently in Out Queue
+  if (player.isDisqualified === true || redCards > 0 || yellowCards >= 2) return 'red';
+
+  // 2. Explicit Yellow / Suspension flags or countdown timers (if serialized by app)
+  const timerKeys = [
+    'suspensionSeconds', 'yellowCardSeconds', 'yellowCardTimer',
+    'suspensionRemaining', 'yellowSuspensionSeconds', 'penaltySeconds', 'remainingSuspensionSeconds'
+  ];
+  const boolKeys = ['isSuspended', 'isYellowSuspended', 'yellowCardOut', 'isCardOut'];
+  const hasExplicit = timerKeys.some(k => player[k] !== undefined)
+    || boolKeys.some(k => player[k] !== undefined)
+    || player.isOut !== undefined || player.isOnMat !== undefined || player.onMat !== undefined;
+
+  if (timerKeys.some(k => num(player[k]) > 0) || boolKeys.some(k => player[k] === true)) return 'yellow';
+  const suspBlob = String(isLeftTeam ? (state.leftSuspendedIds || '') : (state.rightSuspendedIds || ''));
+  if (pid && suspBlob.includes(pid)) return 'yellow';
+
+  if (yellowCards > 0) {
+    if (player.isOut === true || player.isOnMat === false || player.onMat === false) return 'yellow';
+    if (hasExplicit) return ''; // Explicit field exists and shows suspension ended
+
+    // 3. Log-based 2-minute Kabaddi suspension fallback when only yellowCards count is sent
+    const jersey = String(player.jerseyNumber || '').trim();
+    const pName = String(player.name || '').trim().toLowerCase();
+    const halfDur = (window.totalMatchMinutes || 40) / 2;
+    const curAbsMin = Number(window.currentAbsoluteMatchMinute) || 0;
+    const logs = [...(window.matchLogsForGraph || [])].sort((a, b) => num(a.id) - num(b.id));
+
+    let foundCardLog = false;
+    let latestCardMin = null;
+    for (const log of logs) {
+      if (!log) continue;
+      if (log.isLeftTeam === true && !isLeftTeam) continue;
+      if (log.isLeftTeam === false && isLeftTeam) continue;
+      const t = String(log.title || '').toLowerCase();
+      const desc = String(log.desc || '').toLowerCase();
+      const hitsPlayer = (jersey && desc.includes(`(${jersey})`)) || (pName.length >= 2 && desc.includes(pName));
+      if (!hitsPlayer) continue;
+      if (t.includes('yellow') || t.includes('पीला')) {
+        foundCardLog = true;
+        const ts = String(log.timeStr || '').toLowerCase();
+        const m = ts.match(/(\d+)\s*'/);
+        if (m) {
+          const minVal = parseInt(m[1], 10);
+          latestCardMin = (ts.includes('2nd') || ts.includes('second')) ? (halfDur + minVal) : minVal;
+        } else {
+          latestCardMin = null;
+        }
+      } else if (t.includes('return') || desc.includes('returned') || desc.includes('back on mat')) {
+        foundCardLog = false;
+        latestCardMin = null;
+      }
+    }
+    if (foundCardLog && (latestCardMin === null || (curAbsMin - latestCardMin) < 2.2)) {
+      return 'yellow';
+    }
+  }
+  return '';
+}
+
 function renderMatDots(state, lRoster, rRoster, lColor, rColor){
   const pJ = j => { const n=parseInt(j); return isNaN(n)?999:n; };
   const lStart = lRoster.filter(p=>p.isStarting7).sort((a,b)=>pJ(a.jerseyNumber)-pJ(b.jerseyNumber));
   const rStart = rRoster.filter(p=>p.isStarting7).sort((a,b)=>pJ(a.jerseyNumber)-pJ(b.jerseyNumber));
-  const lOutOrder = splitConcatenatedIds(state.leftOutIds,  lStart);
-  const rOutOrder = splitConcatenatedIds(state.rightOutIds, rStart);
+
+  const lCardMap = {}; lStart.forEach(p => { lCardMap[p.id] = getPlayerCardOutState(p, true, state); });
+  const rCardMap = {}; rStart.forEach(p => { rCardMap[p.id] = getPlayerCardOutState(p, false, state); });
+
+  const lBaseOut = splitConcatenatedIds(state.leftOutIds,  lStart);
+  const rBaseOut = splitConcatenatedIds(state.rightOutIds, rStart);
+  const lCardExtras = lStart.map(p => p.id).filter(id => !lBaseOut.includes(id) && lCardMap[id]);
+  const rCardExtras = rStart.map(p => p.id).filter(id => !rBaseOut.includes(id) && rCardMap[id]);
+
+  const lOutOrder = [...lBaseOut, ...lCardExtras];
+  const rOutOrder = [...rBaseOut, ...rCardExtras];
   const lOutSet = new Set(lOutOrder);
   const rOutSet = new Set(rOutOrder);
+
   const lAlive = lStart.filter(p=>!lOutSet.has(p.id));
   const rAlive = rStart.filter(p=>!rOutSet.has(p.id));
   const lOutP = lOutOrder.map(id=>lStart.find(p=>p.id===id)).filter(Boolean);
   const rOutP = rOutOrder.map(id=>rStart.find(p=>p.id===id)).filter(Boolean);
+
   const lItems = [
-    ...[...lAlive].reverse().map(p=>({alive:true, jersey:p.jerseyNumber||''})),
-    ...lOutP.map(p=>({alive:false, jersey:p.jerseyNumber||''}))
+    ...[...lAlive].reverse().map(p=>({alive:true, jersey:p.jerseyNumber||'', card:''})),
+    ...lOutP.map(p=>({alive:false, jersey:p.jerseyNumber||'', card:lCardMap[p.id]||''}))
   ];
   const rItems = [
-    ...[...rOutP].reverse().map(p=>({alive:false, jersey:p.jerseyNumber||''})),
-    ...rAlive.map(p=>({alive:true, jersey:p.jerseyNumber||''}))
+    ...[...rOutP].reverse().map(p=>({alive:false, jersey:p.jerseyNumber||'', card:rCardMap[p.id]||''})),
+    ...rAlive.map(p=>({alive:true, jersey:p.jerseyNumber||'', card:''}))
   ];
-  const cells = (items, color) => items.map(it =>
-    `<div class="mat-dot-cell ${it.alive?'':'is-out'}">
-       <div class="mat-dot ${it.alive?'alive':'out'}" style="--dot-color: ${color};"></div>
+
+  const cells = (items, color) => items.map(it => {
+    const cardCellCls = !it.alive && it.card ? ` is-card-${it.card}` : '';
+    const cardDotCls  = !it.alive && it.card ? ` card-${it.card}` : '';
+    return `<div class="mat-dot-cell ${it.alive?'':'is-out'}${cardCellCls}">
+       <div class="mat-dot ${it.alive?'alive':'out'}${cardDotCls}" style="--dot-color: ${color};"></div>
        <div class="mat-dot-jersey" style="--dot-color: ${color};">${it.jersey||'·'}</div>
-     </div>`).join('');
+     </div>`;
+  }).join('');
+
   document.getElementById('uiMatDots').innerHTML =
     `<div class="team-mat left">${cells(lItems,lColor)}</div>` +
     `<div class="mat-divider-img" id="matDividerImg"><img src="/images/mat.png" alt="" onerror="this.parentElement.classList.add('fallback');"></div>` +
@@ -3751,9 +3837,9 @@ function processMatchData(data) {
     );
 
     if (data.main_clock) {
-        if (data.main_clock !== lastReceivedMainClock) {
-            localMainSeconds = parseClockToSeconds(data.main_clock);
-            isMainClockRunningLocally = !inBreak && !matchOverFlag;
+     if (data.main_clock !== lastReceivedMainClock) {
+         localMainSeconds = parseClockToSeconds(data.main_clock);
+         isMainClockRunningLocally = !inBreak && !matchOverFlag && !halfStatusLower.includes('paused');
             lastReceivedMainClock = data.main_clock;
             lastMainChangeTime = now;
         } else if (now - lastMainChangeTime > 8000) {
@@ -3922,6 +4008,10 @@ function processMatchData(data) {
             try { rR = JSON.parse(state.rightRosterJson || '[]'); } catch(e){}
             window.leftRoster  = lR;
             window.rightRoster = rR;
+
+            if (state.logsJson) {
+             try { window.matchLogsForGraph = JSON.parse(state.logsJson); } catch(e){}
+            }
 
             // 3. Replaces the old inline `const banner = document.getElementById('uiActiveRaider')` block
             renderActiveRaiderBanner(data, state, leftColor, rightColor, matchOverFlag);
