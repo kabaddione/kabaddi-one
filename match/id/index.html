@@ -1912,6 +1912,36 @@ function getLogRowAccentClass(log) {
 }
 function getLogIconPath(log){ return `/images/${getLogIconName(log)}.png`; }
 
+function escapeRegexLiteral(str) {
+  const s = String(str || '');
+  return (typeof RegExp.escape === 'function')
+    ? RegExp.escape(s)
+    : s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function getSyncedLogDesc(log, title, data) {
+  const rawDesc = String((log && log.desc) || '');
+  if (!log || !rawDesc) return rawDesc;
+
+  const t = String(title || log.title || '').toLowerCase();
+  if (!t.includes('toss')) return rawDesc;
+  if (log.isLeftTeam !== true && log.isLeftTeam !== false) return rawDesc;
+
+  const d = data || window.latestMatchData || {};
+  const lName = String(d.left_name || '').trim();
+  const rName = String(d.right_name || '').trim();
+  const trueWinner = log.isLeftTeam ? lName : rName;
+  const otherTeam  = log.isLeftTeam ? rName : lName;
+
+  if (!trueWinner || !otherTeam) return rawDesc;
+
+  const rawLower = rawDesc.toLowerCase();
+  if (rawLower.includes(otherTeam.toLowerCase()) && !rawLower.includes(trueWinner.toLowerCase())) {
+    return rawDesc.replace(new RegExp(escapeRegexLiteral(otherTeam), 'gi'), () => trueWinner);
+  }
+  return rawDesc;
+}
+
 (function tintMiniStatIcons(){
   document.querySelectorAll('.png-tint').forEach(el => {
     const src = el.dataset.src; const fa = el.dataset.fa || 'fa-solid fa-circle';
@@ -1929,7 +1959,7 @@ function getLogIconPath(log){ return `/images/${getLogIconName(log)}.png`; }
 function showEventFlash(log){
   const el=document.getElementById('uiEventFlash'); if(!el||!log) return;
   const englishTitle = getEnglishTitle(log);
-  const d=log.desc||'';
+  const d = getSyncedLogDesc(log, englishTitle, window.latestMatchData);
   let text='', icon='', cls='';
   if(englishTitle === 'Golden Raid'){text='GOLDEN RAID! '+d;icon='fa-crown';cls='golden'}
   else if(englishTitle === 'Tie Break'){text='TIE-BREAKER! '+d;icon='fa-bolt';cls='tb'}
@@ -3201,7 +3231,7 @@ function showBasicEventFlash(log){
   const el = document.getElementById('uiEventFlash');
   if (!el || !log) return;
   const title = getBasicLogTitle(log);
-  const d = log.desc || title;
+  const d = getSyncedLogDesc(log, title, window.latestMatchData) || title;
   let text = '', icon = '', cls = '';
 
   if (title === 'Golden Raid') { text = 'GOLDEN RAID! ' + d; icon = 'fa-crown'; cls = 'golden'; }
@@ -3261,6 +3291,7 @@ function renderBasicCommentaryAndFlash(data, leftColor, rightColor){
   for (let i = logs.length - 1; i >= 0; i--) {
     const log = logs[i];
     const title = getBasicLogTitle(log);
+    const desc = getSyncedLogDesc(log, title, data);
     const iconPath = getBasicLogIconPath(log);
     const iconBg = log.isLeftTeam === true ? leftColor : (log.isLeftTeam === false ? rightColor : '#37474F');
     const badgeHtml = (log.points && log.points > 0)
@@ -3269,7 +3300,7 @@ function renderBasicCommentaryAndFlash(data, leftColor, rightColor){
     const scoreStr = log.scoreStr ? String(log.scoreStr).replace(/Score:\s*/i, '') : '';
     logHtml += `<div class="log-row${getLogRowAccentClass(log)}">
       <div class="log-icon-circle" style="--icon-bg: ${iconBg};"><img src="${iconPath}" alt="" onerror="this.onerror=null; this.src='/images/default_event.png';"></div>
-      <div class="log-body"><div class="log-title">${title}</div><div class="log-desc">${log.desc || ''}</div></div>
+      <div class="log-body"><div class="log-title">${title}</div><div class="log-desc">${desc}</div></div>
       <div class="log-side">${badgeHtml}<div class="log-meta-line"><span class="log-time-tag">${log.timeStr || ''}</span>${scoreStr ? `<span class="log-score-tag">${scoreStr}</span>` : ''}</div></div>
     </div>`;
   }
@@ -4038,6 +4069,8 @@ function processMatchData(data) {
                 let logHtml = "";
                 for(let i=logs.length-1; i>=0; i--){
                     const log = logs[i];
+                    const englishTitle = getEnglishTitle(log);
+                    const desc = getSyncedLogDesc(log, englishTitle, data);
                     const iconPath = getLogIconPath(log);
                     let iconBg = log.isLeftTeam === true ? leftColor : (log.isLeftTeam === false ? rightColor : '#37474F');
                     let badgeHtml = '';
@@ -4047,7 +4080,7 @@ function processMatchData(data) {
                     const scoreStr = log.scoreStr ? log.scoreStr.replace(/Score:\s*/i,'') : '';
                     logHtml += `<div class="log-row${getLogRowAccentClass(log)}">
                       <div class="log-icon-circle" style="--icon-bg: ${iconBg};"><img src="${iconPath}" alt="" onerror="this.onerror=null; this.src='/images/default_event.png';"></div>
-                      <div class="log-body"><div class="log-title">${getEnglishTitle(log)}</div><div class="log-desc">${log.desc||''}</div></div>
+                      <div class="log-body"><div class="log-title">${englishTitle}</div><div class="log-desc">${desc}</div></div>
                       <div class="log-side">${badgeHtml}<div class="log-meta-line"><span class="log-time-tag">${log.timeStr||''}</span>${scoreStr?`<span class="log-score-tag">${scoreStr}</span>`:''}</div></div>
                     </div>`;
                 }
