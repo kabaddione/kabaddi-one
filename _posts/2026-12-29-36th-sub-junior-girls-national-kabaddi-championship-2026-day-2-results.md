@@ -3,7 +3,7 @@ title: "36th Sub-Junior Girls' National Kabaddi 2026 Day 2 Results: Jharkhand Be
 excerpt: "Host Jharkhand defeated Delhi 41–33 to enter the pre-quarterfinals, while Bihar bounced back with a 48–12 rout of Odisha on Day 2 of the 36th National Sub-Junior Girls' Kabaddi Championship at DPS Bokaro."
 category: news
 image: "images/posts/sub-junior-girls-bokaro-day-2.jpeg"
-categories: [news, featured, nationals]
+categories: [news, featured, nationals, live-score]
 tags: [sub-junior-nationals, girls-kabaddi, jharkhand-kabaddi, bihar-kabaddi, dps-bokaro, akfi]
 author: Gaurav
 read_time: "5 min"
