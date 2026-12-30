@@ -7,6 +7,7 @@ on:
       - '_posts/**'
       - '_data/categories.yml'
       - '_config.yml'
+      - '.github/workflows/sync-news-kv.yml'
   workflow_dispatch:
 
 jobs:
@@ -48,22 +49,76 @@ jobs:
             if (Array.isArray(parsedCats)) {
               parsedCats.forEach(c => {
                 if (!c || !c.slug || !c.label) return;
-                catMap[String(c.slug).trim()] = String(c.label).trim();
-                if (c.slug !== 'featured') {
-                  categories.push({ slug: String(c.slug).trim(), label: String(c.label).trim() });
+                const slug = String(c.slug).trim();
+                const label = String(c.label).trim();
+                catMap[slug] = label;
+                if (slug !== 'featured') {
+                  categories.push({ slug, label });
                 }
               });
             }
           }
 
-          // 2. Parse _posts/*.md
+          // 2. Helpers
+          const decodeEntities = s => String(s || '')
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&amp;/gi, '&')
+            .replace(/&quot;/gi, '"')
+            .replace(/&(apos|#39|#x27);/gi, "'")
+            .replace(/&lt;/gi, '<')
+            .replace(/&gt;/gi, '>')
+            .replace(/&mdash;/gi, '—')
+            .replace(/&ndash;/gi, '–')
+            .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+            .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          const stripHtml = s => decodeEntities(String(s || '').replace(/<[^>]*>/g, ' '));
+
+          const fmtDate = d => d.toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric',
+            timeZone: 'UTC'
+          });
+
+          const formatLabel = slug => String(slug || 'News')
+            .trim()
+            .split(/[-_\s]+/)
+            .filter(Boolean)
+            .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(' ');
+
+          const toStringArray = val => {
+            if (Array.isArray(val)) {
+              return val.map(v => String(v || '').trim()).filter(Boolean);
+            }
+            if (typeof val === 'string' && val.trim()) {
+              return val.split(',').map(v => v.trim()).filter(Boolean);
+            }
+            return [];
+          };
+
+          const extractYouTubeId = raw => {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+            const m = s.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+            return m ? m[1] : '';
+          };
+
+          const sanitizeImage = raw => {
+            const s = String(raw || '').trim();
+            if (!s || /ytimg\.com|img\.youtube\.com/i.test(s)) return '';
+            return s;
+          };
+
+          // 3. Parse _posts/*.md
           const postsDir = '_posts';
           const files = fs.existsSync(postsDir)
             ? fs.readdirSync(postsDir).filter(f => /\.(md|markdown)$/i.test(f))
             : [];
-
-          const stripHtml = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-          const fmtDate = d => d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
 
           const posts = files.map(file => {
             const raw = fs.readFileSync(path.join(postsDir, file), 'utf8');
@@ -73,26 +128,45 @@ jobs:
             const fileSlug = match ? match[2] : file.replace(/\.(md|markdown)$/i, '');
 
             const slug = String(data.slug || fileSlug).trim();
-            const dt = data.date ? new Date(data.date) : (fileDateStr ? new Date(fileDateStr + 'T00:00:00Z') : new Date());
+            const dt = data.date
+              ? new Date(data.date)
+              : (fileDateStr ? new Date(fileDateStr + 'T00:00:00Z') : new Date());
             const timestamp = isNaN(dt.getTime()) ? Date.now() : dt.getTime();
-            const category = String(data.category || (Array.isArray(data.categories) ? data.categories[0] : 'news') || 'news').trim();
+
+            const catList = toStringArray(data.categories);
+            const tagList = toStringArray(data.tags);
+            const category = String(data.category || catList[0] || 'news').trim();
+            const categoryLabel = catMap[category] || formatLabel(category);
+
             const contentHtml = marked.parse(content || '');
-            const rawDesc = data.description ? String(data.description) : stripHtml(contentHtml);
+            const rawDesc = data.excerpt
+              ? decodeEntities(data.excerpt)
+              : (data.description ? decodeEntities(data.description) : stripHtml(contentHtml));
             const description = rawDesc.length > 220 ? rawDesc.slice(0, 217).trim() + '...' : rawDesc;
             const url = data.permalink ? String(data.permalink) : `/news/${slug}/`;
 
+            const youtubeId = extractYouTubeId(data.youtube_id || data.youtubeId);
+            const videoDuration = String(data.video_duration || data.videoDuration || '').trim();
+            const videoCredit = String(data.video_credit || data.videoCredit || '').trim();
+            const image = sanitizeImage(data.image);
+
             return {
               slug,
-              title: String(data.title || slug).trim(),
+              title: decodeEntities(data.title || slug),
               description,
               category,
-              categoryLabel: catMap[category] || category,
+              categoryLabel,
+              categories: catList,
+              tags: tagList,
+              youtubeId,
+              videoDuration,
+              videoCredit,
               date: fmtDate(dt),
               timestamp,
               readTime: String(data.read_time || '5 min').trim(),
               author: String(data.author || 'KabaddiOne Desk').trim(),
               featured: Boolean(data.featured),
-              image: String(data.image || '').trim(),
+              image,
               url,
               contentHtml
             };
@@ -117,6 +191,6 @@ jobs:
               console.error('KV upload failed:', res.status, text);
               process.exit(1);
             }
-            console.log(`Synced ${posts.length} articles to Cloudflare KV.`);
+            console.log(`Synced ${posts.length} articles (${posts.filter(p => p.youtubeId).length} videos) to Cloudflare KV.`);
           })();
           EOF
