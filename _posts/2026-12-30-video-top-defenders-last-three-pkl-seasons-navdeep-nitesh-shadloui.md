@@ -5,7 +5,7 @@ category: videos
 youtube_id: "6Zggyz06B78"
 video_duration: "Video"
 video_credit: "Official Video via Pro Kabaddi League"
-image: ""
+image: "images/posts/video-top-defenders-pkl-s10-s12.png"
 categories: [videos, pro-kabaddi, analysis]
 tags: [kabaddi-videos, pro-kabaddi, top-defenders, navdeep, nitesh-kumar, shadloui, pkl-highlights]
 author: Gaurav
