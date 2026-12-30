@@ -869,13 +869,34 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         position: relative;
         width: 100%;
         aspect-ratio: 16 / 9;
-        background-color: #0b0d1a;
-        background-size: cover;
-        background-position: center;
+        min-height: 185px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #2b0038, #131629, #007979);
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
+    }
+    .yt-card-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        z-index: 1;
+        transition: transform 0.5s ease;
+    }
+    .video-card:hover .yt-card-img,
+    .news-card:hover .yt-card-img,
+    .featured-main:hover .yt-card-img,
+    .featured-small:hover .yt-card-img {
+        transform: scale(1.04);
+    }
+    .hero-slide.is-active .yt-card-img {
+        transform: scale(1.06);
+        transition: transform 6s ease-out;
     }
     .video-thumb::after {
         content: '';
@@ -987,8 +1008,15 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                     {% assign slide_bg_img = '' %}
                 {% endif %}
                 <article class="hero-slide{% if forloop.first %} is-active{% endif %}" data-slide-index="{{ forloop.index0 }}" data-href="{{ post.url | relative_url }}">
-                    <div class="hero-slide-bg" style="{% if slide_bg_img != '' %}background-image: url('{{ slide_bg_img }}');{% else %}background: {{ slide_cat.gradient | default: 'linear-gradient(135deg,#2b0038,#131629,#0a2b3c)' }};{% endif %}">
-                        {% if slide_bg_img == '' %}
+                    <div class="hero-slide-bg" style="{% if slide_bg_img == '' %}background: {{ slide_cat.gradient | default: 'linear-gradient(135deg,#2b0038,#131629,#0a2b3c)' }};{% endif %}" data-yt-id="{{ slide_yt }}">
+                        {% if slide_bg_img != '' %}
+                            <img class="yt-card-img"
+                                 src="{{ slide_bg_img }}"
+                                 alt="{{ post.title | escape }}"
+                                 loading="eager"
+                                 referrerpolicy="no-referrer"
+                                 onerror="{% if slide_yt != '' %}this.onerror=null; this.src='https://img.youtube.com/vi/{{ slide_yt }}/hqdefault.jpg';{% else %}this.style.display='none';{% endif %}">
+                        {% else %}
                             <i class="fa-solid {{ slide_cat.icon | default: 'fa-newspaper' }} hero-slide-bg-icon" aria-hidden="true"></i>
                         {% endif %}
                     </div>
@@ -1220,7 +1248,13 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                 {% endif %}
                 <article class="video-card" data-cat="videos">
                     <a href="{{ post.url | relative_url }}" class="card-link">
-                        <div class="video-thumb" style="background-image: url('{{ v_thumb }}');">
+                        <div class="video-thumb" data-yt-id="{{ v_yt }}">
+                            <img class="yt-card-img"
+                                 src="{{ v_thumb }}"
+                                 alt="{{ post.title | escape }}"
+                                 loading="lazy"
+                                 referrerpolicy="no-referrer"
+                                 onerror="this.onerror=null; this.src='https://img.youtube.com/vi/{{ v_yt }}/hqdefault.jpg';">
                             <span class="video-badge-tag"><i class="fa-solid fa-video"></i> Video</span>
                             <span class="video-play-circle"><i class="fa-solid fa-play"></i></span>
                             {% if post.video_duration %}
@@ -1271,13 +1305,21 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                     {% endif %}
                     <article class="news-card" data-cat="{{ post.category }}">
                         <a href="{{ post.url | relative_url }}" class="card-link">
-                            <div class="card-image" style="{% if c_bg != '' %}background-image: linear-gradient(135deg, rgba(74,14,78,0.55), rgba(0,255,255,0.15)), url('{{ c_bg }}'); background-size: cover; background-position: center;{% else %}background: {{ category.gradient }};{% endif %}">
+                            <div class="card-image" style="background: {{ category.gradient }}; overflow: hidden;" data-yt-id="{{ c_yt }}">
+                                {% if c_bg != '' %}
+                                    <img class="yt-card-img"
+                                         src="{{ c_bg }}"
+                                         alt="{{ post.title | escape }}"
+                                         loading="lazy"
+                                         referrerpolicy="no-referrer"
+                                         onerror="{% if c_yt != '' %}this.onerror=null; this.src='https://img.youtube.com/vi/{{ c_yt }}/hqdefault.jpg';{% else %}this.style.display='none';{% endif %}">
+                                {% endif %}
                                 {% if c_yt != '' %}
                                     <span class="video-play-circle" style="width:46px;height:46px;font-size:1rem;"><i class="fa-solid fa-play"></i></span>
                                 {% elsif c_bg == '' %}
                                     <i class="fa-solid {{ category.icon }}"></i>
                                 {% endif %}
-                                <span class="card-category">{{ category.label }}</span>
+                                <span class="card-category" style="z-index:3;">{{ category.label }}</span>
                             </div>
                             <div class="card-body">
                                 <div class="card-meta">
@@ -1816,5 +1858,20 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
     /* ---------- INIT ---------- */
     refreshLiveMatches();
     setInterval(refreshLiveMatches, 30000); // refresh every 30s
+})();
+
+    /* Auto-normalize YouTube thumbnails (handles raw IDs OR full YouTube URLs) */
+(function () {
+    document.querySelectorAll('[data-yt-id]').forEach(box => {
+        const raw = (box.getAttribute('data-yt-id') || '').trim();
+        if (!raw) return;
+        const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/) || raw.match(/^([a-zA-Z0-9_-]{11})$/);
+        const cleanId = m ? m[1] : '';
+        if (!cleanId) return;
+        const img = box.querySelector('img.yt-card-img');
+        if (img && (img.src.includes('youtube.com/watch') || img.src.includes('youtu.be') || !img.getAttribute('src'))) {
+            img.src = `https://i.ytimg.com/vi/${cleanId}/hqdefault.jpg`;
+        }
+    });
 })();
 </script>
