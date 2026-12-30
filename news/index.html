@@ -1235,7 +1235,13 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
 {% endif %}
 
 <!-- 🎬 DEDICATED VIDEOS SECTION (auto-populates from any post with youtube_id) -->
-{% assign video_posts = site.posts | where_exp: "p", "p.youtube_id and p.youtube_id != ''" %}
+{% assign video_posts = "" | split: "" %}
+{% for p in site.posts %}
+    {% assign p_yt_check = p.youtube_id | default: '' | strip %}
+    {% if p_yt_check != '' %}
+        {% assign video_posts = video_posts | push: p %}
+    {% endif %}
+{% endfor %}
 {% if video_posts.size > 0 %}
 <section class="section" data-category-section="videos">
     <div class="container">
