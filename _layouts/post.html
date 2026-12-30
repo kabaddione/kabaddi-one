@@ -19,6 +19,170 @@ layout: default
     .art-viewcount{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(0,255,255,0.08);border:1px solid rgba(0,255,255,0.25);border-radius:50px;font-size:0.82rem;font-weight:700;color:var(--neon-cyan)}
     .art-hero{height:340px;border-radius:var(--radius-lg);margin-bottom:36px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
     .art-hero i{font-size:6rem;color:rgba(255,255,255,0.9);z-index:2}
+    /* =====================================================
+       🎬 EMBEDDED YOUTUBE VIDEO PLAYER (16:9 LITE FACADE)
+       ===================================================== */
+    .art-video-shell {
+        margin-bottom: 34px;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        background: #070914;
+        border: 1px solid rgba(0, 255, 255, 0.28);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 255, 255, 0.12);
+    }
+    .art-video-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #000;
+        overflow: hidden;
+        cursor: pointer;
+    }
+    .art-video-frame iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    .art-video-poster {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease, filter 0.3s ease;
+    }
+    .art-video-frame:hover .art-video-poster {
+        transform: scale(1.03);
+        filter: brightness(0.88);
+    }
+    .art-video-scrim {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(10, 12, 26, 0.18) 0%, rgba(10, 12, 26, 0.72) 100%);
+        pointer-events: none;
+    }
+    .art-video-play {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        background: linear-gradient(135deg, rgba(255, 59, 48, 0.95), rgba(200, 16, 46, 0.95));
+        color: #fff;
+        font-size: 1.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-left: 5px;
+        cursor: pointer;
+        box-shadow: 0 10px 34px rgba(255, 59, 48, 0.55), 0 0 0 10px rgba(255, 59, 48, 0.18);
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        z-index: 3;
+    }
+    .art-video-frame:hover .art-video-play {
+        transform: translate(-50%, -50%) scale(1.1);
+        box-shadow: 0 14px 40px rgba(255, 59, 48, 0.75), 0 0 0 14px rgba(255, 59, 48, 0.22);
+    }
+    .art-video-pill {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 14px;
+        border-radius: 50px;
+        background: rgba(10, 12, 26, 0.82);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 59, 48, 0.5);
+        color: #ff6b63;
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        pointer-events: none;
+    }
+    .art-video-duration {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        z-index: 3;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.84);
+        color: #fff;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        pointer-events: none;
+    }
+    .art-video-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 18px;
+        background: rgba(15, 19, 40, 0.96);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+    }
+    .art-video-bar span { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+    .art-video-bar i { color: #ff4d4d; }
+    .art-yt-ext {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--neon-cyan);
+        font-weight: 700;
+        text-decoration: none;
+        transition: var(--transition-fast);
+    }
+    .art-yt-ext:hover { color: var(--neon-green); }
+
+    /* Optional inline video wrapper inside article body */
+    .art-content .video-embed {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin: 26px 0;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        border: 1px solid rgba(0, 255, 255, 0.22);
+        background: #000;
+    }
+    .art-content .video-embed iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    .related-card .rc-img { position: relative; }
+    .rc-play-mini {
+        position: absolute;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: rgba(255, 59, 48, 0.92);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-left: 3px;
+        font-size: 0.9rem !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 768px) {
+        .art-video-play { width: 62px; height: 62px; font-size: 1.4rem; }
+    }
     .art-content{font-size:1.05rem;line-height:1.8;color:#d8d8e8}
     .art-content p{margin-bottom:20px}
     .art-content h2{font-family:var(--font-heading);font-size:1.6rem;font-weight:800;color:#fff;margin:36px 0 16px;letter-spacing:-0.5px}
@@ -198,8 +362,41 @@ layout: default
         </span>
     </div>
 
-    {% assign hero_img = page.image | strip %}
-    {% if hero_img != '' %}
+    {% assign yt_id = page.youtube_id | default: '' | strip %}
+    {% assign hero_img = page.image | default: '' | strip %}
+
+    {% if yt_id != '' %}
+    {% assign yt_poster = hero_img %}
+    {% if yt_poster == '' %}
+        {% assign yt_poster = 'https://i.ytimg.com/vi/' | append: yt_id | append: '/maxresdefault.jpg' %}
+    {% else %}
+        {% assign yt_poster = yt_poster | relative_url %}
+    {% endif %}
+    <div class="art-video-shell">
+        <div class="art-video-frame" id="artVideoPlayer" data-yt-id="{{ yt_id }}" role="button" tabindex="0" aria-label="Play video: {{ page.title | escape }}">
+            <img class="art-video-poster"
+                 src="{{ yt_poster }}"
+                 alt="{{ page.title | escape }}"
+                 loading="eager"
+                 onload="if(this.naturalWidth && this.naturalWidth <= 120){this.src='https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg';}"
+                 onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg';">
+            <div class="art-video-scrim"></div>
+            <span class="art-video-pill"><i class="fa-brands fa-youtube"></i> Watch Video</span>
+            {% if page.video_duration %}
+                <span class="art-video-duration">{{ page.video_duration }}</span>
+            {% endif %}
+            <button type="button" class="art-video-play" aria-label="Play YouTube video">
+                <i class="fa-solid fa-play"></i>
+            </button>
+        </div>
+        <div class="art-video-bar">
+            <span><i class="fa-brands fa-youtube"></i> {{ page.video_credit | default: "Official Kabaddi Video" }}</span>
+            <a class="art-yt-ext" href="https://www.youtube.com/watch?v={{ yt_id }}" target="_blank" rel="noopener noreferrer">
+                Watch on YouTube <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+        </div>
+    </div>
+    {% elsif hero_img != '' %}
     <div class="art-hero" style="background-image: linear-gradient(135deg, rgba(74,14,78,0.75), rgba(0,255,255,0.25)), url('{{ hero_img | relative_url }}'); background-size: cover; background-position: center;">
     </div>
     {% else %}
@@ -238,12 +435,22 @@ layout: default
         <div class="related-grid">
             {% for post in related %}
                 {% assign pcat = site.data.categories | where: "slug", post.category | first %}
-                {% assign rc_img = post.image | strip %}
+                {% assign rc_yt = post.youtube_id | default: '' | strip %}
+                {% assign rc_img = post.image | default: '' | strip %}
+                {% if rc_img == '' and rc_yt != '' %}
+                    {% assign rc_bg_url = 'https://i.ytimg.com/vi/' | append: rc_yt | append: '/hqdefault.jpg' %}
+                {% elsif rc_img != '' %}
+                    {% assign rc_bg_url = rc_img | relative_url %}
+                {% else %}
+                    {% assign rc_bg_url = '' %}
+                {% endif %}
                 {% assign rc_grad = post.hero_gradient | default: pcat.gradient | default: 'linear-gradient(135deg,#4A0E4E,#6C3CE0)' %}
                 {% assign rc_icon = post.hero_icon | default: pcat.icon | default: 'fa-newspaper' %}
                 <a href="{{ post.url | relative_url }}" class="related-card">
-                    <div class="rc-img" style="{% if rc_img != '' %}background-image: linear-gradient(135deg, rgba(74,14,78,0.45), rgba(0,255,255,0.15)), url('{{ rc_img | relative_url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;{% else %}background: {{ rc_grad }};{% endif %}">
-                        {% if rc_img == '' %}
+                    <div class="rc-img" style="{% if rc_bg_url != '' %}background-image: linear-gradient(135deg, rgba(74,14,78,0.45), rgba(0,255,255,0.15)), url('{{ rc_bg_url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;{% else %}background: {{ rc_grad }};{% endif %}">
+                        {% if rc_yt != '' %}
+                            <span class="rc-play-mini"><i class="fa-solid fa-play"></i></span>
+                        {% elsif rc_bg_url == '' %}
                             <i class="fa-solid {{ rc_icon }}"></i>
                         {% endif %}
                     </div>
@@ -289,6 +496,36 @@ layout: default
             }, 1500);
         });
     });
+
+    /* Click-to-play Lite YouTube Embed (fast Core Web Vitals + privacy-enhanced) */
+    (function initArticleVideoPlayer() {
+        const box = document.getElementById('artVideoPlayer');
+        if (!box) return;
+        const ytId = (box.dataset.ytId || '').trim();
+        if (!ytId) return;
+
+        function loadEmbed() {
+            if (box.dataset.loaded === '1') return;
+            box.dataset.loaded = '1';
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0&modestbranding=1`;
+            iframe.title = box.getAttribute('aria-label') || 'Kabaddi Video Player';
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+            iframe.allowFullscreen = true;
+            box.innerHTML = '';
+            box.style.cursor = 'default';
+            box.appendChild(iframe);
+        }
+
+        box.addEventListener('click', loadEmbed);
+        box.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                loadEmbed();
+            }
+        });
+    })();
 
     </script>
 
