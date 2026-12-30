@@ -898,12 +898,18 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         transform: scale(1.06);
         transition: transform 6s ease-out;
     }
-    .video-thumb::after {
+   .video-thumb::after {
         content: '';
         position: absolute;
         inset: 0;
         background: linear-gradient(180deg, rgba(10, 12, 26, 0.12) 0%, rgba(10, 12, 26, 0.72) 100%);
         pointer-events: none;
+        z-index: 2;
+    }
+    .video-play-circle,
+    .video-badge-tag,
+    .video-duration-tag {
+        z-index: 3;
     }
     .video-play-circle {
         position: relative;
