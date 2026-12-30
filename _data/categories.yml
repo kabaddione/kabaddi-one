@@ -18,6 +18,11 @@
   icon: fa-trophy
   gradient: "linear-gradient(135deg, #39FF14 0%, #00C853 100%)"
 
+- slug: videos
+  label: Videos
+  icon: fa-circle-play
+  gradient: "linear-gradient(135deg, #2b0038, #131629, #007979)"
+
 - slug: kabaddi-tournament
   label: Tournament
   icon: fa-medal
