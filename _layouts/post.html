@@ -180,6 +180,9 @@ layout: default
         font-size: 0.9rem !important;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
     }
+    .related-card .rc-img { overflow: hidden; }
+    .related-card .rc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    .related-card .rc-img .rc-play-mini { z-index: 2; }
     @media (max-width: 768px) {
         .art-video-play { width: 62px; height: 62px; font-size: 1.4rem; }
     }
@@ -378,8 +381,9 @@ layout: default
                  src="{{ yt_poster }}"
                  alt="{{ page.title | escape }}"
                  loading="eager"
-                 onload="if(this.naturalWidth && this.naturalWidth <= 120){this.src='https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg';}"
-                 onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg';">
+                 referrerpolicy="no-referrer"
+                 onload="if(this.naturalWidth && this.naturalWidth <= 120){this.onload=null;this.src='https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg';}"
+                 onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg';}else{this.onerror=null;this.src='https://img.youtube.com/vi/{{ yt_id }}/hqdefault.jpg';}">
             <div class="art-video-scrim"></div>
             <span class="art-video-pill"><i class="fa-brands fa-youtube"></i> Watch Video</span>
             {% if page.video_duration %}
@@ -447,7 +451,14 @@ layout: default
                 {% assign rc_grad = post.hero_gradient | default: pcat.gradient | default: 'linear-gradient(135deg,#4A0E4E,#6C3CE0)' %}
                 {% assign rc_icon = post.hero_icon | default: pcat.icon | default: 'fa-newspaper' %}
                 <a href="{{ post.url | relative_url }}" class="related-card">
-                    <div class="rc-img" style="{% if rc_bg_url != '' %}background-image: linear-gradient(135deg, rgba(74,14,78,0.45), rgba(0,255,255,0.15)), url('{{ rc_bg_url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;{% else %}background: {{ rc_grad }};{% endif %}">
+                    <div class="rc-img" style="background: {{ rc_grad }};">
+                        {% if rc_bg_url != '' %}
+                            <img src="{{ rc_bg_url }}"
+                                 alt="{{ post.title | escape }}"
+                                 loading="lazy"
+                                 referrerpolicy="no-referrer"
+                                 onerror="{% if rc_yt != '' %}this.onerror=null;this.src='https://img.youtube.com/vi/{{ rc_yt }}/hqdefault.jpg';{% else %}this.style.display='none';{% endif %}">
+                        {% endif %}
                         {% if rc_yt != '' %}
                             <span class="rc-play-mini"><i class="fa-solid fa-play"></i></span>
                         {% elsif rc_bg_url == '' %}
@@ -501,7 +512,9 @@ layout: default
     (function initArticleVideoPlayer() {
         const box = document.getElementById('artVideoPlayer');
         if (!box) return;
-        const ytId = (box.dataset.ytId || '').trim();
+        const rawYt = (box.dataset.ytId || '').trim();
+        const idMatch = rawYt.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/) || rawYt.match(/^([a-zA-Z0-9_-]{11})$/);
+        const ytId = idMatch ? idMatch[1] : rawYt;
         if (!ytId) return;
 
         function loadEmbed() {
