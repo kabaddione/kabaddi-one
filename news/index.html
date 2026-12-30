@@ -1006,22 +1006,14 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                 {% assign slide_cat = site.data.categories | where: "slug", post.category | first %}
                 {% assign slide_yt = post.youtube_id | default: '' | strip %}
                 {% assign slide_img = post.image | default: '' | strip %}
-                {% if slide_img == '' and slide_yt != '' %}
-                    {% assign slide_bg_img = 'https://i.ytimg.com/vi/' | append: slide_yt | append: '/hqdefault.jpg' %}
-                {% elsif slide_img != '' %}
-                    {% assign slide_bg_img = slide_img | relative_url %}
-                {% else %}
-                    {% assign slide_bg_img = '' %}
-                {% endif %}
                 <article class="hero-slide{% if forloop.first %} is-active{% endif %}" data-slide-index="{{ forloop.index0 }}" data-href="{{ post.url | relative_url }}">
-                    <div class="hero-slide-bg" style="{% if slide_bg_img == '' %}background: {{ slide_cat.gradient | default: 'linear-gradient(135deg,#2b0038,#131629,#0a2b3c)' }};{% endif %}" data-yt-id="{{ slide_yt }}">
-                        {% if slide_bg_img != '' %}
+                    <div class="hero-slide-bg" style="background: {{ slide_cat.gradient | default: 'linear-gradient(135deg,#2b0038,#131629,#0a2b3c)' }};">
+                        {% if slide_img != '' %}
                             <img class="yt-card-img"
-                                 src="{{ slide_bg_img }}"
+                                 src="{{ slide_img | relative_url }}"
                                  alt="{{ post.title | escape }}"
                                  loading="eager"
-                                 referrerpolicy="no-referrer"
-                                 onerror="{% if slide_yt != '' %}this.onerror=null; this.src='https://img.youtube.com/vi/{{ slide_yt }}/hqdefault.jpg';{% else %}this.style.display='none';{% endif %}">
+                                 onerror="this.style.display='none';">
                         {% else %}
                             <i class="fa-solid {{ slide_cat.icon | default: 'fa-newspaper' }} hero-slide-bg-icon" aria-hidden="true"></i>
                         {% endif %}
@@ -1170,9 +1162,7 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
             {% assign main_cat = site.data.categories | where: "slug", main.category | first %}
             {% assign main_yt = main.youtube_id | default: '' | strip %}
             {% assign main_img = main.image | default: '' | strip %}
-            {% if main_img == '' and main_yt != '' %}
-                {% assign main_bg = 'https://i.ytimg.com/vi/' | append: main_yt | append: '/hqdefault.jpg' %}
-            {% elsif main_img != '' %}
+            {% if main_img != '' %}
                 {% assign main_bg = main_img | relative_url %}
             {% else %}
                 {% assign main_bg = '' %}
@@ -1203,9 +1193,7 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                     {% assign pcat = site.data.categories | where: "slug", post.category | first %}
                     {% assign side_yt = post.youtube_id | default: '' | strip %}
                     {% assign side_img = post.image | default: '' | strip %}
-                    {% if side_img == '' and side_yt != '' %}
-                        {% assign side_bg = 'https://i.ytimg.com/vi/' | append: side_yt | append: '/hqdefault.jpg' %}
-                    {% elsif side_img != '' %}
+                    {% if side_img != '' %}
                         {% assign side_bg = side_img | relative_url %}
                     {% else %}
                         {% assign side_bg = '' %}
@@ -1251,22 +1239,17 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         </div>
         <div class="scroll-row">
             {% for post in video_posts limit: 15 %}
-                {% assign v_yt = post.youtube_id | strip %}
                 {% assign v_img = post.image | default: '' | strip %}
-                {% if v_img != '' %}
-                    {% assign v_thumb = v_img | relative_url %}
-                {% else %}
-                    {% assign v_thumb = 'https://i.ytimg.com/vi/' | append: v_yt | append: '/hqdefault.jpg' %}
-                {% endif %}
                 <article class="video-card" data-cat="videos">
                     <a href="{{ post.url | relative_url }}" class="card-link">
-                        <div class="video-thumb" data-yt-id="{{ v_yt }}">
-                            <img class="yt-card-img"
-                                 src="{{ v_thumb }}"
-                                 alt="{{ post.title | escape }}"
-                                 loading="lazy"
-                                 referrerpolicy="no-referrer"
-                                 onerror="this.onerror=null; this.src='https://img.youtube.com/vi/{{ v_yt }}/hqdefault.jpg';">
+                        <div class="video-thumb">
+                            {% if v_img != '' %}
+                                <img class="yt-card-img"
+                                     src="{{ v_img | relative_url }}"
+                                     alt="{{ post.title | escape }}"
+                                     loading="lazy"
+                                     onerror="this.style.display='none';">
+                            {% endif %}
                             <span class="video-badge-tag"><i class="fa-solid fa-video"></i> Video</span>
                             <span class="video-play-circle"><i class="fa-solid fa-play"></i></span>
                             {% if post.video_duration %}
@@ -1308,27 +1291,19 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                     {% for post in cat_posts limit: 15 %}
                     {% assign c_yt = post.youtube_id | default: '' | strip %}
                     {% assign c_img = post.image | default: '' | strip %}
-                    {% if c_img == '' and c_yt != '' %}
-                        {% assign c_bg = 'https://i.ytimg.com/vi/' | append: c_yt | append: '/hqdefault.jpg' %}
-                    {% elsif c_img != '' %}
-                        {% assign c_bg = c_img | relative_url %}
-                    {% else %}
-                        {% assign c_bg = '' %}
-                    {% endif %}
                     <article class="news-card" data-cat="{{ post.category }}">
                         <a href="{{ post.url | relative_url }}" class="card-link">
-                            <div class="card-image" style="background: {{ category.gradient }}; overflow: hidden;" data-yt-id="{{ c_yt }}">
-                                {% if c_bg != '' %}
+                            <div class="card-image" style="background: {{ category.gradient }}; overflow: hidden;">
+                                {% if c_img != '' %}
                                     <img class="yt-card-img"
-                                         src="{{ c_bg }}"
+                                         src="{{ c_img | relative_url }}"
                                          alt="{{ post.title | escape }}"
                                          loading="lazy"
-                                         referrerpolicy="no-referrer"
-                                         onerror="{% if c_yt != '' %}this.onerror=null; this.src='https://img.youtube.com/vi/{{ c_yt }}/hqdefault.jpg';{% else %}this.style.display='none';{% endif %}">
+                                         onerror="this.style.display='none';">
                                 {% endif %}
                                 {% if c_yt != '' %}
                                     <span class="video-play-circle" style="width:46px;height:46px;font-size:1rem;"><i class="fa-solid fa-play"></i></span>
-                                {% elsif c_bg == '' %}
+                                {% elsif c_img == '' %}
                                     <i class="fa-solid {{ category.icon }}"></i>
                                 {% endif %}
                                 <span class="card-category" style="z-index:3;">{{ category.label }}</span>
@@ -1870,20 +1845,5 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
     /* ---------- INIT ---------- */
     refreshLiveMatches();
     setInterval(refreshLiveMatches, 30000); // refresh every 30s
-})();
-
-    /* Auto-normalize YouTube thumbnails (handles raw IDs OR full YouTube URLs) */
-(function () {
-    document.querySelectorAll('[data-yt-id]').forEach(box => {
-        const raw = (box.getAttribute('data-yt-id') || '').trim();
-        if (!raw) return;
-        const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/) || raw.match(/^([a-zA-Z0-9_-]{11})$/);
-        const cleanId = m ? m[1] : '';
-        if (!cleanId) return;
-        const img = box.querySelector('img.yt-card-img');
-        if (img && (img.src.includes('youtube.com/watch') || img.src.includes('youtu.be') || !img.getAttribute('src'))) {
-            img.src = `https://i.ytimg.com/vi/${cleanId}/hqdefault.jpg`;
-        }
-    });
 })();
 </script>
