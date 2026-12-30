@@ -2,7 +2,7 @@
 title: "36th Sub-Junior Girls' National Kabaddi 2026 Final Result: Tamil Nadu Defeat Himachal Pradesh 38–20 in Bokaro to Lift National Crown"
 excerpt: "Tamil Nadu overpowered Himachal Pradesh 38–20 in the Grand Final at DPS Bokaro to win the 36th National Sub-Junior Girls' Kabaddi Championship 2026, while Bihar and Maharashtra claimed joint bronze medals."
 category: nationals
-image: "images/posts/sub-junior-girls-national-2026-final-tamil-nadu.webp"
+image: "images/posts/sub-junior-girls-national-2026-final-tamil-nadu.jpeg"
 categories: [news, featured, nationals]
 tags: [sub-junior-nationals, tamil-nadu-kabaddi, himachal-pradesh-kabaddi, girls-kabaddi, dps-bokaro, akfi]
 author: Gaurav
