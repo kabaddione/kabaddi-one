@@ -369,21 +369,15 @@ layout: default
     {% assign hero_img = page.image | default: '' | strip %}
 
     {% if yt_id != '' %}
-    {% assign yt_poster = hero_img %}
-    {% if yt_poster == '' %}
-        {% assign yt_poster = 'https://i.ytimg.com/vi/' | append: yt_id | append: '/maxresdefault.jpg' %}
-    {% else %}
-        {% assign yt_poster = yt_poster | relative_url %}
-    {% endif %}
     <div class="art-video-shell">
-        <div class="art-video-frame" id="artVideoPlayer" data-yt-id="{{ yt_id }}" role="button" tabindex="0" aria-label="Play video: {{ page.title | escape }}">
-            <img class="art-video-poster"
-                 src="{{ yt_poster }}"
-                 alt="{{ page.title | escape }}"
-                 loading="eager"
-                 referrerpolicy="no-referrer"
-                 onload="if(this.naturalWidth && this.naturalWidth <= 120){this.onload=null;this.src='https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg';}"
-                 onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg';}else{this.onerror=null;this.src='https://img.youtube.com/vi/{{ yt_id }}/hqdefault.jpg';}">
+        <div class="art-video-frame" id="artVideoPlayer" data-yt-id="{{ yt_id }}" style="background: {{ cat_gradient }};" role="button" tabindex="0" aria-label="Play video: {{ page.title | escape }}">
+            {% if hero_img != '' %}
+                <img class="art-video-poster"
+                     src="{{ hero_img | relative_url }}"
+                     alt="{{ page.title | escape }}"
+                     loading="eager"
+                     onerror="this.style.display='none';">
+            {% endif %}
             <div class="art-video-scrim"></div>
             <span class="art-video-pill"><i class="fa-brands fa-youtube"></i> Watch Video</span>
             {% if page.video_duration %}
@@ -395,7 +389,7 @@ layout: default
         </div>
         <div class="art-video-bar">
             <span><i class="fa-brands fa-youtube"></i> {{ page.video_credit | default: "Official Kabaddi Video" }}</span>
-            <a class="art-yt-ext" href="https://www.youtube.com/watch?v={{ yt_id }}" target="_blank" rel="noopener noreferrer">
+            <a class="art-yt-ext" href="https://www.youtube.com/watch?v={{ yt_id }}" target="_blank" rel="noopener noreferrer nofollow">
                 Watch on YouTube <i class="fa-solid fa-arrow-up-right-from-square"></i>
             </a>
         </div>
@@ -441,27 +435,13 @@ layout: default
                 {% assign pcat = site.data.categories | where: "slug", post.category | first %}
                 {% assign rc_yt = post.youtube_id | default: '' | strip %}
                 {% assign rc_img = post.image | default: '' | strip %}
-                {% if rc_img == '' and rc_yt != '' %}
-                    {% assign rc_bg_url = 'https://i.ytimg.com/vi/' | append: rc_yt | append: '/hqdefault.jpg' %}
-                {% elsif rc_img != '' %}
-                    {% assign rc_bg_url = rc_img | relative_url %}
-                {% else %}
-                    {% assign rc_bg_url = '' %}
-                {% endif %}
                 {% assign rc_grad = post.hero_gradient | default: pcat.gradient | default: 'linear-gradient(135deg,#4A0E4E,#6C3CE0)' %}
                 {% assign rc_icon = post.hero_icon | default: pcat.icon | default: 'fa-newspaper' %}
                 <a href="{{ post.url | relative_url }}" class="related-card">
-                    <div class="rc-img" style="background: {{ rc_grad }};">
-                        {% if rc_bg_url != '' %}
-                            <img src="{{ rc_bg_url }}"
-                                 alt="{{ post.title | escape }}"
-                                 loading="lazy"
-                                 referrerpolicy="no-referrer"
-                                 onerror="{% if rc_yt != '' %}this.onerror=null;this.src='https://img.youtube.com/vi/{{ rc_yt }}/hqdefault.jpg';{% else %}this.style.display='none';{% endif %}">
-                        {% endif %}
+                    <div class="rc-img" style="{% if rc_img != '' %}background-image: linear-gradient(135deg, rgba(74,14,78,0.45), rgba(0,255,255,0.15)), url('{{ rc_img | relative_url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;{% else %}background: {{ rc_grad }};{% endif %}">
                         {% if rc_yt != '' %}
                             <span class="rc-play-mini"><i class="fa-solid fa-play"></i></span>
-                        {% elsif rc_bg_url == '' %}
+                        {% elsif rc_img == '' %}
                             <i class="fa-solid {{ rc_icon }}"></i>
                         {% endif %}
                     </div>
