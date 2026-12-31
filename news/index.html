@@ -1212,10 +1212,11 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
 {% endif %}
 
 <!-- ORDERED CONTENT SECTIONS: Pro Kabaddi → News → Live Score → Videos → Tournament → Blog → Tutorial (+ any remaining) -->
-{% assign ordered_slugs = "pro-kabaddi,news,live-score,live-scores,videos,tournaments,tournament,blog,blogs,tutorials,tutorial" | split: "," %}
+{% assign ordered_keys = "pro-kabaddi|pro kabaddi,news,live-score|live-scores|live score|live scores,videos,tournament|tournaments,blog|blogs,tutorial|tutorials" | split: "," %}
+{% assign rendered_slugs = "featured,videos" | split: "," %}
 
-{% for target_slug in ordered_slugs %}
-    {% if target_slug == "videos" %}
+{% for key_group in ordered_keys %}
+    {% if key_group == "videos" %}
         <!-- 🎬 DEDICATED VIDEOS SECTION -->
         {% assign video_posts = "" | split: "" %}
         {% for p in site.posts %}
@@ -1228,7 +1229,7 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         <section class="section" data-category-section="videos">
             <div class="container">
                 <div class="row-head video-section-head">
-                    <h2><i class="fa-solid fa-circle-play"></i> Kabaddi Videos</h2>
+                    <h2><i class="fa-solid fa-circle-play"></i> Videos</h2>
                 </div>
                 <div class="scroll-row">
                     {% for post in video_posts limit: 15 %}
@@ -1270,114 +1271,125 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         </section>
         {% endif %}
     {% else %}
-        {% assign category = site.data.categories | where: "slug", target_slug | first %}
-        {% if category %}
-            {% assign cat_posts = site.categories[category.slug] %}
-            {% if cat_posts.size > 0 %}
-            <section class="section" data-category-section="{{ category.slug }}">
-                <div class="container">
-                    <div class="row-head">
-                        <h2><i class="fa-solid {{ category.icon }}"></i> {{ category.label }}</h2>
-                    </div>
-                    <div class="scroll-row">
-                        {% for post in cat_posts limit: 15 %}
-                        {% assign c_yt = post.youtube_id | default: '' | strip %}
-                        {% assign c_img = post.image | default: '' | strip %}
-                        <article class="news-card" data-cat="{{ post.category }}">
-                            <a href="{{ post.url | relative_url }}" class="card-link">
-                                <div class="card-image" style="background: {{ category.gradient }}; overflow: hidden;">
-                                    {% if c_img != '' %}
-                                        <img class="yt-card-img"
-                                             src="{{ c_img | relative_url }}"
-                                             alt="{{ post.title | escape }}"
-                                             loading="lazy"
-                                             onerror="this.style.display='none';">
-                                    {% endif %}
-                                    {% if c_yt != '' %}
-                                        <span class="video-play-circle"><i class="fa-solid fa-play"></i></span>
-                                    {% elsif c_img == '' %}
-                                        <i class="fa-solid {{ category.icon }}"></i>
-                                    {% endif %}
-                                    <span class="card-category" style="z-index:3;">{{ category.label }}</span>
-                                </div>
-                                <div class="card-body">
-                                    <div class="card-meta">
-                                        <span><i class="fa-regular fa-calendar"></i> {{ post.date | date: "%b %d, %Y" }}</span>
-                                        <span><i class="fa-regular fa-clock"></i> {{ post.read_time | default: "5 min" }}</span>
-                                        <span><i class="fa-regular fa-eye"></i> <span data-view-slug="{{ post.slug }}">—</span></span>
-                                    </div>
-                                    <h3>{{ post.title }}</h3>
-                                    <p class="card-excerpt">{{ post.excerpt | strip_html | truncate: 120 }}</p>
-                                    <div class="card-footer">
-                                        <span class="card-author"><i class="fa-regular fa-user"></i> {{ post.author }}</span>
-                                        <span class="card-read-more">Read <i class="fa-solid fa-arrow-right"></i></span>
-                                    </div>
-                                </div>
-                            </a>
-                        </article>
-                        {% endfor %}
-                    </div>
-                </div>
-            </section>
+        {% assign match_list = key_group | split: "|" %}
+        {% for category in site.data.categories %}
+            {% assign cat_slug_lc = category.slug | default: '' | downcase | strip %}
+            {% assign cat_label_lc = category.label | default: '' | downcase | strip %}
+            {% assign is_match = false %}
+            {% for m in match_list %}
+                {% if cat_slug_lc == m or cat_label_lc == m %}
+                    {% assign is_match = true %}
+                {% endif %}
+            {% endfor %}
+            {% if is_match %}
+                {% unless rendered_slugs contains category.slug %}
+                    {% assign rendered_slugs = rendered_slugs | push: category.slug %}
+                    {% assign cat_posts = site.categories[category.slug] %}
+                    {% if cat_posts.size > 0 %}
+                    <section class="section" data-category-section="{{ category.slug }}">
+                        <div class="container">
+                            <div class="row-head">
+                                <h2><i class="fa-solid {{ category.icon }}"></i> {{ category.label }}</h2>
+                            </div>
+                            <div class="scroll-row">
+                                {% for post in cat_posts limit: 15 %}
+                                {% assign c_yt = post.youtube_id | default: '' | strip %}
+                                {% assign c_img = post.image | default: '' | strip %}
+                                <article class="news-card" data-cat="{{ post.category }}">
+                                    <a href="{{ post.url | relative_url }}" class="card-link">
+                                        <div class="card-image" style="background: {{ category.gradient }}; overflow: hidden;">
+                                            {% if c_img != '' %}
+                                                <img class="yt-card-img"
+                                                     src="{{ c_img | relative_url }}"
+                                                     alt="{{ post.title | escape }}"
+                                                     loading="lazy"
+                                                     onerror="this.style.display='none';">
+                                            {% endif %}
+                                            {% if c_yt != '' %}
+                                                <span class="video-play-circle"><i class="fa-solid fa-play"></i></span>
+                                            {% elsif c_img == '' %}
+                                                <i class="fa-solid {{ category.icon }}"></i>
+                                            {% endif %}
+                                            <span class="card-category" style="z-index:3;">{{ category.label }}</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="card-meta">
+                                                <span><i class="fa-regular fa-calendar"></i> {{ post.date | date: "%b %d, %Y" }}</span>
+                                                <span><i class="fa-regular fa-clock"></i> {{ post.read_time | default: "5 min" }}</span>
+                                                <span><i class="fa-regular fa-eye"></i> <span data-view-slug="{{ post.slug }}">—</span></span>
+                                            </div>
+                                            <h3>{{ post.title }}</h3>
+                                            <p class="card-excerpt">{{ post.excerpt | strip_html | truncate: 120 }}</p>
+                                            <div class="card-footer">
+                                                <span class="card-author"><i class="fa-regular fa-user"></i> {{ post.author }}</span>
+                                                <span class="card-read-more">Read <i class="fa-solid fa-arrow-right"></i></span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </article>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </section>
+                    {% endif %}
+                {% endunless %}
             {% endif %}
-        {% endif %}
+        {% endfor %}
     {% endif %}
 {% endfor %}
 
 <!-- ANY OTHER REMAINING CATEGORIES (e.g. Nationals, Analysis) -->
 {% for category in site.data.categories %}
-    {% if category.slug != "featured" %}
-        {% unless ordered_slugs contains category.slug %}
-            {% assign cat_posts = site.categories[category.slug] %}
-            {% if cat_posts.size > 0 %}
-            <section class="section" data-category-section="{{ category.slug }}">
-                <div class="container">
-                    <div class="row-head">
-                        <h2><i class="fa-solid {{ category.icon }}"></i> {{ category.label }}</h2>
-                    </div>
-                    <div class="scroll-row">
-                        {% for post in cat_posts limit: 15 %}
-                        {% assign c_yt = post.youtube_id | default: '' | strip %}
-                        {% assign c_img = post.image | default: '' | strip %}
-                        <article class="news-card" data-cat="{{ post.category }}">
-                            <a href="{{ post.url | relative_url }}" class="card-link">
-                                <div class="card-image" style="background: {{ category.gradient }}; overflow: hidden;">
-                                    {% if c_img != '' %}
-                                        <img class="yt-card-img"
-                                             src="{{ c_img | relative_url }}"
-                                             alt="{{ post.title | escape }}"
-                                             loading="lazy"
-                                             onerror="this.style.display='none';">
-                                    {% endif %}
-                                    {% if c_yt != '' %}
-                                        <span class="video-play-circle"><i class="fa-solid fa-play"></i></span>
-                                    {% elsif c_img == '' %}
-                                        <i class="fa-solid {{ category.icon }}"></i>
-                                    {% endif %}
-                                    <span class="card-category" style="z-index:3;">{{ category.label }}</span>
-                                </div>
-                                <div class="card-body">
-                                    <div class="card-meta">
-                                        <span><i class="fa-regular fa-calendar"></i> {{ post.date | date: "%b %d, %Y" }}</span>
-                                        <span><i class="fa-regular fa-clock"></i> {{ post.read_time | default: "5 min" }}</span>
-                                        <span><i class="fa-regular fa-eye"></i> <span data-view-slug="{{ post.slug }}">—</span></span>
-                                    </div>
-                                    <h3>{{ post.title }}</h3>
-                                    <p class="card-excerpt">{{ post.excerpt | strip_html | truncate: 120 }}</p>
-                                    <div class="card-footer">
-                                        <span class="card-author"><i class="fa-regular fa-user"></i> {{ post.author }}</span>
-                                        <span class="card-read-more">Read <i class="fa-solid fa-arrow-right"></i></span>
-                                    </div>
-                                </div>
-                            </a>
-                        </article>
-                        {% endfor %}
-                    </div>
+    {% unless rendered_slugs contains category.slug %}
+        {% assign cat_posts = site.categories[category.slug] %}
+        {% if cat_posts.size > 0 %}
+        <section class="section" data-category-section="{{ category.slug }}">
+            <div class="container">
+                <div class="row-head">
+                    <h2><i class="fa-solid {{ category.icon }}"></i> {{ category.label }}</h2>
                 </div>
-            </section>
-            {% endif %}
-        {% endunless %}
-    {% endif %}
+                <div class="scroll-row">
+                    {% for post in cat_posts limit: 15 %}
+                    {% assign c_yt = post.youtube_id | default: '' | strip %}
+                    {% assign c_img = post.image | default: '' | strip %}
+                    <article class="news-card" data-cat="{{ post.category }}">
+                        <a href="{{ post.url | relative_url }}" class="card-link">
+                            <div class="card-image" style="background: {{ category.gradient }}; overflow: hidden;">
+                                {% if c_img != '' %}
+                                    <img class="yt-card-img"
+                                         src="{{ c_img | relative_url }}"
+                                         alt="{{ post.title | escape }}"
+                                         loading="lazy"
+                                         onerror="this.style.display='none';">
+                                {% endif %}
+                                {% if c_yt != '' %}
+                                    <span class="video-play-circle"><i class="fa-solid fa-play"></i></span>
+                                {% elsif c_img == '' %}
+                                    <i class="fa-solid {{ category.icon }}"></i>
+                                {% endif %}
+                                <span class="card-category" style="z-index:3;">{{ category.label }}</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-meta">
+                                    <span><i class="fa-regular fa-calendar"></i> {{ post.date | date: "%b %d, %Y" }}</span>
+                                    <span><i class="fa-regular fa-clock"></i> {{ post.read_time | default: "5 min" }}</span>
+                                    <span><i class="fa-regular fa-eye"></i> <span data-view-slug="{{ post.slug }}">—</span></span>
+                                </div>
+                                <h3>{{ post.title }}</h3>
+                                <p class="card-excerpt">{{ post.excerpt | strip_html | truncate: 120 }}</p>
+                                <div class="card-footer">
+                                    <span class="card-author"><i class="fa-regular fa-user"></i> {{ post.author }}</span>
+                                    <span class="card-read-more">Read <i class="fa-solid fa-arrow-right"></i></span>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    {% endunless %}
 {% endfor %}
 
 <!-- Empty state (shown when search finds nothing) -->
