@@ -4885,29 +4885,59 @@ function startAuthenticViewerCount() {
         localStorage.setItem('kb_viewer_id', viewerId);
     }
 
-    function pingAndCount() {
-        const now = Date.now();
+    const viewerUrl = `${PRESENCE_DB_URL}/viewers/${encodeURIComponent(matchId)}/${viewerId}.json`;
 
-        fetch(`${PRESENCE_DB_URL}/viewers/${matchId}/${viewerId}.json`, {
-            method: 'PUT',
-            body: JSON.stringify({ last_seen: now })
-        }).catch(() => {});
+    async function pingAndCount() {
+        try {
+            // 1. Write heartbeat with Firebase ServerValue.TIMESTAMP (zero clock-skew worldwide)
+            let serverNow = Date.now();
+            try {
+                const putRes = await fetch(viewerUrl, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ last_seen: { '.sv': 'timestamp' } })
+                });
+                if (putRes.ok) {
+                    const putData = await putRes.json();
+                    if (putData && Number(putData.last_seen) > 0) serverNow = Number(putData.last_seen);
+                }
+            } catch (_) {}
 
-        const cutoffTime = now - 40000;
-        const queryUrl = `${PRESENCE_DB_URL}/viewers/${matchId}.json?orderBy="last_seen"&startAt=${cutoffTime}`;
+            // 2. Count all devices active in the last 45s (matches Android LiveTrackerRepository)
+            const cutoffTime = serverNow - 45000;
+            let data = null;
+            try {
+                const qUrl = `${PRESENCE_DB_URL}/viewers/${encodeURIComponent(matchId)}.json?orderBy="last_seen"&startAt=${cutoffTime}`;
+                const res = await fetch(qUrl);
+                if (res.ok) data = await res.json();
+            } catch (_) {}
 
-        fetch(queryUrl)
-            .then(res => res.json())
-            .then(data => {
-                const activeCount = data ? Object.keys(data).length : 1;
-                viewerEl.innerHTML = `<i class="fa-solid fa-eye" style="color:#00FFFF"></i> ${activeCount} watching`;
-            }).catch(() => {});
+            if (!data) {
+                const fbRes = await fetch(`${PRESENCE_DB_URL}/viewers/${encodeURIComponent(matchId)}.json`);
+                if (fbRes.ok) data = await fbRes.json();
+            }
+
+            let activeCount = 0;
+            if (data && typeof data === 'object') {
+                Object.values(data).forEach(entry => {
+                    if (entry && Number(entry.last_seen) >= cutoffTime) activeCount++;
+                });
+            }
+            activeCount = Math.max(1, activeCount);
+            viewerEl.innerHTML = `<i class="fa-solid fa-eye" style="color:#00FFFF"></i> ${activeCount} watching`;
+        } catch (_) {}
     }
 
-    pingAndCount();
-    setInterval(pingAndCount, 30000);
-}
+    // Remove this browser tab from active viewers when closed
+    window.addEventListener('pagehide', () => {
+        try {
+            fetch(viewerUrl, { method: 'DELETE', keepalive: true }).catch(() => {});
+        } catch (_) {}
+    });
 
+    pingAndCount();
+    setInterval(pingAndCount, 15000);
+}
 // ============================================================
 // CLEAN ADSTERRA ANCHOR LOGIC
 // ============================================================
