@@ -2,7 +2,7 @@
 title: "73rd Senior National Kabaddi 2027: AKFI Appoints Ajay Thakur, Krishan Kumar Hooda & S. Rajarathnam to Scout India Men's Probables in Mandya"
 excerpt: "AKFI has named a star-studded three-member selection panel featuring Dronacharya awardee Krishan Kumar Hooda, Arjuna awardee S. Rajarathnam, and Padma Shri Ajay Thakur to pick India Men's probables at the 73rd Senior Nationals in Mandya."
 category: news
-image: "images/posts/akfi-selection-committee-mandya-2027.png"
+image: "images/posts/akfi-selection-committee-mandya-2027.png" 
 categories: [news, featured, tournaments]
 tags: [73rd-senior-nationals, akfi, ajay-thakur, krishan-kumar-hooda, mandya-2027, indian-kabaddi-team]
 author: Gaurav
