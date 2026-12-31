@@ -1249,19 +1249,26 @@ layout: default
     }
 
     /* -----------------------------------------------------------------
-       3. TEXT-TO-SPEECH ENGINE (Respects Selected Language + Play/Pause/Cancel)
+       3. HYBRID TEXT-TO-SPEECH ENGINE (All 14 Languages: Native + Cloud MP3)
        ----------------------------------------------------------------- */
+    const TTS_WORKER_URL = 'https://kabaddione-tts.art-gauravkumar.workers.dev/';
     const synthSupported = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
     const SPEEDS = [1.0, 1.25, 1.5, 0.85];
+
+    // Single persistent Audio element keeps iOS Safari audio unlocked across chunks
+    const ttsAudio = new Audio();
+    ttsAudio.preload = 'auto';
 
     let availableVoices = [];
     let ttsQueue = [];
     let ttsIndex = 0;
-    let ttsState = 'idle'; // 'idle' | 'playing' | 'paused'
+    let ttsState = 'idle';   // 'idle' | 'playing' | 'paused'
+    let ttsMode  = 'native'; // 'native' | 'audio'
     let ttsRateIdx = 0;
     let activeHighlightEl = null;
     let intentionalCancel = false;
     let pendingPlayAfterTranslate = false;
+    let audioErrorStreak = 0;
 
     function loadVoices() {
         if (!synthSupported) return;
@@ -1300,6 +1307,23 @@ layout: default
         return best;
     }
 
+    function buildAudioChunkUrl(text, langCode) {
+        const base = (TTS_WORKER_URL || '').trim();
+        if (base) {
+            const sep = base.includes('?') ? '&' : '?';
+            return `${base}${sep}tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(text)}`;
+        }
+        return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(langCode)}&q=${encodeURIComponent(text)}`;
+    }
+
+    function preloadNextAudioChunk() {
+        if (ttsMode !== 'audio' || !TTS_WORKER_URL) return;
+        const nextItem = ttsQueue[ttsIndex + 1];
+        if (!nextItem) return;
+        const nextUrl = buildAudioChunkUrl(nextItem.text, currentLang);
+        fetch(nextUrl, { mode: 'cors' }).catch(() => {});
+    }
+
     function clearHighlight() {
         if (activeHighlightEl) {
             activeHighlightEl.classList.remove('tts-speaking');
@@ -1310,8 +1334,8 @@ layout: default
     function splitIntoSpeechChunks(text, maxLen) {
         const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
         if (!cleaned) return [];
-        // Split across English, Devanagari (।), CJK (。！？), and Arabic (؟) sentence boundaries
-        const sentences = cleaned.split(/(?<=[.!?।。！？؟])\s+|(?<=[。！？])/).filter(Boolean);
+        // Split across English, Devanagari/Bangla (।), CJK (。！？), and Arabic (؟) sentence boundaries
+        const sentences = cleaned.split(/(?<=[.!?।॥。！？؟])\s+|(?<=[。！？])/).filter(Boolean);
         const chunks = [];
         let buffer = '';
 
@@ -1323,7 +1347,6 @@ layout: default
                 if (s.length <= maxLen) {
                     buffer = s;
                 } else {
-                    // Break extra-long sentence safely on commas/spaces
                     const parts = s.split(/(?<=[,،、;:])\s+|\s+/);
                     let sub = '';
                     parts.forEach(p => {
@@ -1331,7 +1354,15 @@ layout: default
                             sub = (sub ? sub + ' ' : '') + p;
                         } else {
                             if (sub) chunks.push(sub);
-                            sub = p;
+                            // Hard slice only if a single unbroken token exceeds maxLen
+                            if (p.length > maxLen) {
+                                for (let k = 0; k < p.length; k += maxLen) {
+                                    chunks.push(p.slice(k, k + maxLen));
+                                }
+                                sub = '';
+                            } else {
+                                sub = p;
+                            }
                         }
                     });
                     buffer = sub;
@@ -1342,14 +1373,13 @@ layout: default
         return chunks;
     }
 
-    function buildTtsQueue() {
+    function buildTtsQueue(maxLen) {
         const queue = [];
         const titleText = (titleEl.textContent || '').trim();
         if (titleText) {
-            splitIntoSpeechChunks(titleText, 180).forEach(t => queue.push({ text: t, el: titleEl }));
+            splitIntoSpeechChunks(titleText, maxLen).forEach(t => queue.push({ text: t, el: titleEl }));
         }
 
-        // Read natural narrative blocks (skip raw stat tables so audio flows smoothly)
         const selector = 'h2, h3, h4, p, li, blockquote';
         const blocks = Array.from(contentEl.querySelectorAll(selector)).filter(el => {
             if (el.closest('table, .art-table-wrap, .art-table-hint, .video-embed, script, style')) return false;
@@ -1360,7 +1390,7 @@ layout: default
         blocks.forEach(el => {
             const txt = (el.textContent || '').trim();
             if (!txt) return;
-            splitIntoSpeechChunks(txt, 190).forEach(chunk => {
+            splitIntoSpeechChunks(txt, maxLen).forEach(chunk => {
                 queue.push({ text: chunk, el });
             });
         });
@@ -1389,29 +1419,27 @@ layout: default
     function syncTtsLanguageUi() {
         const info = LANGS[currentLang] || LANGS.en;
         if (ttsLangBadge) ttsLangBadge.textContent = info.native;
-        if (!synthSupported) {
-            if (ttsStatusText) ttsStatusText.textContent = 'Audio reading is not supported in this browser.';
-            if (ttsPlayBtn) ttsPlayBtn.disabled = true;
-            return;
-        }
         if (ttsState === 'idle' && !isTranslating && ttsStatusText) {
             ttsStatusText.textContent = `Ready to read aloud in ${info.name}`;
         }
     }
 
+    function finishTtsRun() {
+        const info = LANGS[currentLang] || LANGS.en;
+        stopTts(true);
+        if (ttsProgressFill) ttsProgressFill.style.width = '100%';
+        if (ttsStatusText) ttsStatusText.textContent = `Finished reading in ${info.name}`;
+    }
+
     function speakCurrentChunk() {
         if (ttsState !== 'playing') return;
         if (ttsIndex >= ttsQueue.length) {
-            stopTts(true);
-            const info = LANGS[currentLang] || LANGS.en;
-            if (ttsProgressFill) ttsProgressFill.style.width = '100%';
-            if (ttsStatusText) ttsStatusText.textContent = `Finished reading in ${info.name}`;
+            finishTtsRun();
             return;
         }
 
-        const item  = ttsQueue[ttsIndex];
-        const info  = LANGS[currentLang] || LANGS.en;
-        const voice = pickBestVoice(currentLang);
+        const item = ttsQueue[ttsIndex];
+        const info = LANGS[currentLang] || LANGS.en;
 
         clearHighlight();
         if (item.el && item.el !== titleEl) {
@@ -1421,24 +1449,54 @@ layout: default
 
         const pct = Math.round(((ttsIndex + 1) / ttsQueue.length) * 100);
         if (ttsProgressFill) ttsProgressFill.style.width = pct + '%';
+
+        /* ---- MODE A: CLOUD MP3 AUDIO (Works for all regional Indian languages) ---- */
+        if (ttsMode === 'audio') {
+            if (ttsStatusText) {
+                ttsStatusText.textContent = `Listening in ${info.name} (${ttsIndex + 1}/${ttsQueue.length})`;
+            }
+            intentionalCancel = false;
+            ttsAudio.src = buildAudioChunkUrl(item.text, currentLang);
+            ttsAudio.playbackRate = SPEEDS[ttsRateIdx];
+            const playPromise = ttsAudio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                    if (intentionalCancel || ttsState !== 'playing') return;
+                    handleAudioChunkError();
+                });
+            }
+            preloadNextAudioChunk();
+            return;
+        }
+
+        /* ---- MODE B: NATIVE BROWSER VOICE ---- */
+        const voice = pickBestVoice(currentLang);
+        if (!voice) {
+            // Switch seamlessly to cloud audio if native voice disappeared
+            ttsMode = 'audio';
+            ttsQueue = buildTtsQueue(150);
+            ttsIndex = Math.min(ttsIndex, Math.max(0, ttsQueue.length - 1));
+            speakCurrentChunk();
+            return;
+        }
+
         if (ttsStatusText) {
-            const voiceNote = (!voice && currentLang !== 'en') ? ' · system voice' : '';
-            ttsStatusText.textContent = `Listening in ${info.name} (${ttsIndex + 1}/${ttsQueue.length})${voiceNote}`;
+            ttsStatusText.textContent = `Listening in ${info.name} (${ttsIndex + 1}/${ttsQueue.length})`;
         }
 
         const utt = new SpeechSynthesisUtterance(item.text);
-        utt.lang  = voice ? voice.lang : info.bcp47;
+        utt.lang  = voice.lang;
+        utt.voice = voice;
         utt.rate  = SPEEDS[ttsRateIdx];
-        if (voice) utt.voice = voice;
 
         utt.onend = () => {
-            if (intentionalCancel || ttsState !== 'playing') return;
+            if (intentionalCancel || ttsState !== 'playing' || ttsMode !== 'native') return;
             ttsIndex++;
             speakCurrentChunk();
         };
 
         utt.onerror = (ev) => {
-            if (intentionalCancel || ttsState !== 'playing') return;
+            if (intentionalCancel || ttsState !== 'playing' || ttsMode !== 'native') return;
             if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return;
             ttsIndex++;
             speakCurrentChunk();
@@ -1448,8 +1506,33 @@ layout: default
         window.speechSynthesis.speak(utt);
     }
 
+    function handleAudioChunkError() {
+        audioErrorStreak++;
+        if (audioErrorStreak >= 3) {
+            const info = LANGS[currentLang] || LANGS.en;
+            stopTts(true);
+            if (ttsStatusText) {
+                ttsStatusText.textContent = `Audio unavailable for ${info.name} right now. Please try again.`;
+            }
+            return;
+        }
+        ttsIndex++;
+        speakCurrentChunk();
+    }
+
+    ttsAudio.onended = () => {
+        if (intentionalCancel || ttsState !== 'playing' || ttsMode !== 'audio') return;
+        audioErrorStreak = 0;
+        ttsIndex++;
+        speakCurrentChunk();
+    };
+
+    ttsAudio.onerror = () => {
+        if (intentionalCancel || ttsState !== 'playing' || ttsMode !== 'audio') return;
+        handleAudioChunkError();
+    };
+
     function startTts() {
-        if (!synthSupported) return;
         if (isTranslating) {
             pendingPlayAfterTranslate = true;
             return;
@@ -1459,29 +1542,57 @@ layout: default
         if (ttsState === 'paused' && ttsQueue.length > 0 && ttsIndex < ttsQueue.length) {
             ttsState = 'playing';
             updateTtsButtons();
-            speakCurrentChunk();
+            if (ttsMode === 'audio') {
+                const info = LANGS[currentLang] || LANGS.en;
+                if (ttsStatusText) {
+                    ttsStatusText.textContent = `Listening in ${info.name} (${ttsIndex + 1}/${ttsQueue.length})`;
+                }
+                ttsAudio.playbackRate = SPEEDS[ttsRateIdx];
+                ttsAudio.play().catch(() => speakCurrentChunk());
+            } else {
+                speakCurrentChunk();
+            }
             return;
         }
 
-        // Fresh start in the currently selected language
+        // Choose native voice if installed on this device, else use Cloud MP3 Audio
+        const nativeVoice = synthSupported ? pickBestVoice(currentLang) : null;
+        ttsMode = nativeVoice ? 'native' : 'audio';
+
         intentionalCancel = true;
-        window.speechSynthesis.cancel();
-        ttsQueue = buildTtsQueue();
+        audioErrorStreak = 0;
+        if (synthSupported) window.speechSynthesis.cancel();
+        ttsAudio.pause();
+
+        // Keep cloud chunks <= 150 chars so multi-byte Indic scripts never hit URL limits
+        ttsQueue = buildTtsQueue(ttsMode === 'audio' ? 150 : 190);
         ttsIndex = 0;
 
         if (!ttsQueue.length) return;
         ttsState = 'playing';
         updateTtsButtons();
-        setTimeout(speakCurrentChunk, 40);
+
+        // Start audio synchronously inside the user's click gesture for iOS Safari
+        if (ttsMode === 'audio') {
+            speakCurrentChunk();
+        } else {
+            setTimeout(speakCurrentChunk, 40);
+        }
     }
 
     function pauseTts() {
-        if (!synthSupported || ttsState !== 'playing') return;
+        if (ttsState !== 'playing') return;
         ttsState = 'paused';
-        intentionalCancel = true;
-        window.speechSynthesis.cancel(); // Works reliably on Android, iOS & Desktop
-        updateTtsButtons();
         const info = LANGS[currentLang] || LANGS.en;
+
+        if (ttsMode === 'audio') {
+            ttsAudio.pause(); // True mid-sentence pause
+        } else if (synthSupported) {
+            intentionalCancel = true;
+            window.speechSynthesis.cancel();
+        }
+
+        updateTtsButtons();
         if (ttsStatusText) ttsStatusText.textContent = `Paused (${ttsIndex + 1}/${ttsQueue.length}) · ${info.name}`;
     }
 
@@ -1490,11 +1601,15 @@ layout: default
         ttsState = 'idle';
         ttsIndex = 0;
         ttsQueue = [];
+        audioErrorStreak = 0;
         clearHighlight();
-        if (synthSupported) {
-            intentionalCancel = true;
-            window.speechSynthesis.cancel();
-        }
+
+        intentionalCancel = true;
+        if (synthSupported) window.speechSynthesis.cancel();
+        ttsAudio.pause();
+        ttsAudio.removeAttribute('src');
+        ttsAudio.load();
+
         if (ttsProgressFill) ttsProgressFill.style.width = '0%';
         updateTtsButtons();
         if (!silent) syncTtsLanguageUi();
@@ -1507,9 +1622,13 @@ layout: default
         ttsRateIdx = (ttsRateIdx + 1) % SPEEDS.length;
         ttsSpeedBtn.textContent = SPEEDS[ttsRateIdx].toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '') + '×';
         if (ttsState === 'playing') {
-            intentionalCancel = true;
-            window.speechSynthesis.cancel();
-            setTimeout(speakCurrentChunk, 40);
+            if (ttsMode === 'audio') {
+                ttsAudio.playbackRate = SPEEDS[ttsRateIdx]; // Live speed change without restart
+            } else if (synthSupported) {
+                intentionalCancel = true;
+                window.speechSynthesis.cancel();
+                setTimeout(speakCurrentChunk, 40);
+            }
         }
     });
 
