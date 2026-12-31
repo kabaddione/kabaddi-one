@@ -11,10 +11,328 @@ layout: default
     .breadcrumb i{font-size:0.6rem}
     .art-category{display:inline-block;padding:6px 16px;background:rgba(0,255,255,0.1);border:1px solid rgba(0,255,255,0.3);border-radius:50px;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--neon-cyan);margin-bottom:16px}
     .art-title{font-family:var(--font-heading);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;line-height:1.15;letter-spacing:-1px;margin-bottom:20px}
-    .art-meta{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:16px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);margin-bottom:32px;font-size:0.9rem;color:var(--text-secondary)}
-    .art-meta span{display:inline-flex;align-items:center;gap:6px}
+    .art-meta{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);margin-bottom:32px;font-size:0.88rem;color:var(--text-secondary)}
+    .art-meta > span{display:inline-flex;align-items:center;gap:6px}
     .art-meta i{color:var(--neon-cyan)}
-    .author{display:flex;align-items:center;gap:10px;margin-left:auto}
+
+    /* =====================================================
+       🌐 LANGUAGE TRANSLATOR & FONT SIZE CONTROLS (IN META)
+       ===================================================== */
+    .art-reader-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-left: auto;
+    }
+    .art-lang-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        background: rgba(0, 255, 255, 0.07);
+        border: 1px solid rgba(0, 255, 255, 0.28);
+        border-radius: 50px;
+        padding: 0 12px 0 11px;
+        height: 34px;
+        transition: var(--transition-fast);
+    }
+    .art-lang-wrap:hover,
+    .art-lang-wrap:focus-within {
+        border-color: var(--neon-cyan);
+        box-shadow: 0 0 14px rgba(0, 255, 255, 0.18);
+    }
+    .art-lang-wrap > i {
+        color: var(--neon-cyan);
+        font-size: 0.82rem;
+        margin-right: 6px;
+        pointer-events: none;
+    }
+    .art-lang-select {
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding-right: 16px;
+        cursor: pointer;
+        outline: none;
+        max-width: 148px;
+    }
+    .art-lang-select option {
+        background: #0f1229;
+        color: #fff;
+    }
+    .art-lang-caret {
+        position: absolute;
+        right: 10px;
+        font-size: 0.62rem !important;
+        color: var(--text-muted) !important;
+        pointer-events: none;
+        margin: 0 !important;
+    }
+
+    .art-font-ctrl {
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 2px;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--glass-border);
+        gap: 2px;
+    }
+    .art-font-btn {
+        height: 28px;
+        min-width: 30px;
+        padding: 0 8px;
+        border: none;
+        border-radius: 50px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-heading);
+        font-size: 0.76rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .art-font-btn:hover:not(:disabled) {
+        background: rgba(0, 255, 255, 0.14);
+        color: var(--neon-cyan);
+    }
+    .art-font-btn.is-reset {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        border-left: 1px solid rgba(255, 255, 255, 0.08);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 0;
+        min-width: 36px;
+    }
+    .art-font-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+
+    .author{display:inline-flex;align-items:center;gap:10px;margin-left:0}
+
+    /* Translation Notice Banner (shown while translating or viewing non-English) */
+    .art-translate-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        margin: -18px 0 24px;
+        border-radius: 14px;
+        background: rgba(0, 255, 255, 0.07);
+        border: 1px solid rgba(0, 255, 255, 0.24);
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+    }
+    .art-translate-bar.visible { display: flex; }
+    .art-translate-bar-left { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+    .art-translate-bar-left i { color: var(--neon-cyan); }
+    .art-translate-reset {
+        background: transparent;
+        border: 1px solid rgba(0, 255, 255, 0.35);
+        color: var(--neon-cyan);
+        padding: 4px 11px;
+        border-radius: 50px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition-fast);
+    }
+    .art-translate-reset:hover {
+        background: var(--neon-gradient);
+        color: #2b0038;
+        border-color: transparent;
+    }
+
+    /* =====================================================
+       🎧 TEXT-TO-SPEECH AUDIO PLAYER (RIGHT AFTER ART-HERO)
+       ===================================================== */
+    .art-tts-card {
+        margin: -8px 0 32px;
+        padding: 16px 20px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, rgba(16, 22, 50, 0.92) 0%, rgba(10, 14, 32, 0.96) 100%);
+        border: 1px solid rgba(0, 255, 255, 0.26);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .art-tts-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+    .art-tts-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+    .art-tts-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        background: rgba(0, 255, 255, 0.12);
+        border: 1px solid rgba(0, 255, 255, 0.32);
+        color: var(--neon-cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        transition: var(--transition-fast);
+    }
+    .art-tts-card.is-playing .art-tts-icon {
+        background: var(--neon-gradient);
+        color: #2b0038;
+        border-color: transparent;
+        box-shadow: 0 0 18px rgba(0, 255, 255, 0.4);
+    }
+    .art-tts-titles {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+    .art-tts-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-family: var(--font-heading);
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #fff;
+    }
+    .art-tts-lang-pill {
+        padding: 2px 9px;
+        border-radius: 50px;
+        background: rgba(0, 255, 255, 0.12);
+        border: 1px solid rgba(0, 255, 255, 0.3);
+        color: var(--neon-cyan);
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+    .art-tts-status {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+    .art-tts-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .tts-btn {
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 50px;
+        border: 1px solid var(--glass-border);
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        font-family: var(--font-heading);
+        font-size: 0.8rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        white-space: nowrap;
+    }
+    .tts-btn:hover:not(:disabled) {
+        border-color: var(--neon-cyan);
+        color: var(--neon-cyan);
+        transform: translateY(-1px);
+    }
+    .tts-btn:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+        transform: none;
+    }
+    .tts-btn-play {
+        background: var(--neon-gradient);
+        color: #2b0038;
+        border-color: transparent;
+        box-shadow: 0 4px 16px rgba(0, 255, 255, 0.28);
+    }
+    .tts-btn-play:hover:not(:disabled) {
+        color: #2b0038;
+        box-shadow: 0 6px 22px rgba(57, 255, 20, 0.42);
+    }
+    .tts-btn-cancel:hover:not(:disabled) {
+        border-color: rgba(255, 82, 82, 0.65);
+        color: #ff6b63;
+        background: rgba(255, 59, 48, 0.12);
+    }
+    .tts-btn-speed {
+        padding: 0 11px;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+    }
+    .art-tts-progress-track {
+        width: 100%;
+        height: 4px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        margin-top: 14px;
+    }
+    .art-tts-progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: 10px;
+        background: var(--neon-gradient);
+        transition: width 0.35s ease;
+    }
+
+    /* Active spoken paragraph highlight */
+    .tts-speaking {
+        background: rgba(0, 255, 255, 0.07);
+        box-shadow: -3px 0 0 var(--neon-cyan);
+        padding-left: 12px;
+        border-radius: 0 8px 8px 0;
+        transition: background 0.25s ease;
+    }
+    .art-content.art-rtl .tts-speaking {
+        box-shadow: 3px 0 0 var(--neon-cyan);
+        padding-left: 0;
+        padding-right: 12px;
+        border-radius: 8px 0 0 8px;
+    }
+
+    /* RTL Support for Arabic & Persian */
+    .art-title.art-rtl,
+    .art-content.art-rtl {
+        direction: rtl;
+        text-align: right;
+    }
+    .art-content.art-rtl ul,
+    .art-content.art-rtl ol {
+        margin: 0 24px 20px 0;
+    }
+    .art-content.art-rtl blockquote {
+        border-left: none;
+        border-right: 3px solid var(--neon-cyan);
+    }
+    .art-content.art-rtl table {
+        text-align: right;
+    }
     .author-avatar{width:36px;height:36px;border-radius:50%;background:var(--neon-gradient);display:flex;align-items:center;justify-content:center;color:#3A004A;font-weight:800;font-size:0.85rem}
     .art-viewcount{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(0,255,255,0.08);border:1px solid rgba(0,255,255,0.25);border-radius:50px;font-size:0.82rem;font-weight:700;color:var(--neon-cyan)}
     .art-hero{height:340px;border-radius:var(--radius-lg);margin-bottom:36px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
@@ -186,10 +504,10 @@ layout: default
     @media (max-width: 768px) {
         .art-video-play { width: 62px; height: 62px; font-size: 1.4rem; }
     }
-    .art-content{font-size:1.05rem;line-height:1.8;color:#d8d8e8}
+    .art-content{--art-font-scale:1;font-size:calc(1.05rem * var(--art-font-scale));line-height:1.8;color:#d8d8e8;transition:font-size 0.15s ease}
     .art-content p{margin-bottom:20px}
-    .art-content h2{font-family:var(--font-heading);font-size:1.6rem;font-weight:800;color:#fff;margin:36px 0 16px;letter-spacing:-0.5px}
-    .art-content h3{font-family:var(--font-heading);font-size:1.25rem;font-weight:800;color:#fff;margin:28px 0 12px}
+    .art-content h2{font-family:var(--font-heading);font-size:calc(1.6rem * var(--art-font-scale));font-weight:800;color:#fff;margin:36px 0 16px;letter-spacing:-0.5px}
+    .art-content h3{font-family:var(--font-heading);font-size:calc(1.25rem * var(--art-font-scale));font-weight:800;color:#fff;margin:28px 0 12px}
     .art-content ul,.art-content ol{margin:0 0 20px 24px}
     .art-content li{margin-bottom:8px}
     .art-content strong{color:#fff}
@@ -319,7 +637,12 @@ layout: default
     @media(max-width:768px){
         .art-hero{height:220px}
         .art-hero i{font-size:4rem}
+        .art-reader-tools{margin-left:0;width:100%;justify-content:flex-start}
         .author{margin-left:0;width:100%}
+        .art-tts-card{padding:14px}
+        .art-tts-controls{width:100%}
+        .tts-btn{flex:1;justify-content:center;padding:0 10px;font-size:0.76rem}
+        .tts-btn-speed{flex:0 0 auto}
     }
 </style>
 
@@ -350,19 +673,59 @@ layout: default
     <span class="art-category">{{ cat_label }}</span>
     <h1 class="art-title">{{ page.title }}</h1>
 
-    <div class="art-meta">
+   <div class="art-meta">
         <span><i class="fa-regular fa-calendar"></i> {{ page.date | date: "%B %d, %Y" }}</span>
         <span><i class="fa-regular fa-clock"></i> {{ page.read_time | default: "5 min" }} read</span>
         <span class="art-viewcount">
             <i class="fa-regular fa-eye"></i>
             <span class="vc-num">—</span> views
         </span>
+
+        <!-- Language Translator + Font Size Adjuster (right before Author) -->
+        <div class="art-reader-tools" aria-label="Reading preferences">
+            <div class="art-lang-wrap" title="Translate this article">
+                <i class="fa-solid fa-language" aria-hidden="true"></i>
+                <select id="artLangSelect" class="art-lang-select" aria-label="Select article language">
+                    <option value="en" selected>English</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="mr">मराठी (Marathi)</option>
+                    <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                    <option value="bn">বাংলা (Bangla)</option>
+                    <option value="ml">മലയാളം (Malayalam)</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                    <option value="gu">ગુજરાતી (Gujarati)</option>
+                    <option value="ja">日本語 (Japanese)</option>
+                    <option value="ko">한국어 (Korean)</option>
+                    <option value="ar">العربية (Arabic)</option>
+                    <option value="fa">فارسی (Persian)</option>
+                </select>
+                <i class="fa-solid fa-chevron-down art-lang-caret" aria-hidden="true"></i>
+            </div>
+
+            <div class="art-font-ctrl" role="group" aria-label="Adjust font size">
+                <button type="button" class="art-font-btn" id="fontDecBtn" title="Decrease font size" aria-label="Decrease font size">A-</button>
+                <button type="button" class="art-font-btn is-reset" id="fontResetBtn" title="Reset font size" aria-label="Reset font size">100%</button>
+                <button type="button" class="art-font-btn" id="fontIncBtn" title="Increase font size" aria-label="Increase font size">A+</button>
+            </div>
+        </div>
+
         <span class="author">
             {% assign name_parts = page.author | default: "KabaddiOne Team" | split: " " %}
             {% capture initials %}{% for part in name_parts limit: 2 %}{{ part | slice: 0, 1 }}{% endfor %}{% endcapture %}
             <span class="author-avatar">{{ initials | upcase }}</span>
             {{ page.author | default: "KabaddiOne Team" }}
         </span>
+    </div>
+
+    <!-- Active Translation Status Bar (auto-shows when translating or viewing non-English) -->
+    <div class="art-translate-bar" id="artTranslateBar" role="status" aria-live="polite">
+        <span class="art-translate-bar-left">
+            <i class="fa-solid fa-sparkles" id="artTranslateIcon" aria-hidden="true"></i>
+            <span id="artTranslateStatus">Translated</span>
+        </span>
+        <button type="button" class="art-translate-reset" id="artTranslateResetBtn">Show Original (English)</button>
     </div>
 
     {% assign yt_id = page.youtube_id | default: '' | strip %}
@@ -402,6 +765,40 @@ layout: default
         <i class="fa-solid {{ cat_icon }}"></i>
     </div>
     {% endif %}
+
+    <!-- 🎧 TEXT-TO-SPEECH AUDIO PLAYER (Synced with Selected Language) -->
+    <section class="art-tts-card" id="artTtsCard" aria-label="Listen to this article">
+        <div class="art-tts-top">
+            <div class="art-tts-info">
+                <div class="art-tts-icon" aria-hidden="true">
+                    <i class="fa-solid fa-headphones" id="ttsIconGlyph"></i>
+                </div>
+                <div class="art-tts-titles">
+                    <div class="art-tts-heading">
+                        <span>Listen to Article</span>
+                        <span class="art-tts-lang-pill" id="ttsLangBadge">English</span>
+                    </div>
+                    <div class="art-tts-status" id="ttsStatusText">Ready to read aloud in English</div>
+                </div>
+            </div>
+
+            <div class="art-tts-controls">
+                <button type="button" class="tts-btn tts-btn-play" id="ttsPlayBtn" aria-label="Play article audio">
+                    <i class="fa-solid fa-play"></i> <span>Play</span>
+                </button>
+                <button type="button" class="tts-btn" id="ttsPauseBtn" disabled aria-label="Pause article audio">
+                    <i class="fa-solid fa-pause"></i> <span>Pause</span>
+                </button>
+                <button type="button" class="tts-btn tts-btn-cancel" id="ttsCancelBtn" disabled aria-label="Cancel article audio">
+                    <i class="fa-solid fa-stop"></i> <span>Cancel</span>
+                </button>
+                <button type="button" class="tts-btn tts-btn-speed" id="ttsSpeedBtn" title="Change reading speed" aria-label="Change reading speed">1.0×</button>
+            </div>
+        </div>
+        <div class="art-tts-progress-track" aria-hidden="true">
+            <div class="art-tts-progress-fill" id="ttsProgressFill"></div>
+        </div>
+    </section>
 
     <div class="art-content">
         {{ content }}
@@ -561,6 +958,574 @@ layout: default
         window.addEventListener('resize', updateHints, { passive: true });
     })();
 
+    /* =====================================================================
+   🌐 SMART READER SUITE: 14-LANGUAGE TRANSLATOR + FONT SIZE + TTS
+   ===================================================================== */
+(function initSmartArticleReader() {
+    'use strict';
+
+    const LANGS = {
+        en: { name: 'English',   native: 'English',   bcp47: 'en-IN', dir: 'ltr' },
+        hi: { name: 'Hindi',     native: 'हिन्दी',     bcp47: 'hi-IN', dir: 'ltr' },
+        mr: { name: 'Marathi',   native: 'मराठी',     bcp47: 'mr-IN', dir: 'ltr' },
+        pa: { name: 'Punjabi',   native: 'ਪੰਜਾਬੀ',    bcp47: 'pa-IN', dir: 'ltr' },
+        bn: { name: 'Bangla',    native: 'বাংলা',     bcp47: 'bn-IN', dir: 'ltr' },
+        ml: { name: 'Malayalam', native: 'മലയാളം',    bcp47: 'ml-IN', dir: 'ltr' },
+        ta: { name: 'Tamil',     native: 'தமிழ்',     bcp47: 'ta-IN', dir: 'ltr' },
+        te: { name: 'Telugu',    native: 'తెలుగు',    bcp47: 'te-IN', dir: 'ltr' },
+        kn: { name: 'Kannada',   native: 'ಕನ್ನಡ',     bcp47: 'kn-IN', dir: 'ltr' },
+        gu: { name: 'Gujarati',  native: 'ગુજરાતી',   bcp47: 'gu-IN', dir: 'ltr' },
+        ja: { name: 'Japanese',  native: '日本語',     bcp47: 'ja-JP', dir: 'ltr' },
+        ko: { name: 'Korean',    native: '한국어',     bcp47: 'ko-KR', dir: 'ltr' },
+        ar: { name: 'Arabic',    native: 'العربية',    bcp47: 'ar-SA', dir: 'rtl' },
+        fa: { name: 'Persian',   native: 'فارسی',     bcp47: 'fa-IR', dir: 'rtl' }
+    };
+
+    const titleEl         = document.querySelector('.art-title');
+    const contentEl       = document.querySelector('.art-content');
+    const langSelect      = document.getElementById('artLangSelect');
+    const translateBar    = document.getElementById('artTranslateBar');
+    const translateIcon   = document.getElementById('artTranslateIcon');
+    const translateStatus = document.getElementById('artTranslateStatus');
+    const translateReset  = document.getElementById('artTranslateResetBtn');
+
+    const fontDecBtn      = document.getElementById('fontDecBtn');
+    const fontResetBtn    = document.getElementById('fontResetBtn');
+    const fontIncBtn      = document.getElementById('fontIncBtn');
+
+    const ttsCard         = document.getElementById('artTtsCard');
+    const ttsIconGlyph    = document.getElementById('ttsIconGlyph');
+    const ttsLangBadge    = document.getElementById('ttsLangBadge');
+    const ttsStatusText   = document.getElementById('ttsStatusText');
+    const ttsPlayBtn      = document.getElementById('ttsPlayBtn');
+    const ttsPauseBtn     = document.getElementById('ttsPauseBtn');
+    const ttsCancelBtn    = document.getElementById('ttsCancelBtn');
+    const ttsSpeedBtn     = document.getElementById('ttsSpeedBtn');
+    const ttsProgressFill = document.getElementById('ttsProgressFill');
+
+    if (!titleEl || !contentEl) return;
+
+    function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function safeSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
+    /* -----------------------------------------------------------------
+       1. FONT SIZE ADJUSTER (Persists across articles)
+       ----------------------------------------------------------------- */
+    const FONT_KEY   = 'kabaddione_font_scale';
+    const MIN_SCALE  = 0.85;
+    const MAX_SCALE  = 1.35;
+    const STEP_SCALE = 0.1;
+    let fontScale    = parseFloat(safeGet(FONT_KEY)) || 1.0;
+    fontScale        = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(fontScale * 100) / 100));
+
+    function applyFontScale() {
+        contentEl.style.setProperty('--art-font-scale', String(fontScale));
+        if (fontResetBtn) fontResetBtn.textContent = Math.round(fontScale * 100) + '%';
+        if (fontDecBtn)   fontDecBtn.disabled = fontScale <= MIN_SCALE + 0.01;
+        if (fontIncBtn)   fontIncBtn.disabled = fontScale >= MAX_SCALE - 0.01;
+        safeSet(FONT_KEY, String(fontScale));
+    }
+
+    if (fontDecBtn) fontDecBtn.addEventListener('click', () => {
+        fontScale = Math.max(MIN_SCALE, Math.round((fontScale - STEP_SCALE) * 100) / 100);
+        applyFontScale();
+    });
+    if (fontIncBtn) fontIncBtn.addEventListener('click', () => {
+        fontScale = Math.min(MAX_SCALE, Math.round((fontScale + STEP_SCALE) * 100) / 100);
+        applyFontScale();
+    });
+    if (fontResetBtn) fontResetBtn.addEventListener('click', () => {
+        fontScale = 1.0;
+        applyFontScale();
+    });
+    applyFontScale();
+
+    /* -----------------------------------------------------------------
+       2. 14-LANGUAGE TRANSLATOR (Preserves links, tables & RTL scripts)
+       ----------------------------------------------------------------- */
+    const LANG_KEY       = 'kabaddione_article_lang';
+    const origTitleHtml  = titleEl.innerHTML;
+    const origContentHtml = contentEl.innerHTML;
+    const translationCache = {
+        en: { titleHtml: origTitleHtml, contentHtml: origContentHtml }
+    };
+
+    let currentLang       = 'en';
+    let isTranslating     = false;
+    let activeTranslateId = 0;
+
+    function applyDirection(langCode) {
+        const info = LANGS[langCode] || LANGS.en;
+        const isRtl = info.dir === 'rtl';
+        titleEl.classList.toggle('art-rtl', isRtl);
+        contentEl.classList.toggle('art-rtl', isRtl);
+        titleEl.setAttribute('lang', langCode);
+        contentEl.setAttribute('lang', langCode);
+    }
+
+    async function translateText(text, targetLang) {
+        const clean = String(text || '').trim();
+        if (!clean || targetLang === 'en') return text;
+
+        // Primary: fast Google Translate public endpoint (CORS-enabled)
+        try {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(clean)}`;
+            const res = await fetch(url);
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data) && Array.isArray(data[0])) {
+                    const out = data[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('');
+                    if (out.trim()) return out;
+                }
+            }
+        } catch (e) { /* fall through to backup */ }
+
+        // Backup: MyMemory API
+        try {
+            const fbUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 480))}&langpair=en|${encodeURIComponent(targetLang)}`;
+            const res = await fetch(fbUrl);
+            if (res.ok) {
+                const data = await res.json();
+                const out = data && data.responseData && data.responseData.translatedText;
+                if (out && !String(out).includes('MYMEMORY WARNING')) return out;
+            }
+        } catch (e) { /* keep original on network failure */ }
+
+        return text;
+    }
+
+    function collectTranslatableUnits(root) {
+        const units = [];
+        const blockSelector = 'h2, h3, h4, p, li, th, td, blockquote';
+        const numOnlyRegex = /^[\d\s–—\-+%.₹$,:/()•·#]+$/;
+
+        const blocks = Array.from(root.querySelectorAll(blockSelector)).filter(el => {
+            if (el.closest('.art-table-hint, .video-embed, script, style, code, pre')) return false;
+            if (el.querySelector(blockSelector)) return false;
+            return true;
+        });
+
+        blocks.forEach(el => {
+            if (el.querySelector('a')) {
+                // Keep internal/external <a> links intact & clickable
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+                let node;
+                while ((node = walker.nextNode())) {
+                    const raw = node.nodeValue || '';
+                    const trimmed = raw.trim();
+                    if (!trimmed || numOnlyRegex.test(trimmed)) continue;
+                    units.push({ type: 'textNode', node, raw, trimmed });
+                }
+            } else {
+                const raw = (el.textContent || '').trim();
+                if (!raw || numOnlyRegex.test(raw)) return;
+                const onlyStrong = el.children.length === 1
+                    && el.children[0].tagName === 'STRONG'
+                    && el.children[0].textContent.trim() === raw;
+                units.push({ type: 'block', el, raw, onlyStrong });
+            }
+        });
+        return units;
+    }
+
+    async function runPool(items, workerFn, limit) {
+        let cursor = 0;
+        const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+            while (cursor < items.length) {
+                const i = cursor++;
+                await workerFn(items[i], i);
+            }
+        });
+        await Promise.all(runners);
+    }
+
+    async function setArticleLanguage(langCode, persist = true) {
+        if (!LANGS[langCode]) langCode = 'en';
+        const info = LANGS[langCode];
+        const jobId = ++activeTranslateId;
+
+        // Stop active audio cleanly whenever language switches
+        stopTts(true);
+
+        currentLang = langCode;
+        if (langSelect && langSelect.value !== langCode) langSelect.value = langCode;
+        if (persist) safeSet(LANG_KEY, langCode);
+        syncTtsLanguageUi();
+
+        // Instant switch when English or already cached
+        if (translationCache[langCode]) {
+            isTranslating = false;
+            titleEl.innerHTML   = translationCache[langCode].titleHtml;
+            contentEl.innerHTML = translationCache[langCode].contentHtml;
+            applyDirection(langCode);
+
+            if (langCode === 'en') {
+                if (translateBar) translateBar.classList.remove('visible');
+            } else if (translateBar) {
+                translateIcon.className = 'fa-solid fa-language';
+                translateStatus.textContent = `Showing article in ${info.native} (${info.name})`;
+                translateBar.classList.add('visible');
+            }
+            syncTtsLanguageUi();
+            return;
+        }
+
+        // Start from clean original English DOM before translating
+        isTranslating = true;
+        titleEl.innerHTML   = origTitleHtml;
+        contentEl.innerHTML = origContentHtml;
+        applyDirection(langCode);
+
+        if (translateBar) {
+            translateIcon.className = 'fa-solid fa-spinner fa-spin';
+            translateStatus.textContent = `Translating article to ${info.native} (${info.name})…`;
+            translateBar.classList.add('visible');
+        }
+        if (ttsStatusText) ttsStatusText.textContent = `Translating to ${info.name} before reading…`;
+
+        // Collect title + content units
+        const titleRaw = titleEl.textContent.trim();
+        const units = [{ type: 'title', el: titleEl, raw: titleRaw }].concat(collectTranslatableUnits(contentEl));
+
+        let failedCount = 0;
+        await runPool(units, async (unit) => {
+            if (jobId !== activeTranslateId) return;
+            const sourceText = unit.type === 'textNode' ? unit.trimmed : unit.raw;
+            const translated = await translateText(sourceText, langCode);
+            if (jobId !== activeTranslateId) return;
+
+            if (translated === sourceText) failedCount++;
+            if (unit.type === 'title') {
+                unit.el.textContent = translated;
+            } else if (unit.type === 'textNode') {
+                const lead  = (unit.raw.match(/^\s*/) || [''])[0];
+                const trail = (unit.raw.match(/\s*$/) || [''])[0];
+                unit.node.nodeValue = lead + translated + trail;
+            } else if (unit.onlyStrong) {
+                unit.el.innerHTML = '';
+                const strong = document.createElement('strong');
+                strong.textContent = translated;
+                unit.el.appendChild(strong);
+            } else {
+                unit.el.textContent = translated;
+            }
+        }, 5);
+
+        if (jobId !== activeTranslateId) return;
+        isTranslating = false;
+
+        // Cache only if translation succeeded for at least part of the article
+        if (failedCount < units.length) {
+            translationCache[langCode] = {
+                titleHtml: titleEl.innerHTML,
+                contentHtml: contentEl.innerHTML
+            };
+            if (translateBar) {
+                translateIcon.className = 'fa-solid fa-language';
+                translateStatus.textContent = `Showing article in ${info.native} (${info.name})`;
+            }
+        } else if (translateBar) {
+            translateIcon.className = 'fa-solid fa-triangle-exclamation';
+            translateStatus.textContent = `Could not connect to translation service. Showing English.`;
+        }
+
+        syncTtsLanguageUi();
+        // If user pressed Play while translating, auto-start audio now
+        if (pendingPlayAfterTranslate) {
+            pendingPlayAfterTranslate = false;
+            startTts();
+        }
+    }
+
+    if (langSelect) {
+        langSelect.addEventListener('change', (e) => {
+            setArticleLanguage(e.target.value, true);
+        });
+    }
+    if (translateReset) {
+        translateReset.addEventListener('click', () => {
+            setArticleLanguage('en', true);
+        });
+    }
+
+    /* -----------------------------------------------------------------
+       3. TEXT-TO-SPEECH ENGINE (Respects Selected Language + Play/Pause/Cancel)
+       ----------------------------------------------------------------- */
+    const synthSupported = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+    const SPEEDS = [1.0, 1.25, 1.5, 0.85];
+
+    let availableVoices = [];
+    let ttsQueue = [];
+    let ttsIndex = 0;
+    let ttsState = 'idle'; // 'idle' | 'playing' | 'paused'
+    let ttsRateIdx = 0;
+    let activeHighlightEl = null;
+    let intentionalCancel = false;
+    let pendingPlayAfterTranslate = false;
+
+    function loadVoices() {
+        if (!synthSupported) return;
+        availableVoices = window.speechSynthesis.getVoices() || [];
+    }
+    if (synthSupported) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickBestVoice(langCode) {
+        if (!availableVoices.length) loadVoices();
+        const info = LANGS[langCode] || LANGS.en;
+        const targetFull = info.bcp47.toLowerCase();
+        const targetBase = langCode.toLowerCase();
+
+        const norm = v => String(v.lang || '').replace('_', '-').toLowerCase();
+        const scoreVoice = (v) => {
+            let s = 0;
+            const n = norm(v);
+            if (n === targetFull) s += 100;
+            else if (n.startsWith(targetBase + '-') || n === targetBase) s += 60;
+            else return -1;
+            const name = String(v.name || '').toLowerCase();
+            if (name.includes('google') || name.includes('natural') || name.includes('neural')) s += 20;
+            if (name.includes('india') || n.endsWith('-in')) s += 10;
+            return s;
+        };
+
+        let best = null;
+        let bestScore = -1;
+        availableVoices.forEach(v => {
+            const sc = scoreVoice(v);
+            if (sc > bestScore) { bestScore = sc; best = v; }
+        });
+        return best;
+    }
+
+    function clearHighlight() {
+        if (activeHighlightEl) {
+            activeHighlightEl.classList.remove('tts-speaking');
+            activeHighlightEl = null;
+        }
+    }
+
+    function splitIntoSpeechChunks(text, maxLen) {
+        const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return [];
+        // Split across English, Devanagari (।), CJK (。！？), and Arabic (؟) sentence boundaries
+        const sentences = cleaned.split(/(?<=[.!?।。！？؟])\s+|(?<=[。！？])/).filter(Boolean);
+        const chunks = [];
+        let buffer = '';
+
+        sentences.forEach(s => {
+            if ((buffer + ' ' + s).trim().length <= maxLen) {
+                buffer = (buffer ? buffer + ' ' : '') + s;
+            } else {
+                if (buffer) chunks.push(buffer);
+                if (s.length <= maxLen) {
+                    buffer = s;
+                } else {
+                    // Break extra-long sentence safely on commas/spaces
+                    const parts = s.split(/(?<=[,،、;:])\s+|\s+/);
+                    let sub = '';
+                    parts.forEach(p => {
+                        if ((sub + ' ' + p).trim().length <= maxLen) {
+                            sub = (sub ? sub + ' ' : '') + p;
+                        } else {
+                            if (sub) chunks.push(sub);
+                            sub = p;
+                        }
+                    });
+                    buffer = sub;
+                }
+            }
+        });
+        if (buffer) chunks.push(buffer);
+        return chunks;
+    }
+
+    function buildTtsQueue() {
+        const queue = [];
+        const titleText = (titleEl.textContent || '').trim();
+        if (titleText) {
+            splitIntoSpeechChunks(titleText, 180).forEach(t => queue.push({ text: t, el: titleEl }));
+        }
+
+        // Read natural narrative blocks (skip raw stat tables so audio flows smoothly)
+        const selector = 'h2, h3, h4, p, li, blockquote';
+        const blocks = Array.from(contentEl.querySelectorAll(selector)).filter(el => {
+            if (el.closest('table, .art-table-wrap, .art-table-hint, .video-embed, script, style')) return false;
+            if (el.querySelector(selector)) return false;
+            return true;
+        });
+
+        blocks.forEach(el => {
+            const txt = (el.textContent || '').trim();
+            if (!txt) return;
+            splitIntoSpeechChunks(txt, 190).forEach(chunk => {
+                queue.push({ text: chunk, el });
+            });
+        });
+        return queue;
+    }
+
+    function updateTtsButtons() {
+        if (!ttsCard) return;
+        const playing = ttsState === 'playing';
+        const paused  = ttsState === 'paused';
+
+        ttsCard.classList.toggle('is-playing', playing);
+        if (ttsIconGlyph) {
+            ttsIconGlyph.className = playing ? 'fa-solid fa-volume-high' : 'fa-solid fa-headphones';
+        }
+        if (ttsPlayBtn) {
+            ttsPlayBtn.disabled = playing;
+            ttsPlayBtn.innerHTML = paused
+                ? '<i class="fa-solid fa-play"></i> <span>Resume</span>'
+                : '<i class="fa-solid fa-play"></i> <span>Play</span>';
+        }
+        if (ttsPauseBtn)  ttsPauseBtn.disabled  = !playing;
+        if (ttsCancelBtn) ttsCancelBtn.disabled = (!playing && !paused);
+    }
+
+    function syncTtsLanguageUi() {
+        const info = LANGS[currentLang] || LANGS.en;
+        if (ttsLangBadge) ttsLangBadge.textContent = info.native;
+        if (!synthSupported) {
+            if (ttsStatusText) ttsStatusText.textContent = 'Audio reading is not supported in this browser.';
+            if (ttsPlayBtn) ttsPlayBtn.disabled = true;
+            return;
+        }
+        if (ttsState === 'idle' && !isTranslating && ttsStatusText) {
+            ttsStatusText.textContent = `Ready to read aloud in ${info.name}`;
+        }
+    }
+
+    function speakCurrentChunk() {
+        if (ttsState !== 'playing') return;
+        if (ttsIndex >= ttsQueue.length) {
+            stopTts(true);
+            const info = LANGS[currentLang] || LANGS.en;
+            if (ttsProgressFill) ttsProgressFill.style.width = '100%';
+            if (ttsStatusText) ttsStatusText.textContent = `Finished reading in ${info.name}`;
+            return;
+        }
+
+        const item  = ttsQueue[ttsIndex];
+        const info  = LANGS[currentLang] || LANGS.en;
+        const voice = pickBestVoice(currentLang);
+
+        clearHighlight();
+        if (item.el && item.el !== titleEl) {
+            activeHighlightEl = item.el;
+            activeHighlightEl.classList.add('tts-speaking');
+        }
+
+        const pct = Math.round(((ttsIndex + 1) / ttsQueue.length) * 100);
+        if (ttsProgressFill) ttsProgressFill.style.width = pct + '%';
+        if (ttsStatusText) {
+            const voiceNote = (!voice && currentLang !== 'en') ? ' · system voice' : '';
+            ttsStatusText.textContent = `Listening in ${info.name} (${ttsIndex + 1}/${ttsQueue.length})${voiceNote}`;
+        }
+
+        const utt = new SpeechSynthesisUtterance(item.text);
+        utt.lang  = voice ? voice.lang : info.bcp47;
+        utt.rate  = SPEEDS[ttsRateIdx];
+        if (voice) utt.voice = voice;
+
+        utt.onend = () => {
+            if (intentionalCancel || ttsState !== 'playing') return;
+            ttsIndex++;
+            speakCurrentChunk();
+        };
+
+        utt.onerror = (ev) => {
+            if (intentionalCancel || ttsState !== 'playing') return;
+            if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return;
+            ttsIndex++;
+            speakCurrentChunk();
+        };
+
+        intentionalCancel = false;
+        window.speechSynthesis.speak(utt);
+    }
+
+    function startTts() {
+        if (!synthSupported) return;
+        if (isTranslating) {
+            pendingPlayAfterTranslate = true;
+            return;
+        }
+
+        // Resume from paused position
+        if (ttsState === 'paused' && ttsQueue.length > 0 && ttsIndex < ttsQueue.length) {
+            ttsState = 'playing';
+            updateTtsButtons();
+            speakCurrentChunk();
+            return;
+        }
+
+        // Fresh start in the currently selected language
+        intentionalCancel = true;
+        window.speechSynthesis.cancel();
+        ttsQueue = buildTtsQueue();
+        ttsIndex = 0;
+
+        if (!ttsQueue.length) return;
+        ttsState = 'playing';
+        updateTtsButtons();
+        setTimeout(speakCurrentChunk, 40);
+    }
+
+    function pauseTts() {
+        if (!synthSupported || ttsState !== 'playing') return;
+        ttsState = 'paused';
+        intentionalCancel = true;
+        window.speechSynthesis.cancel(); // Works reliably on Android, iOS & Desktop
+        updateTtsButtons();
+        const info = LANGS[currentLang] || LANGS.en;
+        if (ttsStatusText) ttsStatusText.textContent = `Paused (${ttsIndex + 1}/${ttsQueue.length}) · ${info.name}`;
+    }
+
+    function stopTts(silent = false) {
+        pendingPlayAfterTranslate = false;
+        ttsState = 'idle';
+        ttsIndex = 0;
+        ttsQueue = [];
+        clearHighlight();
+        if (synthSupported) {
+            intentionalCancel = true;
+            window.speechSynthesis.cancel();
+        }
+        if (ttsProgressFill) ttsProgressFill.style.width = '0%';
+        updateTtsButtons();
+        if (!silent) syncTtsLanguageUi();
+    }
+
+    if (ttsPlayBtn)   ttsPlayBtn.addEventListener('click', startTts);
+    if (ttsPauseBtn)  ttsPauseBtn.addEventListener('click', pauseTts);
+    if (ttsCancelBtn) ttsCancelBtn.addEventListener('click', () => stopTts(false));
+    if (ttsSpeedBtn)  ttsSpeedBtn.addEventListener('click', () => {
+        ttsRateIdx = (ttsRateIdx + 1) % SPEEDS.length;
+        ttsSpeedBtn.textContent = SPEEDS[ttsRateIdx].toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '') + '×';
+        if (ttsState === 'playing') {
+            intentionalCancel = true;
+            window.speechSynthesis.cancel();
+            setTimeout(speakCurrentChunk, 40);
+        }
+    });
+
+    // Cleanly stop audio if user navigates away
+    window.addEventListener('pagehide', () => stopTts(true));
+    window.addEventListener('beforeunload', () => stopTts(true));
+
+    // Restore user's previously chosen reading language automatically
+    const savedLang = safeGet(LANG_KEY);
+    updateTtsButtons();
+    if (savedLang && LANGS[savedLang] && savedLang !== 'en') {
+        setArticleLanguage(savedLang, false);
+    } else {
+        syncTtsLanguageUi();
+    }
+})();
     
 /* =====================================================
    ARTICLE VIEW COUNTER — Isolated Named Firebase App
