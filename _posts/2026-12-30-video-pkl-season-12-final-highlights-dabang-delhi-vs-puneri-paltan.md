@@ -5,7 +5,7 @@ category: videos
 youtube_id: "cmWOorqMfno"
 video_duration: "Video"
 video_credit: "Official Highlights via Pro Kabaddi League"
-image: "images/posts/video-pkl-s12-final-highlights.png" 
+image: "images/posts/video-pkl-s12-final-highlights.webp" 
 categories: [videos, pro-kabaddi, featured]
 tags: [kabaddi-videos, pkl-final-highlights, dabang-delhi, puneri-paltan, pkl-season-12, aditya-shinde]
 author: Gaurav
