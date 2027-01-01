@@ -3,7 +3,7 @@ title: "Top 5 Kabaddi Defensive Skills & Academy Drills: Master the Ankle Hold, 
 excerpt: "Upgrade your defensive unit with five essential kabaddi tackling techniques and step-by-step practice drills used by top corner and cover defenders."
 category: blog
 categories: [blog]
-tags: [kabaddi-skills, coaching, defense-drills, ankle-hold, blog]
+tags: [kabaddi-skills, coaching, defense-drills, ankle-hold, blog] 
 author: Gaurav | KabaddiOne Team
 read_time: "8 min"
 featured: false
