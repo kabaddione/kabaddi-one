@@ -4,7 +4,7 @@ excerpt: "A complete technical breakdown of standard mat kabaddi rules, court me
 category: blog
 categories: [blog, featured]
 image: "images/posts/kabaddi-rules.webp"
-tags: [kabaddi-rules, scoring-guide, coaching, officiating]
+tags: [kabaddi-rules, scoring-guide, coaching, officiating] 
 author: KabaddiOne Team
 read_time: "9 min"
 featured: false
