@@ -3,7 +3,7 @@ title: "Circle Kabaddi vs. Standard Mat Kabaddi: Key Differences in Court, Rules
 excerpt: "Understand the major differences between traditional Circle Style Kabaddi and Standard Mat Kabaddi—from circular pitch dimensions and one-on-one tackles to PKL-style team blocks."
 category: blog
 categories: [blog]
-tags: [circle-kabaddi, mat-kabaddi, kabaddi-rules, blog]
+tags: [circle-kabaddi, mat-kabaddi, kabaddi-rules, blog] 
 author: Gaurav | KabaddiOne Team
 read_time: "7 min"
 featured: false
