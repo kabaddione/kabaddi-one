@@ -7,7 +7,7 @@ tags: [indian-kabaddi-2026, year-in-review, asian-games-2026, featured, news]
 author: KabaddiOne Team
 read_time: "9 min"
 featured: true
-image: "images/posts/kabaddi-2026-top-moments.jpeg"
+image: "images/posts/kabaddi-2026-top-moments.webp"
 date: 2026-12-27
 ---
 
@@ -15,7 +15,7 @@ Even without a Pro Kabaddi League season on the calendar in 2026, Indian kabaddi
 
 Here are the **10 defining moments of Indian kabaddi in 2026** that captivated fans across the country.
 
-![Indian kabaddi players celebrating international victory on the mat in 2026](/images/posts/indian-kabaddi-2026-celebration.jpeg)
+![Indian kabaddi players celebrating international victory on the mat in 2026](/images/posts/indian-kabaddi-2026-celebration.webp)
 
 ## 1. India Sweeps the Asian Games Golden Double in Aichi-Nagoya
 In September 2026, India reaffirmed its continental supremacy at the **20th Asian Games in Japan**. Led by Sunil Kumar and Pawan Sehrawat, the Indian men's team defeated arch-rivals Iran **40–34** in the final to capture their ninth Asian Games gold medal. Hours earlier, Pushpa Rana's women's squad edged past Iran **37–34** in a nail-biting finish to complete an unforgettable golden double.
