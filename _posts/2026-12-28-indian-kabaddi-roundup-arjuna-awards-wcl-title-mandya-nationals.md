@@ -2,7 +2,7 @@
 title: "Indian Kabaddi Roundup: Arjuna Awards for Pooja & Surjeet, WCL's CIL Title & All Eyes on Mandya for 73rd Senior Nationals"
 excerpt: "From President Droupadi Murmu honouring Pooja and Surjeet Singh with the Arjuna Award to Punjab's ₹1 crore player insurance cover and WCL winning CIL Inter-Company Kabaddi, catch up on Indian kabaddi's biggest late-2026 milestones."
 category: news
-image: "images/posts/indian-kabaddi-roundup-2026.jpeg"
+image: "images/posts/indian-kabaddi-roundup-2026.webp"
 categories: [news, tournaments]
 tags: [arjuna-award, surjeet-singh, pooja-kabaddi, senior-nationals-2027, cil-kabaddi, indian-kabaddi]
 author: Gaurav
