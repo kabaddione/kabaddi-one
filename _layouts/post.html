@@ -301,19 +301,41 @@ layout: default
         transition: width 0.35s ease;
     }
 
-    /* Active spoken paragraph highlight */
+    /* Active spoken paragraph highlight + lyrics-style auto-scroll spacing */
     .tts-speaking {
-        background: rgba(0, 255, 255, 0.07);
-        box-shadow: -3px 0 0 var(--neon-cyan);
+        background: rgba(0, 255, 255, 0.08);
+        box-shadow: -3px 0 0 var(--neon-cyan), 0 0 18px rgba(0, 255, 255, 0.08);
+        margin-left: -12px;
+        margin-right: -8px;
         padding-left: 12px;
+        padding-right: 8px;
         border-radius: 0 8px 8px 0;
-        transition: background 0.25s ease;
+        scroll-margin-top: calc(var(--nav-height, 72px) + 28px);
+        transition: background 0.28s ease, box-shadow 0.28s ease;
     }
     .art-content.art-rtl .tts-speaking {
-        box-shadow: 3px 0 0 var(--neon-cyan);
-        padding-left: 0;
+        box-shadow: 3px 0 0 var(--neon-cyan), 0 0 18px rgba(0, 255, 255, 0.08);
+        margin-left: -8px;
+        margin-right: -12px;
+        padding-left: 8px;
         padding-right: 12px;
         border-radius: 8px 0 0 8px;
+    }
+    .tts-btn-follow {
+        padding: 0 12px;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+    }
+    .tts-btn-follow.is-active {
+        border-color: rgba(0, 255, 255, 0.38);
+        color: var(--neon-cyan);
+        background: rgba(0, 255, 255, 0.08);
+    }
+    .tts-btn-follow.is-sync-needed {
+        background: var(--neon-gradient);
+        color: #2b0038;
+        border-color: transparent;
+        box-shadow: 0 0 14px rgba(0, 255, 255, 0.35);
     }
 
     /* RTL Support for Arabic & Persian */
@@ -642,7 +664,8 @@ layout: default
         .art-tts-card{padding:14px}
         .art-tts-controls{width:100%}
         .tts-btn{flex:1;justify-content:center;padding:0 10px;font-size:0.76rem}
-        .tts-btn-speed{flex:0 0 auto}
+        .tts-btn-speed,
+        .tts-btn-follow{flex:0 0 auto}
     }
 </style>
 
@@ -793,6 +816,9 @@ layout: default
                     <i class="fa-solid fa-stop"></i> <span>Cancel</span>
                 </button>
                 <button type="button" class="tts-btn tts-btn-speed" id="ttsSpeedBtn" title="Change reading speed" aria-label="Change reading speed">1.0×</button>
+                <button type="button" class="tts-btn tts-btn-follow is-active" id="ttsFollowBtn" aria-pressed="true" title="Auto-scroll with reading" aria-label="Toggle auto-scroll while reading">
+                    <i class="fa-solid fa-arrows-up-down"></i> <span>Auto</span>
+                </button>
             </div>
         </div>
         <div class="art-tts-progress-track" aria-hidden="true">
@@ -1001,6 +1027,7 @@ layout: default
     const ttsPauseBtn     = document.getElementById('ttsPauseBtn');
     const ttsCancelBtn    = document.getElementById('ttsCancelBtn');
     const ttsSpeedBtn     = document.getElementById('ttsSpeedBtn');
+    const ttsFollowBtn    = document.getElementById('ttsFollowBtn');
     const ttsProgressFill = document.getElementById('ttsProgressFill');
 
     if (!titleEl || !contentEl) return;
@@ -1373,11 +1400,114 @@ layout: default
         return chunks;
     }
 
+    const AUTO_SCROLL_KEY = 'kabaddione_tts_autoscroll';
+    const MANUAL_PAUSE_MS = 5000;
+    let autoScrollEnabled = safeGet(AUTO_SCROLL_KEY) !== '0';
+    let manualScrollPausedUntil = 0;
+    let manualPauseTimer = null;
+
+    function prefersReducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function getNavHeight() {
+        const nav = document.getElementById('navbar') || document.querySelector('.nav');
+        if (nav) {
+            const h = nav.getBoundingClientRect().height;
+            if (h > 0) return h;
+        }
+        return 72;
+    }
+
+    function updateFollowBtnUi() {
+        if (!ttsFollowBtn) return;
+        const syncPaused = autoScrollEnabled && ttsState === 'playing' && Date.now() < manualScrollPausedUntil;
+        ttsFollowBtn.classList.toggle('is-active', autoScrollEnabled && !syncPaused);
+        ttsFollowBtn.classList.toggle('is-sync-needed', syncPaused);
+        ttsFollowBtn.setAttribute('aria-pressed', autoScrollEnabled ? 'true' : 'false');
+
+        if (!autoScrollEnabled) {
+            ttsFollowBtn.innerHTML = '<i class="fa-solid fa-arrows-up-down"></i> <span>Auto Off</span>';
+        } else if (syncPaused) {
+            ttsFollowBtn.innerHTML = '<i class="fa-solid fa-crosshairs"></i> <span>Sync</span>';
+        } else {
+            ttsFollowBtn.innerHTML = '<i class="fa-solid fa-arrows-up-down"></i> <span>Auto</span>';
+        }
+    }
+
+    function noteManualScroll() {
+        if (ttsState !== 'playing' || !autoScrollEnabled) return;
+        manualScrollPausedUntil = Date.now() + MANUAL_PAUSE_MS;
+        updateFollowBtnUi();
+        clearTimeout(manualPauseTimer);
+        manualPauseTimer = setTimeout(() => {
+            if (Date.now() >= manualScrollPausedUntil) updateFollowBtnUi();
+        }, MANUAL_PAUSE_MS + 60);
+    }
+
+    // Only real user input pauses auto-scroll (ignores programmatic window.scrollTo)
+    window.addEventListener('wheel', noteManualScroll, { passive: true });
+    window.addEventListener('touchmove', noteManualScroll, { passive: true });
+    window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) {
+            noteManualScroll();
+        }
+    }, { passive: true });
+
+    function scrollToActiveChunk(item, force = false) {
+        if (!item || !item.el) return;
+        if (!force) {
+            if (!autoScrollEnabled) return;
+            if (Date.now() < manualScrollPausedUntil) return;
+        }
+
+        const el = item.el;
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const navH = getNavHeight();
+        const usableTop = navH + 20;
+        const usableHeight = Math.max(200, vh - usableTop);
+
+        // Lyrics-style focal band (~30% below fixed navbar so upcoming lines stay visible)
+        const focalY = usableTop + usableHeight * 0.30;
+        const elDocTop = window.scrollY + rect.top;
+        const subTotal = item.subTotal || 1;
+        const subIndex = item.subIndex || 0;
+
+        let targetTop;
+        if (rect.height <= usableHeight * 0.45) {
+            // Short heading/paragraph: center cleanly around the focal line without bouncing
+            targetTop = elDocTop + rect.height * 0.5 - focalY;
+        } else if (subTotal > 1) {
+            // Tall multi-chunk paragraph: step smoothly downward per sentence chunk
+            const progress = subIndex / Math.max(1, subTotal - 1);
+            const approxLineY = elDocTop + Math.min(rect.height - 28, Math.max(0, rect.height * progress * 0.72));
+            targetTop = approxLineY - focalY;
+        } else {
+            // Tall single-chunk block: align its top cleanly below the fixed navbar
+            targetTop = elDocTop - (navH + 28);
+        }
+
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+        targetTop = Math.max(0, Math.min(maxScroll, Math.round(targetTop)));
+
+        // Avoid tiny jittery scrolls under 24px
+        if (!force && Math.abs(targetTop - window.scrollY) < 24) return;
+
+        window.scrollTo({
+            top: targetTop,
+            behavior: prefersReducedMotion() ? 'instant' : 'smooth'
+        });
+    }
+
     function buildTtsQueue(maxLen) {
         const queue = [];
         const titleText = (titleEl.textContent || '').trim();
         if (titleText) {
-            splitIntoSpeechChunks(titleText, maxLen).forEach(t => queue.push({ text: t, el: titleEl }));
+            const titleChunks = splitIntoSpeechChunks(titleText, maxLen);
+            titleChunks.forEach((t, idx) => {
+                queue.push({ text: t, el: titleEl, subIndex: idx, subTotal: titleChunks.length });
+            });
         }
 
         const selector = 'h2, h3, h4, p, li, blockquote';
@@ -1390,8 +1520,9 @@ layout: default
         blocks.forEach(el => {
             const txt = (el.textContent || '').trim();
             if (!txt) return;
-            splitIntoSpeechChunks(txt, maxLen).forEach(chunk => {
-                queue.push({ text: chunk, el });
+            const chunks = splitIntoSpeechChunks(txt, maxLen);
+            chunks.forEach((chunk, idx) => {
+                queue.push({ text: chunk, el, subIndex: idx, subTotal: chunks.length });
             });
         });
         return queue;
@@ -1445,6 +1576,7 @@ layout: default
         if (item.el && item.el !== titleEl) {
             activeHighlightEl = item.el;
             activeHighlightEl.classList.add('tts-speaking');
+            scrollToActiveChunk(item, false);
         }
 
         const pct = Math.round(((ttsIndex + 1) / ttsQueue.length) * 100);
@@ -1541,11 +1673,17 @@ layout: default
         // Resume from paused position
         if (ttsState === 'paused' && ttsQueue.length > 0 && ttsIndex < ttsQueue.length) {
             ttsState = 'playing';
+            manualScrollPausedUntil = 0;
+            clearTimeout(manualPauseTimer);
             updateTtsButtons();
+            updateFollowBtnUi();
             if (ttsMode === 'audio') {
                 const info = LANGS[currentLang] || LANGS.en;
                 if (ttsStatusText) {
                     ttsStatusText.textContent = `Listening in ${info.name} (${ttsIndex + 1}/${ttsQueue.length})`;
+                }
+                if (ttsQueue[ttsIndex] && ttsQueue[ttsIndex].el !== titleEl) {
+                    scrollToActiveChunk(ttsQueue[ttsIndex], true);
                 }
                 ttsAudio.playbackRate = SPEEDS[ttsRateIdx];
                 ttsAudio.play().catch(() => speakCurrentChunk());
@@ -1570,7 +1708,10 @@ layout: default
 
         if (!ttsQueue.length) return;
         ttsState = 'playing';
+        manualScrollPausedUntil = 0;
+        clearTimeout(manualPauseTimer);
         updateTtsButtons();
+        updateFollowBtnUi();
 
         // Start audio synchronously inside the user's click gesture for iOS Safari
         if (ttsMode === 'audio') {
@@ -1593,6 +1734,7 @@ layout: default
         }
 
         updateTtsButtons();
+        updateFollowBtnUi();
         if (ttsStatusText) ttsStatusText.textContent = `Paused (${ttsIndex + 1}/${ttsQueue.length}) · ${info.name}`;
     }
 
@@ -1602,7 +1744,10 @@ layout: default
         ttsIndex = 0;
         ttsQueue = [];
         audioErrorStreak = 0;
+        manualScrollPausedUntil = 0;
+        clearTimeout(manualPauseTimer);
         clearHighlight();
+        updateFollowBtnUi();
 
         intentionalCancel = true;
         if (synthSupported) window.speechSynthesis.cancel();
@@ -1636,9 +1781,29 @@ layout: default
     window.addEventListener('pagehide', () => stopTts(true));
     window.addEventListener('beforeunload', () => stopTts(true));
 
+    if (ttsFollowBtn) ttsFollowBtn.addEventListener('click', () => {
+        const isSyncPaused = autoScrollEnabled && ttsState === 'playing' && Date.now() < manualScrollPausedUntil;
+        if (isSyncPaused) {
+            manualScrollPausedUntil = 0;
+            clearTimeout(manualPauseTimer);
+            updateFollowBtnUi();
+            if (ttsQueue[ttsIndex]) scrollToActiveChunk(ttsQueue[ttsIndex], true);
+            return;
+        }
+        autoScrollEnabled = !autoScrollEnabled;
+        manualScrollPausedUntil = 0;
+        clearTimeout(manualPauseTimer);
+        safeSet(AUTO_SCROLL_KEY, autoScrollEnabled ? '1' : '0');
+        updateFollowBtnUi();
+        if (autoScrollEnabled && ttsState === 'playing' && ttsQueue[ttsIndex]) {
+            scrollToActiveChunk(ttsQueue[ttsIndex], true);
+        }
+    });
+
     // Restore user's previously chosen reading language automatically
     const savedLang = safeGet(LANG_KEY);
     updateTtsButtons();
+    updateFollowBtnUi();
     if (savedLang && LANGS[savedLang] && savedLang !== 'en') {
         setArticleLanguage(savedLang, false);
     } else {
