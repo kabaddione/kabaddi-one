@@ -7,7 +7,7 @@ tags: [circle-kabaddi, mat-kabaddi, kabaddi-rules, blog]
 author: Gaurav | KabaddiOne Team
 read_time: "7 min"
 featured: false
-image: "images/posts/circle-vs-mat-kabaddi.jpeg"
+image: "images/posts/circle-vs-mat-kabaddi.webp"
 date: 2026-12-19
 ---
 
