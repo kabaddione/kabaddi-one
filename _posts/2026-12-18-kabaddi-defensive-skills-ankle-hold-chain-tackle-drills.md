@@ -7,7 +7,7 @@ tags: [kabaddi-skills, coaching, defense-drills, ankle-hold, blog]
 author: Gaurav | KabaddiOne Team
 read_time: "8 min"
 featured: false
-image: "images/posts/kabaddi-defensive-drills.jpeg"
+image: "images/posts/kabaddi-defensive-drills.webp"
 date: 2026-12-18
 ---
 
