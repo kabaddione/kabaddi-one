@@ -2,7 +2,7 @@
 title: "Beyond the Scoreboard: What the Commonwealth Kabaddi Championship Means for Kabaddi's Global & Olympic Push"
 excerpt: "After the Commonwealth Kabaddi Championship showcase in Ahmedabad, we break down the biggest tactical takeaways, the rise of non-Asian kabaddi nations, and what comes next for global mat kabaddi."
 category: analysis
-image: "images/posts/commonwealth-kabaddi-global-analysis.jpeg"
+image: "images/posts/commonwealth-kabaddi-global-analysis.webp"
 categories: [news, analysis, international]
 tags: [commonwealth-kabaddi, international-kabaddi, kabaddi-tactics, global-kabaddi, kabaddi-analysis]
 author: Gaurav
