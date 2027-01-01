@@ -3,7 +3,7 @@ title: "73rd Senior National Men's Kabaddi Championship 2027: Venue, Format, Top
 excerpt: "India's premier domestic mat kabaddi tournament heads to Karnataka in January 2027. Check participating powerhouses, format details, and how to follow live match scores."
 category: live-score
 categories: [live-score, kabaddi-tournament]
-tags: [senior-nationals, live-score, karnataka-kabaddi, domestic-kabaddi]
+tags: [senior-nationals, live-score, karnataka-kabaddi, domestic-kabaddi] 
 author: Gaurav | KabaddiOne Team
 read_time: "5 min"
 featured: false
