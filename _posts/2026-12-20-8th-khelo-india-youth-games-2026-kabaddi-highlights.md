@@ -3,7 +3,7 @@ title: "8th Khelo India Youth Games 2026 Kabaddi Highlights: Rising Stars Light 
 excerpt: "Recapping the standout raids, Super Tackles, and team performances from the 8th Khelo India Youth Games kabaddi competition held in Mahbubnagar, Telangana in December 2026."
 category: live-score
 categories: [live-score, news]
-tags: [khelo-india-2026, youth-kabaddi, live-score, mahbubnagar]
+tags: [khelo-india-2026, youth-kabaddi, live-score, mahbubnagar] 
 author: Gaurav | KabaddiOne Team
 read_time: "5 min"
 featured: false
