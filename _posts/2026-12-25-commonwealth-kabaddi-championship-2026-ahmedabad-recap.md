@@ -3,7 +3,7 @@ title: "Commonwealth Kabaddi Championship 2026 Review: How Ahmedabad Hosted 14 N
 excerpt: "From October 23 to 31, 2026, Ahmedabad's Veer Savarkar Sports Complex welcomed 14 nations for the inaugural Commonwealth Kabaddi Championship, showcasing kabaddi's rapid global growth."
 category: kabaddi-tournament
 categories: [kabaddi-tournament, news]
-tags: [commonwealth-kabaddi, ahmedabad, international-kabaddi, kabaddi-tournament]
+tags: [commonwealth-kabaddi, ahmedabad, international-kabaddi, kabaddi-tournament] 
 author: Gaurav | KabaddiOne Team
 read_time: "5 min"
 featured: false
