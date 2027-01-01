@@ -2,7 +2,7 @@
 title: "73rd Senior National Men's Kabaddi Championship 2027 in Mandya: Jan 3 Entry Deadline, Weight Limit, Strict Domicile Rules & Travel Guide"
 excerpt: "The 73rd Senior National Men's Kabaddi Championship kicks off in Mandya, Karnataka from January 7 to 10, 2027. With AKFI's online entry deadline closing on January 3, check mandatory eligibility, documents, and venue info."
 category: nationals
-image: "images/posts/73rd-senior-nationals-mandya-2027.jpeg"
+image: "images/posts/73rd-senior-nationals-mandya-2027.webp"
 categories: [news, nationals, tournaments]
 tags: [senior-nationals-2027, mandya-kabaddi, akfi-rules, karnataka-kabaddi, kabaddi-trials]
 author: Gaurav
