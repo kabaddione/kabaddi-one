@@ -7,7 +7,7 @@ tags: [pro-kabaddi, pkl-winners, kabaddi-history, patna-pirates, dabang-delhi]
 author: Gaurav | KabaddiOne Team
 read_time: "7 min"
 featured: false
-image: "images/posts/pkl-all-time-champions.jpeg"
+image: "images/posts/pkl-all-time-champions.webp"
 date: 2026-12-22
 ---
 
