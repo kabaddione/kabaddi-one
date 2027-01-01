@@ -5,7 +5,7 @@ category: videos
 youtube_id: "jul1W5n8QZI"
 video_duration: "Video"
 video_credit: "Official Video via Pro Kabaddi League"
-image: "images/posts/video-naveen-super-raid-cwkc-2026.png"
+image: "images/posts/video-naveen-super-raid-cwkc-2026.webp"
 categories: [videos, news, international]
 tags: [kabaddi-videos, naveen-kumar, super-raid, cwkc-2026, commonwealth-kabaddi, highlights]
 author: Gaurav
