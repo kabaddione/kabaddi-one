@@ -2,7 +2,7 @@
 title: "Gujarat Kabaddi League Season 1 Recap: Gandhinagar Garudas Crush Bhavnagar Bulls 49–18 to Lift Inaugural Crown; Mitesh Prajapati Named MVP"
 excerpt: "Gandhinagar Garudas inflicted four All Outs to beat Bhavnagar Bulls 49–18 in Vadodara and win Gujarat Kabaddi League Season 1. Check full GKL final highlights, top raiders, top defenders, and playoff standings."
 category: news
-image: "images/posts/gkl-season-1-champions-gandhinagar-garudas.jpeg"
+image: "images/posts/gkl-season-1-champions-gandhinagar-garudas.webp"
 categories: [news, featured, tournaments]
 tags: [gujarat-kabaddi-league, gkl-2026, gandhinagar-garudas, bhavnagar-bulls, mitesh-prajapati, jethu-rajput]
 author: Gaurav
