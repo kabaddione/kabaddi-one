@@ -128,10 +128,11 @@ jobs:
             const fileSlug = match ? match[2] : file.replace(/\.(md|markdown)$/i, '');
 
             const slug = String(data.slug || fileSlug).trim();
-            const dt = data.date
+            const rawDt = data.date
               ? new Date(data.date)
               : (fileDateStr ? new Date(fileDateStr + 'T00:00:00Z') : new Date());
-            const timestamp = isNaN(dt.getTime()) ? Date.now() : dt.getTime();
+            const dt = isNaN(rawDt.getTime()) ? new Date() : rawDt;
+            const timestamp = dt.getTime();
 
             const catList = toStringArray(data.categories);
             const tagList = toStringArray(data.tags);
@@ -143,7 +144,20 @@ jobs:
               ? decodeEntities(data.excerpt)
               : (data.description ? decodeEntities(data.description) : stripHtml(contentHtml));
             const description = rawDesc.length > 220 ? rawDesc.slice(0, 217).trim() + '...' : rawDesc;
-            const url = data.permalink ? String(data.permalink) : `/news/${slug}/`;
+
+            // Match Jekyll's dated URL structure (/news/YYYY/MM/DD/slug.html) without timezone day-shift
+            const urlDateParts = fileDateStr
+              ? fileDateStr.split('-')
+              : [
+                  String(dt.getUTCFullYear()),
+                  String(dt.getUTCMonth() + 1).padStart(2, '0'),
+                  String(dt.getUTCDate()).padStart(2, '0')
+                ];
+            const url = data.permalink
+              ? (String(data.permalink).startsWith('/') || /^https?:\/\//i.test(String(data.permalink))
+                  ? String(data.permalink).trim()
+                  : `/${String(data.permalink).trim()}`)
+              : `/news/${urlDateParts[0]}/${urlDateParts[1]}/${urlDateParts[2]}/${slug}.html`;
 
             const youtubeId = extractYouTubeId(data.youtube_id || data.youtubeId);
             const videoDuration = String(data.video_duration || data.videoDuration || '').trim();
