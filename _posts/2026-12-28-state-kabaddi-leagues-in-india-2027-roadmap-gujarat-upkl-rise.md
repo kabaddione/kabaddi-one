@@ -2,7 +2,7 @@
 title: "State Kabaddi Leagues in India 2027: How Regional Franchise Tournaments Are Shaping the Future of PKL"
 excerpt: "From Uttar Pradesh Kabaddi League (UPKL) and Yuva Kabaddi Series to Gujarat's growing franchise circuit, explore how state kabaddi leagues are building India's next generation of mat kabaddi stars in 2027."
 category: news
-image: "images/posts/state-kabaddi-leagues-india-2027.jpeg"
+image: "images/posts/state-kabaddi-leagues-india-2027.webp"
 categories: [news, featured, tournaments]
 tags: [state-kabaddi-leagues, upkl, gujarat-kabaddi-league, yuva-kabaddi-series, kabaddi-2027, kabaddi-news]
 author: Gaurav
