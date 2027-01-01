@@ -7,7 +7,7 @@ tags: [senior-nationals, live-score, karnataka-kabaddi, domestic-kabaddi]
 author: Gaurav | KabaddiOne Team
 read_time: "5 min"
 featured: false
-image: "images/posts/senior-nationals-kabaddi-2027.jpeg"
+image: "images/posts/senior-nationals-kabaddi-2027.webp"
 date: 2026-12-21
 ---
 
