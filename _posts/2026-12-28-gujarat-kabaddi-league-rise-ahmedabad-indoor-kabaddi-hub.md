@@ -2,7 +2,7 @@
 title: "Gujarat Kabaddi League & Ahmedabad's Rise: How Gujarat Became One of India's Premier Indoor Kabaddi Hubs"
 excerpt: "From hosting international mat kabaddi events in Ahmedabad to nurturing local franchise talent through the Gujarat Kabaddi League ecosystem, discover how Gujarat transformed into a modern kabaddi powerhouse."
 category: news
-image: "images/posts/gujarat-kabaddi-hub.jpeg"
+image: "images/posts/gujarat-kabaddi-hub.webp"
 categories: [news, analysis]
 tags: [gujarat-kabaddi-league, ahmedabad-kabaddi, gujarat-giants, indian-kabaddi, state-leagues]
 author: Gaurav
