@@ -7,7 +7,7 @@ tags: [sub-junior-nationals, girls-kabaddi, bokaro-kabaddi, domestic-kabaddi, fe
 author: KabaddiOne Team
 read_time: "7 min"
 featured: true
-image: "images/posts/36th-sub-junior-girls-national-kabaddi-championship-bokaro-2026.jpeg"
+image: "images/posts/36th-sub-junior-girls-national-kabaddi-championship-bokaro-2026.webp"
 date: 2026-12-24
 ---
 
