@@ -7,7 +7,7 @@ tags: [asian-games-2026, indian-kabaddi-team, gold-medal, kabaddi-tournament]
 author: KabaddiOne Team
 read_time: "6 min"
 featured: false
-image: "images/posts/asian-games-2026-kabaddi-gold.avif"
+image: "images/posts/asian-games-2026-kabaddi-gold.webp"
 date: 2026-12-26
 ---
 
