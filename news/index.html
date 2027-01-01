@@ -450,9 +450,36 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
     }
+    .search-wrap input {
+        padding-right: 46px;
+    }
     .search-wrap input:focus {
         border-color: var(--neon-cyan);
         box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.12);
+    }
+    .search-clear-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition-fast);
+    }
+    .search-clear-btn.visible { display: inline-flex; }
+    .search-clear-btn:hover {
+        background: rgba(0, 255, 255, 0.18);
+        border-color: var(--neon-cyan);
+        color: var(--neon-cyan);
     }
 
     /* Responsive Breakpoints */
@@ -969,6 +996,244 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         .video-card { flex: 0 0 280px; }
     }
 
+    /* =========================================================
+       📋 LATEST NEWS & SEARCH LIST VIEW + 20/PAGE PAGINATION
+       ========================================================= */
+    .feed-view-section { display: none; }
+    .feed-view-section.is-active { display: block; }
+
+    .feed-head-meta {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .feed-reset-btn {
+        padding: 6px 14px;
+        border-radius: 50px;
+        background: rgba(0, 255, 255, 0.1);
+        border: 1px solid rgba(0, 255, 255, 0.32);
+        color: var(--neon-cyan);
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition-fast);
+    }
+    .feed-reset-btn:hover {
+        background: var(--neon-gradient);
+        color: #2b0038;
+        border-color: transparent;
+    }
+
+    .list-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .list-card {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        text-decoration: none;
+        color: inherit;
+        transition: var(--transition-smooth);
+    }
+    .list-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--neon-cyan);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+    .list-thumb {
+        position: relative;
+        min-height: 158px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .list-thumb > i {
+        font-size: 2.6rem;
+        color: rgba(255, 255, 255, 0.88);
+        z-index: 2;
+    }
+    .list-thumb .yt-card-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.45s ease;
+    }
+    .list-card:hover .list-thumb .yt-card-img { transform: scale(1.05); }
+    .list-thumb .list-cat-pill {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 3;
+        padding: 4px 11px;
+        border-radius: 50px;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(0, 255, 255, 0.32);
+        color: var(--neon-cyan);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+    }
+    .list-body {
+        padding: 18px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+    }
+    .list-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+    }
+    .list-meta span { display: inline-flex; align-items: center; gap: 5px; }
+    .list-meta i { color: var(--neon-cyan); font-size: 0.72rem; }
+    .list-title {
+        font-family: var(--font-heading);
+        font-size: 1.14rem;
+        font-weight: 800;
+        line-height: 1.32;
+        color: #fff;
+        transition: var(--transition-fast);
+        margin: 0;
+    }
+    .list-card:hover .list-title { color: var(--neon-cyan); }
+    .list-excerpt {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin: 0;
+    }
+    .list-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 10px;
+        margin-top: 4px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.78rem;
+    }
+    .list-author { color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px; }
+    .list-cta { color: var(--neon-cyan); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+    .list-card:hover .list-cta i { transform: translateX(4px); transition: transform 0.2s ease; }
+
+    /* Professional Page Navigator */
+    .pager-wrap {
+        margin-top: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+    .pager-info {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+    .pager-nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .pager-btn {
+        min-width: 40px;
+        height: 40px;
+        padding: 0 13px;
+        border-radius: 12px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        color: var(--text-secondary);
+        font-family: var(--font-heading);
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: var(--transition-fast);
+    }
+    .pager-btn:hover:not(:disabled) {
+        border-color: var(--neon-cyan);
+        color: var(--neon-cyan);
+        background: rgba(0, 255, 255, 0.08);
+    }
+    .pager-btn.active {
+        background: var(--neon-gradient);
+        color: #2b0038;
+        border-color: transparent;
+        font-weight: 900;
+        box-shadow: 0 4px 16px rgba(57, 255, 20, 0.32);
+    }
+    .pager-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+    .pager-ellipsis {
+        color: var(--text-muted);
+        padding: 0 4px;
+        font-weight: 700;
+        user-select: none;
+    }
+
+    /* Horizontal Lazy-Load Sentinel Card */
+    .scroll-lazy-sentinel {
+        flex: 0 0 110px;
+        min-height: 240px;
+        border-radius: var(--radius-md);
+        border: 1px dashed rgba(0, 255, 255, 0.28);
+        background: rgba(0, 255, 255, 0.04);
+        color: var(--neon-cyan);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-align: center;
+        padding: 12px;
+        cursor: pointer;
+        transition: var(--transition-fast);
+    }
+    .scroll-lazy-sentinel:hover {
+        background: rgba(0, 255, 255, 0.1);
+        border-color: var(--neon-cyan);
+    }
+    .scroll-lazy-sentinel i { font-size: 1.2rem; }
+
+    @media (max-width: 720px) {
+        .list-card { grid-template-columns: 1fr; }
+        .list-thumb { min-height: 175px; }
+        .list-body { padding: 15px 16px; }
+        .list-title { font-size: 1.02rem; }
+        .pager-btn { min-width: 36px; height: 36px; padding: 0 10px; font-size: 0.8rem; }
+    }
+
     .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);width:100%}
     .empty-state i{font-size:3rem;margin-bottom:16px;opacity:0.5}
     .empty-state h3{font-size:1.3rem;margin-bottom:8px;color:var(--text-secondary)}
@@ -1116,11 +1381,14 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
     </div>
 </section>
 
-<!-- COMPACT SEARCH BAR (keeps existing search working) -->
+<!-- COMPACT SEARCH BAR (searches ALL articles across the entire site) -->
 <div class="news-search-strip">
     <div class="search-wrap">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="searchInput" placeholder="Search news, live-score, articles, tutorials, teams...">
+        <input type="text" id="searchInput" placeholder="Search all news, live-score, articles, tutorials, teams..." autocomplete="off">
+        <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
     </div>
 </div>
 
@@ -1128,6 +1396,7 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
 <div class="filter-bar">
     <div class="filter-bar-inner" id="filterBar">
         <button class="filter-pill active" data-filter="all"><i class="fa-solid fa-layer-group"></i> All</button>
+        <button class="filter-pill" data-filter="latest"><i class="fa-solid fa-clock-rotate-left"></i> Latest News</button>
         {% for category in site.data.categories %}
             {% unless category.slug == "featured" %}
                 <button class="filter-pill" data-filter="{{ category.slug }}">
@@ -1137,6 +1406,33 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         {% endfor %}
     </div>
 </div>
+
+<!-- 📋 LATEST NEWS LIST VIEW (All Articles, Descending, 20 Per Page) -->
+<section class="section feed-view-section" id="latestListSection" aria-label="Latest Kabaddi News Archive">
+    <div class="container">
+        <div class="row-head">
+            <h2><i class="fa-solid fa-clock-rotate-left"></i> Latest News</h2>
+            <span class="feed-head-meta" id="latestCountMeta"></span>
+        </div>
+        <div class="list-feed" id="latestListFeed"></div>
+        <div class="pager-wrap" id="latestPagerWrap"></div>
+    </div>
+</section>
+
+<!-- 🔍 SMART GLOBAL SEARCH RESULTS (Searches ALL Posts, 20 Per Page) -->
+<section class="section feed-view-section" id="searchResultsSection" aria-label="Search Results">
+    <div class="container">
+        <div class="row-head">
+            <h2><i class="fa-solid fa-magnifying-glass"></i> <span id="searchResultsHeading">Search Results</span></h2>
+            <span class="feed-head-meta">
+                <span id="searchCountMeta"></span>
+                <button type="button" class="feed-reset-btn" id="clearSearchBannerBtn">Clear Search</button>
+            </span>
+        </div>
+        <div class="list-feed" id="searchResultsFeed"></div>
+        <div class="pager-wrap" id="searchPagerWrap"></div>
+    </div>
+</section>
 
 <!-- FEATURED SECTION -->
 {% assign featured_posts = site.posts | where: "featured", true %}
@@ -1217,7 +1513,7 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
 
 {% for key_group in ordered_keys %}
     {% if key_group == "videos" %}
-        <!-- 🎬 DEDICATED VIDEOS SECTION -->
+        <!-- 🎬 DEDICATED VIDEOS SECTION (Initial 8 + Horizontal Lazy Load) -->
         {% assign video_posts = "" | split: "" %}
         {% for p in site.posts %}
             {% assign p_yt_check = p.youtube_id | default: '' | strip %}
@@ -1231,8 +1527,13 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                 <div class="row-head video-section-head">
                     <h2><i class="fa-solid fa-circle-play"></i> Videos</h2>
                 </div>
-                <div class="scroll-row">
-                    {% for post in video_posts limit: 15 %}
+                <div class="scroll-row"
+                     data-lazy-cat="videos"
+                     data-cat-label="Video"
+                     data-cat-icon="fa-circle-play"
+                     data-cat-gradient="linear-gradient(135deg,#2b0038,#131629,#007979)"
+                     data-total="{{ video_posts.size }}">
+                    {% for post in video_posts limit: 8 %}
                         {% assign v_img = post.image | default: '' | strip %}
                         <article class="video-card" data-cat="videos">
                             <a href="{{ post.url | relative_url }}" class="card-link">
@@ -1266,6 +1567,12 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                             </a>
                         </article>
                     {% endfor %}
+                    {% if video_posts.size > 8 %}
+                        <div class="scroll-lazy-sentinel" role="button" tabindex="0" aria-label="Load more videos">
+                            <i class="fa-solid fa-angles-right"></i>
+                            <span>Load More</span>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </section>
@@ -1291,8 +1598,13 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                             <div class="row-head">
                                 <h2><i class="fa-solid {{ category.icon }}"></i> {{ category.label }}</h2>
                             </div>
-                            <div class="scroll-row">
-                                {% for post in cat_posts limit: 15 %}
+                            <div class="scroll-row"
+                                 data-lazy-cat="{{ category.slug }}"
+                                 data-cat-label="{{ category.label | escape }}"
+                                 data-cat-icon="{{ category.icon | escape }}"
+                                 data-cat-gradient="{{ category.gradient | escape }}"
+                                 data-total="{{ cat_posts.size }}">
+                                {% for post in cat_posts limit: 8 %}
                                 {% assign c_yt = post.youtube_id | default: '' | strip %}
                                 {% assign c_img = post.image | default: '' | strip %}
                                 <article class="news-card" data-cat="{{ post.category }}">
@@ -1328,6 +1640,12 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                                     </a>
                                 </article>
                                 {% endfor %}
+                                {% if cat_posts.size > 8 %}
+                                    <div class="scroll-lazy-sentinel" role="button" tabindex="0" aria-label="Load more {{ category.label }} articles">
+                                        <i class="fa-solid fa-angles-right"></i>
+                                        <span>Load More</span>
+                                    </div>
+                                {% endif %}
                             </div>
                         </div>
                     </section>
@@ -1348,8 +1666,13 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                 <div class="row-head">
                     <h2><i class="fa-solid {{ category.icon }}"></i> {{ category.label }}</h2>
                 </div>
-                <div class="scroll-row">
-                    {% for post in cat_posts limit: 15 %}
+                <div class="scroll-row"
+                     data-lazy-cat="{{ category.slug }}"
+                     data-cat-label="{{ category.label | escape }}"
+                     data-cat-icon="{{ category.icon | escape }}"
+                     data-cat-gradient="{{ category.gradient | escape }}"
+                     data-total="{{ cat_posts.size }}">
+                    {% for post in cat_posts limit: 8 %}
                     {% assign c_yt = post.youtube_id | default: '' | strip %}
                     {% assign c_img = post.image | default: '' | strip %}
                     <article class="news-card" data-cat="{{ post.category }}">
@@ -1385,6 +1708,12 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
                         </a>
                     </article>
                     {% endfor %}
+                    {% if cat_posts.size > 8 %}
+                        <div class="scroll-lazy-sentinel" role="button" tabindex="0" aria-label="Load more {{ category.label }} articles">
+                            <i class="fa-solid fa-angles-right"></i>
+                            <span>Load More</span>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </section>
@@ -1405,48 +1734,452 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
     </section>
 </div>
 
+<!-- 📦 FULL SITE ARTICLES INDEX (Jekyll 3.10-safe, descending newest-first) -->
+<script type="application/json" id="allPostsIndex">
+[
+{% for post in site.posts %}
+  {% assign p_cat_obj = site.data.categories | where: "slug", post.category | first %}
+  {% assign p_img_raw = post.image | default: '' | strip %}
+  {% assign p_yt_raw = post.youtube_id | default: '' | strip %}
+  {% assign p_excerpt_clean = post.excerpt | strip_html | strip_newlines | truncate: 155 %}
+  {
+    "slug": {{ post.slug | default: '' | jsonify | replace: '</', '<\/' }},
+    "title": {{ post.title | default: '' | jsonify | replace: '</', '<\/' }},
+    "url": {{ post.url | relative_url | jsonify | replace: '</', '<\/' }},
+    "date": {{ post.date | date: "%b %d, %Y" | jsonify }},
+    "readTime": {{ post.read_time | default: "5 min" | jsonify }},
+    "author": {{ post.author | default: "KabaddiOne Team" | jsonify | replace: '</', '<\/' }},
+    "excerpt": {{ p_excerpt_clean | jsonify | replace: '</', '<\/' }},
+    "category": {{ post.category | default: "news" | jsonify }},
+    "catLabel": {{ p_cat_obj.label | default: post.category | default: "News" | jsonify }},
+    "catIcon": {{ p_cat_obj.icon | default: "fa-newspaper" | jsonify }},
+    "catGradient": {{ p_cat_obj.gradient | default: "linear-gradient(135deg,#2b0038,#131629,#0a2b3c)" | jsonify }},
+    "categories": {{ post.categories | jsonify }},
+    "tags": {{ post.tags | jsonify }},
+    "image": {% if p_img_raw != '' %}{{ p_img_raw | relative_url | jsonify | replace: '</', '<\/' }}{% else %}""{% endif %},
+    "youtubeId": {{ p_yt_raw | jsonify }},
+    "videoDuration": {{ post.video_duration | default: '' | strip | jsonify }}
+  }{% unless forloop.last %},{% endunless %}
+{% endfor %}
+]
+</script>
+
 <script>
-    /* =========================================================
-       CLIENT-SIDE FILTER + SEARCH
-       (Jekyll renders all posts server-side; this just hides/shows)
-       ========================================================= */
-    const filterPills = document.querySelectorAll('.filter-pill');
-    const searchInput = document.getElementById('searchInput');
-    const sections = document.querySelectorAll('[data-category-section]');
-    const emptyState = document.getElementById('emptyState');
+/* =========================================================
+   🚀 SMART NEWS ENGINE:
+   ✓ Latest News Tab (All Articles, List View, 20/page Pagination)
+   ✓ Horizontal Lazy Loading on Every Section (8 per batch till end)
+   ✓ Smart Full-Archive Search (Multi-word across ALL articles)
+   ========================================================= */
+(function () {
+    'use strict';
+
+    const PAGE_SIZE  = 20;
+    const LAZY_BATCH = 8;
+
+    let ALL_POSTS = [];
+    try {
+        const rawJson = document.getElementById('allPostsIndex');
+        if (rawJson && rawJson.textContent) {
+            ALL_POSTS = JSON.parse(rawJson.textContent);
+        }
+    } catch (e) {
+        console.error('[NewsEngine] Failed to parse allPostsIndex:', e);
+    }
+
+    // Pre-build lowercase search text per post for instant multi-word search
+    ALL_POSTS.forEach(p => {
+        const cats = Array.isArray(p.categories) ? p.categories.join(' ') : '';
+        const tags = Array.isArray(p.tags) ? p.tags.join(' ') : '';
+        p._catsLower = (Array.isArray(p.categories) ? p.categories : []).map(c => String(c).toLowerCase());
+        if (p.category) p._catsLower.push(String(p.category).toLowerCase());
+        p._searchBlob = [p.title, p.excerpt, p.author, p.catLabel, p.category, cats, tags, p.date, p.slug]
+            .join(' ')
+            .toLowerCase();
+    });
+
+    const filterPills          = document.querySelectorAll('.filter-pill');
+    const searchInput          = document.getElementById('searchInput');
+    const searchClearBtn       = document.getElementById('searchClearBtn');
+    const clearSearchBannerBtn = document.getElementById('clearSearchBannerBtn');
+    const categorySections     = document.querySelectorAll('[data-category-section]');
+    const emptyState           = document.getElementById('emptyState');
+
+    const latestSection        = document.getElementById('latestListSection');
+    const latestFeed           = document.getElementById('latestListFeed');
+    const latestPager          = document.getElementById('latestPagerWrap');
+    const latestCountMeta      = document.getElementById('latestCountMeta');
+
+    const searchSection        = document.getElementById('searchResultsSection');
+    const searchFeed           = document.getElementById('searchResultsFeed');
+    const searchPager          = document.getElementById('searchPagerWrap');
+    const searchCountMeta      = document.getElementById('searchCountMeta');
+    const searchHeading        = document.getElementById('searchResultsHeading');
 
     let activeFilter = 'all';
-    let searchQuery = '';
+    let searchQuery  = '';
+    let latestPage   = 1;
+    let searchPage   = 1;
 
-    function applyFilters() {
-        let anyVisible = false;
+    function esc(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
 
-        sections.forEach(section => {
-            const cat = section.dataset.categorySection;
-            const matchesFilter = activeFilter === 'all' || activeFilter === cat;
+    function postMatchesCategory(p, slug) {
+        if (!slug || slug === 'all' || slug === 'latest') return true;
+        if (slug === 'videos') return Boolean(p.youtubeId && p.youtubeId.trim());
+        return p._catsLower.includes(slug.toLowerCase());
+    }
 
-            if (!matchesFilter) {
-                section.style.display = 'none';
+    function refreshViews(container) {
+        if (typeof window.observeArticleViews === 'function') {
+            window.observeArticleViews(container);
+        }
+    }
+
+    /* ---------- LIST VIEW CARD TEMPLATE (Latest News & Search Results) ---------- */
+    function renderListCardHtml(p) {
+        const isVideo = Boolean(p.youtubeId && p.youtubeId.trim());
+        const thumbImg = p.image
+            ? `<img class="yt-card-img" src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" onerror="this.style.display='none';">`
+            : '';
+        const centerOverlay = isVideo
+            ? `<span class="video-play-circle" style="width:48px;height:48px;font-size:1.05rem;"><i class="fa-solid fa-play"></i></span>`
+            : (!p.image ? `<i class="fa-solid ${esc(p.catIcon)}"></i>` : '');
+        const durationBadge = (isVideo && p.videoDuration)
+            ? `<span class="video-duration-tag">${esc(p.videoDuration)}</span>`
+            : '';
+        const ctaHtml = isVideo
+            ? `<span class="list-cta">Watch Video <i class="fa-solid fa-circle-play"></i></span>`
+            : `<span class="list-cta">Read Article <i class="fa-solid fa-arrow-right"></i></span>`;
+
+        return `
+            <a href="${esc(p.url)}" class="list-card">
+                <div class="list-thumb" style="background: ${esc(p.catGradient)};">
+                    ${thumbImg}
+                    ${centerOverlay}
+                    <span class="list-cat-pill">${esc(p.catLabel)}</span>
+                    ${durationBadge}
+                </div>
+                <div class="list-body">
+                    <div>
+                        <div class="list-meta">
+                            <span><i class="fa-regular fa-calendar"></i> ${esc(p.date)}</span>
+                            <span><i class="fa-regular fa-clock"></i> ${esc(p.readTime)}</span>
+                            <span><i class="fa-regular fa-eye"></i> <span data-view-slug="${esc(p.slug)}">—</span></span>
+                        </div>
+                        <h3 class="list-title">${esc(p.title)}</h3>
+                        <p class="list-excerpt">${esc(p.excerpt)}</p>
+                    </div>
+                    <div class="list-footer">
+                        <span class="list-author"><i class="fa-regular fa-user"></i> ${esc(p.author)}</span>
+                        ${ctaHtml}
+                    </div>
+                </div>
+            </a>
+        `;
+    }
+
+    /* ---------- PROFESSIONAL PAGINATION BAR (20 PER PAGE) ---------- */
+    function buildPageTokens(current, total) {
+        if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+        const pages = [1];
+        if (current > 3) pages.push('…');
+        const start = Math.max(2, current - 1);
+        const end   = Math.min(total - 1, current + 1);
+        for (let i = start; i <= end; i++) pages.push(i);
+        if (current < total - 2) pages.push('…');
+        pages.push(total);
+        return pages;
+    }
+
+    function renderPager(wrapEl, currentPage, totalItems, onPageChange) {
+        const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+        const startIdx   = (currentPage - 1) * PAGE_SIZE + 1;
+        const endIdx     = Math.min(totalItems, currentPage * PAGE_SIZE);
+
+        if (totalItems === 0) {
+            wrapEl.innerHTML = '';
+            return;
+        }
+
+        let navHtml = '';
+        if (totalPages > 1) {
+            const tokens = buildPageTokens(currentPage, totalPages);
+            navHtml = `
+                <nav class="pager-nav" aria-label="Pagination">
+                    <button type="button" class="pager-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>
+                        <i class="fa-solid fa-chevron-left"></i> Prev
+                    </button>
+                    ${tokens.map(tok => tok === '…'
+                        ? `<span class="pager-ellipsis">…</span>`
+                        : `<button type="button" class="pager-btn${tok === currentPage ? ' active' : ''}" data-page="${tok}" aria-current="${tok === currentPage ? 'page' : 'false'}">${tok}</button>`
+                    ).join('')}
+                    <button type="button" class="pager-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''}>
+                        Next <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </nav>
+            `;
+        }
+
+        wrapEl.innerHTML = `
+            <div class="pager-info">Showing ${startIdx}–${endIdx} of ${totalItems} articles · Page ${currentPage} of ${totalPages}</div>
+            ${navHtml}
+        `;
+
+        wrapEl.querySelectorAll('button[data-page]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = parseInt(btn.dataset.page, 10);
+                if (!isNaN(target) && target >= 1 && target <= totalPages && target !== currentPage) {
+                    onPageChange(target);
+                }
+            });
+        });
+    }
+
+    function scrollToSectionTop(el) {
+        if (!el) return;
+        const y = el.getBoundingClientRect().top + window.scrollY - 92;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+
+    /* ---------- RENDER LATEST NEWS TAB (ALL POSTS, 20/PAGE) ---------- */
+    function renderLatestNewsPage(page, shouldScroll) {
+        const total = ALL_POSTS.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        latestPage = Math.min(Math.max(1, page), totalPages);
+
+        const slice = ALL_POSTS.slice((latestPage - 1) * PAGE_SIZE, latestPage * PAGE_SIZE);
+        latestCountMeta.textContent = `${total} Total Articles`;
+        latestFeed.innerHTML = slice.map(renderListCardHtml).join('');
+        refreshViews(latestFeed);
+
+        renderPager(latestPager, latestPage, total, (nextPage) => {
+            renderLatestNewsPage(nextPage, true);
+        });
+
+        if (shouldScroll) scrollToSectionTop(latestSection);
+    }
+
+    /* ---------- RENDER SMART GLOBAL SEARCH (ALL POSTS, 20/PAGE) ---------- */
+    function renderSearchResults(page, shouldScroll) {
+        const terms = searchQuery.split(/\s+/).filter(Boolean);
+        const scopedToCat = (activeFilter !== 'all' && activeFilter !== 'latest');
+        const matches = ALL_POSTS.filter(p => {
+            if (scopedToCat && !postMatchesCategory(p, activeFilter)) return false;
+            return terms.every(t => p._searchBlob.includes(t));
+        });
+
+        if (matches.length === 0) {
+            searchSection.classList.remove('is-active');
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+        searchSection.classList.add('is-active');
+
+        const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+        searchPage = Math.min(Math.max(1, page), totalPages);
+
+        const activePill = document.querySelector('.filter-pill.active');
+        const scopeLabel = scopedToCat && activePill ? ` in ${activePill.textContent.trim()}` : '';
+        searchHeading.textContent = `Search Results for "${searchInput.value.trim()}"${scopeLabel}`;
+        searchCountMeta.textContent = `${matches.length} ${matches.length === 1 ? 'article' : 'articles'} found`;
+
+        const slice = matches.slice((searchPage - 1) * PAGE_SIZE, searchPage * PAGE_SIZE);
+        searchFeed.innerHTML = slice.map(renderListCardHtml).join('');
+        refreshViews(searchFeed);
+
+        renderPager(searchPager, searchPage, matches.length, (nextPage) => {
+            renderSearchResults(nextPage, true);
+        });
+
+        if (shouldScroll) scrollToSectionTop(searchSection);
+    }
+
+    /* ---------- HORIZONTAL LAZY LOADER FOR EVERY CATEGORY ROW ---------- */
+    function renderHorizontalCardHtml(p, meta) {
+        if (meta.slug === 'videos') {
+            const imgTag = p.image
+                ? `<img class="yt-card-img" src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" onerror="this.style.display='none';">`
+                : '';
+            const durTag = p.videoDuration
+                ? `<span class="video-duration-tag">${esc(p.videoDuration)}</span>`
+                : '';
+            return `
+                <article class="video-card" data-cat="videos">
+                    <a href="${esc(p.url)}" class="card-link">
+                        <div class="video-thumb">
+                            ${imgTag}
+                            <span class="video-badge-tag"><i class="fa-solid fa-video"></i> Video</span>
+                            <span class="video-play-circle"><i class="fa-solid fa-play"></i></span>
+                            ${durTag}
+                        </div>
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <span><i class="fa-regular fa-calendar"></i> ${esc(p.date)}</span>
+                                <span><i class="fa-regular fa-clock"></i> ${esc(p.readTime)}</span>
+                                <span><i class="fa-regular fa-eye"></i> <span data-view-slug="${esc(p.slug)}">—</span></span>
+                            </div>
+                            <h3>${esc(p.title)}</h3>
+                            <p class="card-excerpt">${esc(p.excerpt)}</p>
+                            <div class="card-footer">
+                                <span class="card-author"><i class="fa-regular fa-user"></i> ${esc(p.author)}</span>
+                                <span class="card-watch-cta">Watch <i class="fa-solid fa-circle-play"></i></span>
+                            </div>
+                        </div>
+                    </a>
+                </article>
+            `;
+        }
+
+        const isVideo = Boolean(p.youtubeId && p.youtubeId.trim());
+        const imgTag = p.image
+            ? `<img class="yt-card-img" src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" onerror="this.style.display='none';">`
+            : '';
+        const centerEl = isVideo
+            ? `<span class="video-play-circle"><i class="fa-solid fa-play"></i></span>`
+            : (!p.image ? `<i class="fa-solid ${esc(meta.icon)}"></i>` : '');
+
+        return `
+            <article class="news-card" data-cat="${esc(p.category)}">
+                <a href="${esc(p.url)}" class="card-link">
+                    <div class="card-image" style="background: ${esc(meta.gradient)}; overflow: hidden;">
+                        ${imgTag}
+                        ${centerEl}
+                        <span class="card-category" style="z-index:3;">${esc(meta.label)}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span><i class="fa-regular fa-calendar"></i> ${esc(p.date)}</span>
+                            <span><i class="fa-regular fa-clock"></i> ${esc(p.readTime)}</span>
+                            <span><i class="fa-regular fa-eye"></i> <span data-view-slug="${esc(p.slug)}">—</span></span>
+                        </div>
+                        <h3>${esc(p.title)}</h3>
+                        <p class="card-excerpt">${esc(p.excerpt)}</p>
+                        <div class="card-footer">
+                            <span class="card-author"><i class="fa-regular fa-user"></i> ${esc(p.author)}</span>
+                            <span class="card-read-more">Read <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+        `;
+    }
+
+    function initHorizontalLazyRows() {
+        document.querySelectorAll('.scroll-row[data-lazy-cat]').forEach(row => {
+            const slug = row.dataset.lazyCat;
+            const sentinel = row.querySelector('.scroll-lazy-sentinel');
+            if (!slug || !sentinel) return;
+
+            const meta = {
+                slug,
+                label: row.dataset.catLabel || slug,
+                icon: row.dataset.catIcon || 'fa-newspaper',
+                gradient: row.dataset.catGradient || 'linear-gradient(135deg,#2b0038,#131629,#0a2b3c)'
+            };
+
+            const existingUrls = new Set(
+                Array.from(row.querySelectorAll('a.card-link')).map(a => a.getAttribute('href'))
+            );
+            const remaining = ALL_POSTS.filter(p => postMatchesCategory(p, slug) && !existingUrls.has(p.url));
+
+            if (remaining.length === 0) {
+                sentinel.remove();
                 return;
             }
 
-            // Filter cards within the section by search
-            let visibleCards = 0;
-            section.querySelectorAll('.news-card, .video-card, .featured-main, .featured-small').forEach(card => {
-                const text = card.textContent.toLowerCase();
-                const matchesSearch = !searchQuery || text.includes(searchQuery);
-                card.style.display = matchesSearch ? '' : 'none';
-                if (matchesSearch) visibleCards++;
-            });
+            let cursor = 0;
+            let loading = false;
 
-            if (visibleCards > 0) {
-                section.style.display = '';
-                anyVisible = true;
-            } else {
-                section.style.display = 'none';
+            function appendNextBatch() {
+                if (loading || cursor >= remaining.length) return;
+                loading = true;
+
+                const batch = remaining.slice(cursor, cursor + LAZY_BATCH);
+                cursor += batch.length;
+
+                const html = batch.map(p => renderHorizontalCardHtml(p, meta)).join('');
+                sentinel.insertAdjacentHTML('beforebegin', html);
+                refreshViews(row);
+
+                if (cursor >= remaining.length) {
+                    sentinel.remove();
+                } else {
+                    const left = remaining.length - cursor;
+                    const labelEl = sentinel.querySelector('span');
+                    if (labelEl) labelEl.textContent = `+${left} More`;
+                }
+                loading = false;
             }
-        });
 
+            // Show remaining count on the sentinel
+            const initLabel = sentinel.querySelector('span');
+            if (initLabel) initLabel.textContent = `+${remaining.length} More`;
+
+            // 1. Trigger automatically when user scrolls horizontally near the right end
+            row.addEventListener('scroll', () => {
+                if (cursor >= remaining.length) return;
+                const distFromEnd = row.scrollWidth - (row.scrollLeft + row.clientWidth);
+                if (distFromEnd < 380) appendNextBatch();
+            }, { passive: true });
+
+            // 2. Also observe sentinel inside the horizontal scroll container
+            if ('IntersectionObserver' in window) {
+                const hObserver = new IntersectionObserver(entries => {
+                    if (entries.some(e => e.isIntersecting)) appendNextBatch();
+                }, { root: row, rootMargin: '0px 300px 0px 0px' });
+                hObserver.observe(sentinel);
+            }
+
+            // 3. Allow direct click/tap on the sentinel card as well
+            sentinel.addEventListener('click', appendNextBatch);
+            sentinel.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    appendNextBatch();
+                }
+            });
+        });
+    }
+
+    /* ---------- MASTER VIEW CONTROLLER ---------- */
+    function applyViewState() {
+        searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
+
+        // Mode 1: Active Search -> Search ALL articles
+        if (searchQuery.length > 0) {
+            categorySections.forEach(s => { s.style.display = 'none'; });
+            latestSection.classList.remove('is-active');
+            renderSearchResults(1, false);
+            return;
+        }
+
+        // No active search -> hide search results & empty state
+        searchSection.classList.remove('is-active');
+        emptyState.style.display = 'none';
+
+        // Mode 2: Latest News Tab -> List View (20 per page)
+        if (activeFilter === 'latest') {
+            categorySections.forEach(s => { s.style.display = 'none'; });
+            latestSection.classList.add('is-active');
+            renderLatestNewsPage(latestPage, false);
+            return;
+        }
+
+        // Mode 3: All or Specific Category Tab -> Horizontal Lazy Sections
+        latestSection.classList.remove('is-active');
+        let anyVisible = false;
+        categorySections.forEach(section => {
+            const cat = section.dataset.categorySection;
+            const show = (activeFilter === 'all') || (activeFilter === cat);
+            section.style.display = show ? '' : 'none';
+            if (show) anyVisible = true;
+        });
         emptyState.style.display = anyVisible ? 'none' : 'block';
     }
 
@@ -1455,18 +2188,37 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
             filterPills.forEach(p => p.classList.remove('active'));
             pill.classList.add('active');
             activeFilter = pill.dataset.filter;
-            applyFilters();
+            if (activeFilter === 'latest') latestPage = 1;
+            applyViewState();
         });
     });
+
+    function clearSearch() {
+        searchInput.value = '';
+        searchQuery = '';
+        searchPage = 1;
+        applyViewState();
+        searchInput.focus();
+    }
 
     let searchTimer;
     searchInput.addEventListener('input', (e) => {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
             searchQuery = e.target.value.toLowerCase().trim();
-            applyFilters();
-        }, 250);
+            searchPage = 1;
+            applyViewState();
+        }, 180);
     });
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && searchInput.value) clearSearch();
+    });
+    if (searchClearBtn) searchClearBtn.addEventListener('click', clearSearch);
+    if (clearSearchBannerBtn) clearSearchBannerBtn.addEventListener('click', clearSearch);
+
+    // Boot horizontal lazy loaders
+    initHorizontalLazyRows();
+})();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -1518,29 +2270,55 @@ description: Latest kabaddi news, Pro Kabaddi coverage, tutorials, live scores, 
         return String(n);
     }
 
+    const viewsCache = new Map();
+
     async function loadViews(el) {
         const slug = el.dataset.viewSlug;
         if (!slug) return;
+        if (viewsCache.has(slug)) {
+            el.textContent = viewsCache.get(slug);
+            return;
+        }
         try {
             const snap = await db.collection('article_views').doc(slug).get();
-            el.textContent = snap.exists ? formatViews(snap.data().count || 0) : '0';
+            const formatted = snap.exists ? formatViews(snap.data().count || 0) : '0';
+            viewsCache.set(slug, formatted);
+            document.querySelectorAll(`[data-view-slug="${CSS.escape(slug)}"]`).forEach(node => {
+                node.textContent = formatted;
+            });
         } catch (e) {
             el.textContent = '0';
         }
     }
 
+    let viewObserver = null;
     if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(entries => {
+        viewObserver = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (!entry.isIntersecting) return;
-                observer.unobserve(entry.target);
+                viewObserver.unobserve(entry.target);
                 loadViews(entry.target);
             });
-        }, { rootMargin: '100px' });
-        document.querySelectorAll('[data-view-slug]').forEach(el => observer.observe(el));
-    } else {
-        document.querySelectorAll('[data-view-slug]').forEach(loadViews);
+        }, { rootMargin: '120px' });
     }
+
+    window.observeArticleViews = function (root) {
+        const scope = root || document;
+        scope.querySelectorAll('[data-view-slug]').forEach(el => {
+            const slug = el.dataset.viewSlug;
+            if (!slug) return;
+            if (viewsCache.has(slug)) {
+                el.textContent = viewsCache.get(slug);
+                return;
+            }
+            if (el.dataset.viewObserved === '1') return;
+            el.dataset.viewObserved = '1';
+            if (viewObserver) viewObserver.observe(el);
+            else loadViews(el);
+        });
+    };
+
+    window.observeArticleViews(document);
 })();
 </script>
 
