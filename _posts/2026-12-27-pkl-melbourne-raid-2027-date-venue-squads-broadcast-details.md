@@ -36,7 +36,7 @@ Australia's **Aussie Raiders** will once again be captained by former Sydney Swa
 
 Meanwhile, the **PKL All Stars** squad—featuring top Indian raiders and defenders from the Pro Kabaddi League—will be officially announced closer to the February event.
 
-![Pro Kabaddi All Stars vs. Aussie Raiders Match Highlights](/images/posts/pkl-all-stars-aussie-raiders-match-highlights.jpeg)
+![Pro Kabaddi All Stars vs. Aussie Raiders Match Highlights](/images/posts/pkl-all-stars-aussie-raiders-match-highlights.webp)
 
 ## Recap: What Happened at the 2024 PKL Melbourne Raid?
 
@@ -47,7 +47,7 @@ The first-ever PKL Melbourne Raid was staged on **December 28, 2024**, at John C
 | **Match 1** | PKL All Star Mavericks vs. PKL All Star Masters | **Mavericks won 41–39** | Pardeep Narwal powered the Mavericks with a Super 10, while Ajay Thakur pulled off clutch two-point raids in a thrilling two-point finish. |
 | **Match 2** | Pro Kabaddi All Stars vs. Aussie Raiders | **PKL All Stars won 46–28** | Captained by Anup Kumar alongside Rakesh Kumar, Maninder Singh, and Sukesh Hegde, India's stars built a 24–9 halftime lead and closed out an 18-point win. |
 
-![Pro Kabaddi All Stars vs. Aussie Raiders Match Highlights](/images/posts/pkl-match-in-melbourne.jpg)
+![Pro Kabaddi All Stars vs. Aussie Raiders Match Highlights](/images/posts/pkl-match-in-melbourne.webp)
 
 ## Follow Every Raid & Track Your Own Matches
 
