@@ -2,7 +2,7 @@
 title: "Ashu Malik, Devank Dalal & Ayan Lohchab: What the Last Three PKL Best Raiders Reveal Ahead of Season 13"
 excerpt: "From Ashu Malik's Season 10 surge to Patna Pirates' back-to-back Best Raider sensations Devank Dalal and Ayan Lohchab, examine the numbers shaping PKL's modern raiding era."
 category: pro-kabaddi
-image: "images/posts/pkl-best-raiders-s10-s12.jpeg"
+image: "images/posts/pkl-best-raiders-s10-s12.webp"
 categories: [news, pro-kabaddi, analysis]
 tags: [pro-kabaddi, pkl-season-13, ashu-malik, devank-dalal, ayan-lohchab, patna-pirates, dabang-delhi]
 author: Gaurav
