@@ -681,7 +681,7 @@
                     <p>Every live raid, tackle, and score in real-time. Click any match to follow it with full details, commentary, player stats, and analytics.</p>
 
                     <div class="hero-stats" id="heroStats">
-                        <span class="hero-stat live active" data-filter="live"><span class="dot"></span><strong id="statLive">0</strong> Live</span>
+                        <span class="hero-stat live" data-filter="live"><span class="dot"></span><strong id="statLive">0</strong> Live</span>
                         <span class="hero-stat break" data-filter="break"><span class="dot"></span><strong id="statBreak">0</strong> Break / Paused</span>
                         <span class="hero-stat done" data-filter="resulted"><span class="dot"></span><strong id="statDone">0</strong> Ended</span>
                         <span class="hero-stat total" data-filter="all"><span class="dot"></span><strong id="statTotal">0</strong> All Matches</span>
@@ -716,7 +716,7 @@
                             <span class="filter-label">Status</span>
                             <div class="filter-chips" id="statusFilters" role="group" aria-label="Filter by status">
                                 <button class="chip" data-status="all">All</button>
-                                <button class="chip active" data-status="live"><span class="dot"></span> Live</button>
+                                <button class="chip" data-status="live"><span class="dot"></span> Live</button>
                                 <button class="chip" data-status="break">Break</button>
                                 <button class="chip" data-status="resulted">Resulted</button>
                             </div>
@@ -848,7 +848,9 @@
             filterStatus: 'live',
             filterDate: 'all',
             loading: true,
-            error: null
+            error: null,
+            autoTabApplied: false,
+            userSelectedStatus: false
         };
 
         // ============================================================
@@ -1303,6 +1305,15 @@
             `;
         }
 
+        function syncStatusUI(status) {
+            document.querySelectorAll('.hero-stat').forEach(b => {
+                b.classList.toggle('active', b.dataset.filter === status);
+            });
+            document.querySelectorAll('#statusFilters .chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.status === status);
+            });
+        }
+
         function updateFilterState() {
             const hasActiveFilters = state.filterText || state.filterStatus !== 'all' || state.filterDate !== 'all';
             filterToggleBtn.classList.toggle('active', hasActiveFilters);
@@ -1399,6 +1410,16 @@
                     };
                 });
 
+                // Smart default tab on first load: Live if any live match is active, else All Matches
+                if (!state.autoTabApplied) {
+                    state.autoTabApplied = true;
+                    if (!state.userSelectedStatus) {
+                        const liveCount = allMatches.filter(m => m.status === 'live').length;
+                        state.filterStatus = liveCount > 0 ? 'live' : 'all';
+                        syncStatusUI(state.filterStatus);
+                    }
+                }
+
                 state.loading = false;
                 state.error = null;
                 render();
@@ -1421,18 +1442,11 @@
             statBtn.addEventListener('click', () => {
                 const s = statBtn.dataset.filter || 'all';
                 state.filterStatus = s;
-
-                document.querySelectorAll('.hero-stat').forEach(b => b.classList.remove('active'));
-                statBtn.classList.add('active');
-
-                document.querySelectorAll('#statusFilters .chip').forEach(c => {
-                    c.classList.toggle('active', c.dataset.status === s);
-                });
-
+                state.userSelectedStatus = true;
+                syncStatusUI(s);
                 render();
             });
         });
-
         filterToggleBtn.addEventListener('click', () => {
             const expanded = filterPanel.classList.toggle('expanded');
             filterToggleBtn.setAttribute('aria-expanded', expanded);
@@ -1458,16 +1472,10 @@
         statusFilters.addEventListener('click', (e) => {
             const btn = e.target.closest('.chip');
             if (!btn) return;
-            statusFilters.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-            btn.classList.add('active');
-
             const s = btn.dataset.status;
             state.filterStatus = s;
-
-            document.querySelectorAll('.hero-stat').forEach(b => {
-                b.classList.toggle('active', b.dataset.filter === s);
-            });
-
+            state.userSelectedStatus = true;
+            syncStatusUI(s);
             render();
         });
 
@@ -1481,17 +1489,14 @@
         });
 
         function clearAllFilters() {
-            state.filterText   = '';
-            state.filterStatus = 'all';
-            state.filterDate   = 'all';
-            searchInput.value  = '';
+            state.filterText         = '';
+            state.filterStatus       = 'all';
+            state.filterDate         = 'all';
+            state.userSelectedStatus = true;
+            searchInput.value        = '';
 
-            statusFilters.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.status === 'all'));
             dateFilters.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.date === 'all'));
-
-            document.querySelectorAll('.hero-stat').forEach(b => {
-                b.classList.toggle('active', b.dataset.filter === 'all');
-            });
+            syncStatusUI('all');
 
             render();
         }
