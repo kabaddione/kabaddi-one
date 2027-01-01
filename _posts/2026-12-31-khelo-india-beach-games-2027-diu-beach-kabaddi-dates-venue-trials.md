@@ -2,7 +2,7 @@
 title: "Khelo India Beach Games 2027: Beach Kabaddi Returns to Ghoghla Beach, Diu from Jan 9–14 as State Trials Wrap Up"
 excerpt: "The 3rd Khelo India Beach Games kick off at Ghoghla Beach, Diu from January 9 to 14, 2027. Check Beach Kabaddi dates, state trial updates including Punjab's Dec 31 selection, defending champions, and how sand kabaddi differs from mat play."
 category: news
-image: "images/posts/khelo-india-beach-games-2027-beach-kabaddi.jpg"
+image: "images/posts/khelo-india-beach-games-2027-beach-kabaddi.webp"
 categories: [news, featured, tournaments] 
 tags: [khelo-india-beach-games-2027, beach-kabaddi, diu-2027, punjab-kabaddi, kabaddi-trials, indian-kabaddi]
 author: Gaurav
