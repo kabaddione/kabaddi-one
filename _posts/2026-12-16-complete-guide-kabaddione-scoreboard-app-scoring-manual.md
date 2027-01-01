@@ -7,7 +7,7 @@ tags: [kabaddione-tutorial, scoreboard-app, live-score, tutorial]
 author: Gaurav | KabaddiOne Team
 read_time: "6 min"
 featured: false
-image: "images/posts/kabaddione-app-scoring-guide.jpg"
+image: "images/posts/kabaddione-app-scoring-guide.webp"
 date: 2026-12-16
 ---
 
