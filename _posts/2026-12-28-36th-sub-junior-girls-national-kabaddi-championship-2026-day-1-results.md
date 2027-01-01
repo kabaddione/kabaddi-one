@@ -2,7 +2,7 @@
 title: "36th Sub-Junior National Girls' Kabaddi Championship 2026: Punjab & Bihar Play Out 39–39 Thriller as 13 Matches Kick Off in Bokaro"
 excerpt: "Thirteen matches lit up Day 1 of the 36th National Sub-Junior Girls' Kabaddi Championship at DPS Bokaro, featuring wins for Haryana, Tamil Nadu, Maharashtra, and SAI alongside a 39–39 Punjab vs. Bihar draw."
 category: news
-image: "images/posts/sub-junior-girls-bokaro-day-1.jpeg"
+image: "images/posts/sub-junior-girls-bokaro-day-1.webp"
 categories: [news, live-score, featured, nationals]
 tags: [sub-junior-nationals, girls-kabaddi, dps-bokaro, akfi, bihar-kabaddi, kabaddi-news]
 author: Gaurav
