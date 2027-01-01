@@ -2,7 +2,7 @@
 title: "Welcome 2027: 5 Massive Kabaddi Events Kicking Off the New Year After India's Historic 2026 Golden Sweep"
 excerpt: "After India swept all four major men's and women's international titles in 2026, Indian kabaddi enters 2027 at full sprint—starting with the National Maritime Games, 73rd Senior Nationals in Mandya, Khelo India Beach Games in Diu, and PKL Melbourne Raid."
 category: blog
-image: "images/posts/indian-kabaddi-2027-new-year-roadmap.webp"
+image: "images/posts/indian-kabaddi-2027-new-year-roadmap.webp" 
 categories: [news, blog, featured]
 tags: [kabaddi-2027, new-year-2027, senior-nationals-2027, khelo-india-beach-games, pkl-season-13, indian-kabaddi]
 author: Gaurav
