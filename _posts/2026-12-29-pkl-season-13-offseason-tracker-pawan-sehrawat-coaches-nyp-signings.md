@@ -2,7 +2,7 @@
 title: "PKL Season 13 Off-Season Tracker: Pawan Sehrawat–Tamil Thalaivas Truce, Randhir Singh Sehrawat Joins Gujarat Giants & Mid-2027 Window Explained"
 excerpt: "With Pro Kabaddi League Season 13 projected for a June–July 2027 window, franchises are already making big moves—from resolving Pawan Sehrawat's Tamil Thalaivas standoff to coaching overhauls and NYP signings."
 category: pro-kabaddi
-image: "images/posts/pkl-season-13-offseason-tracker.jpeg"
+image: "images/posts/pkl-season-13-offseason-tracker.webp"
 categories: [news, pro-kabaddi, analysis]
 tags: [pro-kabaddi, pkl-season-13, pawan-sehrawat, tamil-thalaivas, gujarat-giants, telugu-titans]
 author: Gaurav
