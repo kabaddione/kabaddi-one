@@ -7,7 +7,7 @@ tags: [kabaddi-calendar-2027, pkl-season-13, akfi-calendar, featured, kabaddi-to
 author: Gaurav
 read_time: "8 min"
 featured: true
-image: "images/posts/kabaddi-calendar-2027.jpeg"
+image: "images/posts/kabaddi-calendar-2027.webp"
 date: 2026-12-27
 ---
 
