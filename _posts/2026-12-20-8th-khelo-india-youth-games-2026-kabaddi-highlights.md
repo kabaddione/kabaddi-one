@@ -7,7 +7,7 @@ tags: [khelo-india-2026, youth-kabaddi, live-score, mahbubnagar]
 author: Gaurav | KabaddiOne Team
 read_time: "5 min"
 featured: false
-image: "images/posts/khelo-india-youth-games-2026.jpg"
+image: "images/posts/khelo-india-youth-games-2026.webp"
 date: 2026-12-20
 ---
 
