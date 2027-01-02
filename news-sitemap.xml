@@ -1,0 +1,27 @@
+---
+layout: null
+permalink: /news-sitemap.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+{% assign now_sec = "now" | date: "%s" | plus: 0 %}
+{% assign two_days_sec = 172800 %}
+{% for post in site.posts limit: 1000 %}
+  {% assign post_sec = post.date | date: "%s" | plus: 0 %}
+  {% assign age_sec = now_sec | minus: post_sec %}
+  {% if age_sec <= two_days_sec %}
+  <url>
+    <loc>{{ post.url | absolute_url }}</loc>
+    <news:news>
+      <news:publication>
+        <news:name>KabaddiOne</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>{{ post.date | date_to_xmlschema }}</news:publication_date>
+      <news:title>{{ post.title | xml_escape }}</news:title>
+    </news:news>
+  </url>
+  {% endif %}
+{% endfor %}
+</urlset>
