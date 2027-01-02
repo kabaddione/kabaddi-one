@@ -9,7 +9,20 @@ layout: default
     .breadcrumb a{color:var(--text-secondary);text-decoration:none;transition:var(--transition-fast)}
     .breadcrumb a:hover{color:var(--neon-cyan)}
     .breadcrumb i{font-size:0.6rem}
-    .art-category{display:inline-block;padding:6px 16px;background:rgba(0,255,255,0.1);border:1px solid rgba(0,255,255,0.3);border-radius:50px;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--neon-cyan);margin-bottom:16px}
+    .art-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .art-category{display:inline-block;padding:6px 16px;background:rgba(0,255,255,0.1);border:1px solid rgba(0,255,255,0.3);border-radius:50px;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--neon-cyan);margin-bottom:0}
+    .art-google-follow{display:inline-flex;align-items:center;gap:10px;min-height:36px}
+    .art-google-follow-fallback{
+        display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:50px;
+        background:rgba(255,255,255,0.05);border:1px solid rgba(0,255,255,0.32);
+        color:#fff;font-family:var(--font-heading);font-size:0.78rem;font-weight:700;
+        text-decoration:none;transition:var(--transition-fast);white-space:nowrap
+    }
+    .art-google-follow-fallback i{color:var(--neon-cyan);font-size:0.85rem}
+    .art-google-follow-fallback:hover{
+        background:rgba(0,255,255,0.14);border-color:var(--neon-cyan);color:var(--neon-cyan);
+        transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,255,255,0.2)
+    }
     .art-title{font-family:var(--font-heading);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;line-height:1.15;letter-spacing:-1px;margin-bottom:20px}
     .art-meta{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);margin-bottom:32px;font-size:0.88rem;color:var(--text-secondary)}
     .art-meta > span{display:inline-flex;align-items:center;gap:6px}
@@ -693,7 +706,22 @@ layout: default
         <span style="color:var(--text-secondary);">{{ cat_label }}</span>
     </div>
 
-    <span class="art-category">{{ cat_label }}</span>
+    <div class="art-top-row">
+        <span class="art-category">{{ cat_label }}</span>
+
+        <!-- Official Google Favorites Button (Dark Theme) -->
+        <div class="art-google-follow" id="googleFollowWrap">
+            <div google-favorites-btn data-theme="dark" data-label="source"></div>
+            <noscript>
+                <a class="art-google-follow-fallback"
+                   href="https://www.google.com/preferences/favorites?q=kabaddione.com"
+                   target="_blank"
+                   rel="noopener noreferrer nofollow">
+                    <i class="fa-brands fa-google"></i> Add to Google Favorites
+                </a>
+            </noscript>
+        </div>
+    </div>
     <h1 class="art-title">{{ page.title }}</h1>
 
    <div class="art-meta">
@@ -942,6 +970,18 @@ layout: default
             }
         });
     })();
+
+    /* Fallback link if Google's Favorites script is blocked by an ad-blocker */
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const btnSlot = document.querySelector('#googleFollowWrap [google-favorites-btn]');
+            if (btnSlot && !btnSlot.shadowRoot && btnSlot.children.length === 0) {
+                btnSlot.innerHTML =
+                    '<a class="art-google-follow-fallback" href="https://www.google.com/preferences/favorites?q=kabaddione.com" target="_blank" rel="noopener noreferrer nofollow">' +
+                    '<i class="fa-brands fa-google"></i> Add to Google Favorites</a>';
+            }
+        }, 2500);
+    });
 
     </script>
 
