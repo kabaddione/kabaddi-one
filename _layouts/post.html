@@ -643,6 +643,53 @@ layout: default
     }
     .art-tags{display:flex;flex-wrap:wrap;gap:10px;margin:40px 0 24px}
     .art-tag{padding:6px 14px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:50px;font-size:0.8rem;color:var(--text-secondary)}
+    .art-follow-cta {
+        margin: 28px 0 0;
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, rgba(16, 22, 50, 0.9) 0%, rgba(10, 14, 32, 0.95) 100%);
+        border: 1px solid rgba(0, 255, 255, 0.24);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+    .art-follow-cta-text {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1 1 260px;
+    }
+    .art-follow-cta-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        background: rgba(0, 255, 255, 0.12);
+        border: 1px solid rgba(0, 255, 255, 0.3);
+        color: var(--neon-cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+    }
+    .art-follow-cta-copy strong {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 2px;
+    }
+    .art-follow-cta-copy span {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+    }
     .art-share{display:flex;gap:12px;align-items:center;margin:32px 0 48px;padding:20px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);flex-wrap:wrap}
     .art-share span{font-weight:700;color:var(--text-secondary);font-size:0.9rem;margin-right:8px}
     .share-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--glass-bg);border:1px solid var(--glass-border);color:var(--text-secondary);text-decoration:none;transition:var(--transition-fast);cursor:pointer}
@@ -866,6 +913,30 @@ layout: default
     </div>
     {% endif %}
 
+    <!-- End-of-Article Google Favorites CTA -->
+    <div class="art-follow-cta" aria-label="Add KabaddiOne to Google Favorites">
+        <div class="art-follow-cta-text">
+            <div class="art-follow-cta-icon" aria-hidden="true">
+                <i class="fa-brands fa-google"></i>
+            </div>
+            <div class="art-follow-cta-copy">
+                <strong>Never Miss a Kabaddi Update</strong>
+                <span>Add KabaddiOne to your Google Favorites for instant match results, squads &amp; PKL news in Top Stories.</span>
+            </div>
+        </div>
+        <div class="art-google-follow">
+            <div google-favorites-btn data-theme="dark" data-label="source"></div>
+            <noscript>
+                <a class="art-google-follow-fallback"
+                   href="https://www.google.com/preferences/favorites?q=kabaddione.com"
+                   target="_blank"
+                   rel="noopener noreferrer nofollow">
+                    <i class="fa-brands fa-google"></i> Add to Google Favorites
+                </a>
+            </noscript>
+        </div>
+    </div>
+
     <div class="art-share">
         <span>Share:</span>
         <a class="share-btn" id="shareX" target="_blank" rel="noopener noreferrer nofollow" aria-label="Share on X"><i class="fa-brands fa-x-twitter"></i></a>
@@ -971,15 +1042,16 @@ layout: default
         });
     })();
 
-    /* Fallback link if Google's Favorites script is blocked by an ad-blocker */
+    /* Fallback links if Google's Favorites script is blocked by an ad-blocker */
     window.addEventListener('load', () => {
         setTimeout(() => {
-            const btnSlot = document.querySelector('#googleFollowWrap [google-favorites-btn]');
-            if (btnSlot && !btnSlot.shadowRoot && btnSlot.children.length === 0) {
-                btnSlot.innerHTML =
-                    '<a class="art-google-follow-fallback" href="https://www.google.com/preferences/favorites?q=kabaddione.com" target="_blank" rel="noopener noreferrer nofollow">' +
-                    '<i class="fa-brands fa-google"></i> Add to Google Favorites</a>';
-            }
+            document.querySelectorAll('[google-favorites-btn]').forEach(btnSlot => {
+                if (!btnSlot.shadowRoot && btnSlot.children.length === 0) {
+                    btnSlot.innerHTML =
+                        '<a class="art-google-follow-fallback" href="https://www.google.com/preferences/favorites?q=kabaddione.com" target="_blank" rel="noopener noreferrer nofollow">' +
+                        '<i class="fa-brands fa-google"></i> Add to Google Favorites</a>';
+                }
+            });
         }, 2500);
     });
 
