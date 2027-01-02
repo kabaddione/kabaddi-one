@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kabaddione.scoreboard",
+      "sha256_cert_fingerprints": [
+        "PASTE_PLAY_STORE_APP_SIGNING_SHA256_HERE",
+        "PASTE_DEBUG_OR_UPLOAD_SHA256_HERE_OPTIONAL"
+      ]
+    }
+  }
+]
