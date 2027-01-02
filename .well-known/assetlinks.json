@@ -5,8 +5,7 @@
       "namespace": "android_app",
       "package_name": "com.kabaddione.scoreboard",
       "sha256_cert_fingerprints": [
-        "PASTE_PLAY_STORE_APP_SIGNING_SHA256_HERE",
-        "PASTE_DEBUG_OR_UPLOAD_SHA256_HERE_OPTIONAL"
+        "0C:80:14:7B:14:6C:83:2B:47:BA:D8:80:C9:CA:B9:DF:F9:1E:1B:F9:31:70:92:59:26:F0:65:C1:33:4F:7A:A8"
       ]
     }
   }
