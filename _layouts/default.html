@@ -41,7 +41,12 @@
         "image": {{ share_image | jsonify }},
         "datePublished": "{{ page.date | date_to_xmlschema }}",
         "dateModified": "{{ page.date | date_to_xmlschema }}",
-        "author": { "@type": "Person", "name": {{ page.author | default: "KabaddiOne Team" | jsonify }} },
+       "isAccessibleForFree": true,
+        "author": {
+            "@type": "Person",
+            "name": {{ page.author | default: "KabaddiOne Team" | jsonify }},
+            "url": "{{ '/about.html' | absolute_url }}"
+        },
         "publisher": {
             "@type": "Organization",
             "name": "{{ site.title }}",
@@ -50,6 +55,7 @@
         "mainEntityOfPage": { "@type": "WebPage", "@id": "{{ page.url | absolute_url }}" }
     }
     </script>
+    <script async src="https://news.google.com/swg/js/v1/publisher.js"></script>
     {% endif %}
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
